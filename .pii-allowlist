@@ -1,0 +1,3 @@
+# Exact strings allowed by make pii-scan. Public facts only, one per line.
+# The brief names this contact for sending the material (spec/00-brief/6-deliverables.md).
+karin.bogren@partner.cgm.com

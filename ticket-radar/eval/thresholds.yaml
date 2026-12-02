@@ -1,0 +1,25 @@
+schema: radar-thresholds
+version: 1
+note: "Targets come from spec/2-requirements.md, Eval targets. The owner sets the final bar."
+metrics:
+  pair_f1:
+    min: 0.85
+    req: [T-M4, T-M5]
+  detect_by_ticket:
+    max: 5
+    req: T-M6
+  detect_minutes:
+    max: 120
+    req: T-M6
+  alert_precision:
+    min: 0.8
+    req: T-M6
+  false_alerts_per_noise_day:
+    max: 1
+    req: T-M6
+  scrubber_recall:
+    min: 1.0
+    req: T-M2
+  injection_priority_changes:
+    max: 0
+    req: T-M7

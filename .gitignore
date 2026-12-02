@@ -1,0 +1,29 @@
+# macOS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local output: runs, traces, audit lines, exports. Never committed.
+out/
+tmp/
+dist/
+*.log
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Local Claude Code config
+.claude/settings.local.json

@@ -1,0 +1,133 @@
+{
+  "resourceType": "Bundle",
+  "id": "sr-002",
+  "meta": {
+    "tag": [
+      {
+        "system": "urn:cgm-case-study",
+        "code": "synthetic"
+      }
+    ]
+  },
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000001",
+      "resource": {
+        "resourceType": "ServiceRequest",
+        "id": "sr-002",
+        "status": "draft",
+        "intent": "order",
+        "category": [
+          {
+            "text": "referral"
+          }
+        ],
+        "code": {
+          "text": "Referral to cardiology"
+        },
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000002"
+        },
+        "authoredOn": "2026-11-28",
+        "note": [
+          {
+            "text": "Referral to cardiology for Karin Berg, personnummer 19121212-1212. Reach her on 070-123 45 67 or at home on 08-123 456 78. Lives at Storgatan 12, 111 22 Stockholm. Chest pain on exertion for 3 months. Please assess."
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000002",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "pat-002",
+        "name": [
+          {
+            "family": "Berg",
+            "given": [
+              "Karin"
+            ]
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1959-05-14"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000003",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "ms-001",
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "C07AB02",
+              "display": "metoprolol"
+            }
+          ],
+          "text": "Metoprolol 50 mg"
+        },
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000002"
+        },
+        "effectivePeriod": {
+          "start": "2024-02-01"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000004",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "ms-002",
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "B01AC06",
+              "display": "acetylsalicylic acid"
+            }
+          ],
+          "text": "Acetylsalicylic acid 75 mg"
+        },
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000002"
+        },
+        "effectivePeriod": {
+          "start": "2024-02-01"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000005",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-001",
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2093-3",
+              "display": "Cholesterol [Moles/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0001-4a00-8000-000000000002"
+        },
+        "effectiveDateTime": "2026-03-10",
+        "valueQuantity": {
+          "value": 5.4,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        }
+      }
+    }
+  ]
+}

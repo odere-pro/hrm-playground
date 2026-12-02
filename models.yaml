@@ -1,0 +1,89 @@
+# Which model serves which role, by which route, with its data heritage.
+# Checked by shared/src/caseshared/gateway/config.py. Pick per role by eval: the smallest model that
+# clears the bar (spec/09-tech-stack.md). OpenRouter is for synthetic data only (brief ground rules);
+# production swaps both routes for the AI Gateway (an openai_compatible route).
+# Heritage values marked "verify:" were not confirmed from the maker's card on 2026-12-02.
+schema: models
+version: 1
+
+defaults:
+  temperature: 0
+  timeout_s: 8
+  retries: 2
+
+routes:
+  local:
+    kind: ollama
+    base_url: http://localhost:11434/v1
+  openrouter:
+    kind: openrouter
+    base_url: https://openrouter.ai/api/v1
+    key_env: ROUTER_API_KEY
+    provider: { data_collection: deny, zdr: true }
+
+models:
+  local/gemma4:e4b-mlx:
+    route: local
+    id: gemma4:e4b-mlx
+    settings: { openai_reasoning_effort: none }   # 1.5 s instead of 10-21 s (spike 2026-12-02)
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: local }
+    price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
+  local/qwen3.5:4b:
+    route: local
+    id: qwen3.5:4b
+    settings: { openai_reasoning_effort: none }
+    heritage: { open_weights: true, maker: Alibaba Qwen, jurisdiction: CN, licence: Apache-2.0,
+                card: https://huggingface.co/Qwen, data_retention: local }
+    price: { input_usd_per_mtok: 0, output_usd_per_mtok: 0, source: "local model, no per-token charge" }
+  openrouter/mistral-small-2603:
+    route: openrouter
+    id: mistralai/mistral-small-2603
+    heritage: { open_weights: true, maker: Mistral AI, jurisdiction: FR, licence: "verify: Apache-2.0",
+                card: https://huggingface.co/mistralai, data_retention: zdr }
+  openrouter/gemma-4-26b-a4b:
+    route: openrouter
+    id: google/gemma-4-26b-a4b-it
+    heritage: { open_weights: true, maker: Google, jurisdiction: US, licence: Gemma Terms of Use,
+                card: https://ai.google.dev/gemma, data_retention: zdr }
+  openrouter/granite-4.2-8b:
+    route: openrouter
+    id: ibm-granite/granite-4.2-8b
+    heritage: { open_weights: true, maker: IBM, jurisdiction: US, licence: Apache-2.0,
+                card: https://huggingface.co/ibm-granite, data_retention: zdr, training_data: documented }
+  openrouter/nemotron-3.5-lightning:
+    route: openrouter
+    id: nvidia/nemotron-3.5-lightning
+    heritage: { open_weights: true, maker: NVIDIA, jurisdiction: US, licence: "verify: NVIDIA Open Model License",
+                card: https://huggingface.co/nvidia, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.05, output_usd_per_mtok: 0.20, source: "OpenRouter list price, 25 Nov 2026" }
+  openrouter/gpt-oss-120b:
+    route: openrouter
+    id: openai/gpt-oss-120b
+    heritage: { open_weights: true, maker: OpenAI, jurisdiction: US, licence: Apache-2.0,
+                card: https://huggingface.co/openai/gpt-oss-120b, data_retention: zdr }
+    price: { input_usd_per_mtok: 0.05, output_usd_per_mtok: 0.25, source: "OpenRouter list price, 25 Nov 2026" }
+  openrouter/gpt-oss-safeguard-20b:
+    route: openrouter
+    id: openai/gpt-oss-safeguard-20b
+    heritage: { open_weights: true, maker: OpenAI, jurisdiction: US, licence: Apache-2.0,
+                card: https://huggingface.co/openai, data_retention: zdr }
+  openrouter/mistral-large-4:
+    route: openrouter
+    id: mistralai/mistral-large-4-0
+    heritage: { open_weights: true, maker: Mistral AI, jurisdiction: FR, licence: "verify",
+                card: https://huggingface.co/mistralai, data_retention: zdr }
+
+roles:
+  extract:            # referral: status + quote per element
+    primary: local/gemma4:e4b-mlx
+    candidates: [local/qwen3.5:4b, openrouter/mistral-small-2603, openrouter/gemma-4-26b-a4b]
+  classify:           # radar: closed-list signature per ticket
+    primary: local/gemma4:e4b-mlx
+    candidates: [openrouter/granite-4.2-8b, openrouter/nemotron-3.5-lightning, local/qwen3.5:4b]
+  reason:             # hard cases and contrast
+    primary: openrouter/gpt-oss-120b
+  safety_screen:      # Should: injection signal only; code still decides
+    primary: openrouter/gpt-oss-safeguard-20b
+  second_labeller:    # kappa against your labels; different family from the extractor
+    primary: openrouter/mistral-large-4

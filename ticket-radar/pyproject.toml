@@ -1,0 +1,19 @@
+[project]
+name = "radar"
+version = "0.1.0"
+description = "Ticket radar: groups support tickets after a release and raises an alert a person confirms."
+requires-python = ">=3.12,<3.13"
+dependencies = ["caseshared", "pyyaml>=6.0"]
+
+[project.scripts]
+radar = "radar.cli:main"
+
+[tool.uv.sources]
+caseshared = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/radar"]

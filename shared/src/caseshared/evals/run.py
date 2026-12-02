@@ -1,0 +1,92 @@
+"""CLI: `python -m caseshared.evals.run --app <app> --runs 5 --task <module:function> [--baseline ...]`.
+
+Exit 0 when every threshold passes, 1 when one fails or has no data, 2 when the eval cannot start.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import importlib
+import shlex
+import sys
+import time
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import cast
+
+from caseshared.evals.cases import EvalError
+from caseshared.evals.runner import EvalPlan, RunInfo, Scorer, Task, Timer, exact_match, run_eval
+
+NOT_SET = "not set"
+
+
+def load_callable(ref: str) -> Callable[..., object]:
+    """Import `package.module:function` and return the function."""
+    module_name, sep, attr = ref.partition(":")
+    if not sep or not module_name or not attr:
+        raise EvalError(f"{ref}: use module:function")
+    try:
+        target = getattr(importlib.import_module(module_name), attr)
+    except (ImportError, AttributeError) as exc:
+        raise EvalError(f"{ref}: cannot import ({type(exc).__name__})") from exc
+    if not callable(target):
+        raise EvalError(f"{ref}: not callable")
+    return cast(Callable[..., object], target)
+
+
+def _parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="python -m caseshared.evals.run", description=__doc__)
+    ap.add_argument("--app", required=True)
+    ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--task", required=True, help="module:function, an async function of one Case")
+    ap.add_argument("--baseline", help="module:function, the rules-only or keyword task")
+    ap.add_argument("--scorer", help="module:function returning CaseScore; default exact_match")
+    ap.add_argument("--model", default=NOT_SET)
+    ap.add_argument("--route", default=NOT_SET)
+    ap.add_argument("--prompt-version", default=NOT_SET)
+    ap.add_argument("--root", type=Path, default=Path.cwd())
+    return ap
+
+
+def build_plan(args: argparse.Namespace, argv: list[str], now: datetime, timer: Timer) -> EvalPlan:
+    info = RunInfo(
+        app=args.app,
+        date=now,
+        model=args.model,
+        route=args.route,
+        prompt_version=args.prompt_version,
+        command=shlex.join(["python", "-m", "caseshared.evals.run", *argv]),
+        runs=args.runs,
+    )
+    return EvalPlan(
+        eval_dir=args.root / args.app / "eval",
+        info=info,
+        task=cast(Task, load_callable(args.task)),
+        scorer=cast(Scorer, load_callable(args.scorer)) if args.scorer else exact_match,
+        baseline=cast(Task, load_callable(args.baseline)) if args.baseline else None,
+        timer=timer,
+    )
+
+
+def main(argv: list[str] | None = None, now: datetime | None = None, timer: Timer = time.perf_counter) -> int:
+    raw = list(sys.argv[1:] if argv is None else argv)
+    args = _parser().parse_args(raw)
+    try:
+        if args.runs < 1:
+            raise EvalError(f"--runs must be 1 or more, not {args.runs}")
+        report = asyncio.run(run_eval(build_plan(args, raw, now or datetime.now(UTC), timer)))
+    except EvalError as exc:
+        print(f"eval: {exc}", file=sys.stderr)
+        return 2
+    failed = [v.metric for v in report.verdicts if v.status in {"FAIL", "NO DATA"}]
+    model = report.model
+    print(f"eval: {args.app}: {model.cases_all_pass} of {len(model.case_ids)} cases pass in all {args.runs} runs")
+    written = args.root / args.app / "eval" / report.results_file
+    print(f"eval: wrote {written}; failed thresholds: {', '.join(failed) or 'none'}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

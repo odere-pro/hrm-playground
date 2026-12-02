@@ -1,0 +1,57 @@
+"""Stop: run the fast gates (ruff, PII scan, regulation code checks) and block once if any fails.
+
+Skips when nothing changed. Fails closed on an internal error, but never twice in a row
+(`stop_hook_active`), so Claude is never stuck.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from collections.abc import Callable
+
+from hooklib import ROOT, block, read_event
+
+GATES: tuple[tuple[str, list[str]], ...] = (
+    ("ruff", [str(ROOT / ".venv/bin/ruff"), "check", "--quiet", "."]),
+    ("pii-scan", [str(ROOT / ".venv/bin/python"), "-m", "regkit_privacy.scan"]),
+    ("regcheck", [str(ROOT / ".venv/bin/python"), "-m", "regkit_regcheck", "--reg", "all", "--app", "all"]),
+)
+Runner = Callable[[list[str]], tuple[int, str]]
+
+
+def _run(cmd: list[str]) -> tuple[int, str]:
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=15, check=False)
+    return p.returncode, p.stdout + p.stderr
+
+
+def changed(run: Runner = _run) -> bool:
+    code, out = run(["git", "status", "--porcelain"])
+    return code != 0 or bool(out.strip())
+
+
+def decide(event: dict[str, object], run: Runner = _run) -> str:
+    if event.get("stop_hook_active") or not changed(run):
+        return ""
+    failed = []
+    for name, cmd in GATES:
+        code, out = run(cmd)
+        if code != 0:
+            fails = [ln for ln in out.splitlines() if ln.startswith("FAIL") or ":" in ln][:8]
+            failed.append(f"{name}:\n" + "\n".join(fails))
+    return block("Gates are red; fix before stopping:\n" + "\n".join(failed)) if failed else ""
+
+
+def main() -> int:
+    try:
+        event = read_event()
+        out = decide(event)
+    except Exception as exc:  # noqa: BLE001 - fail closed once
+        out = block(f"stop_gate could not run ({type(exc).__name__}). Run `make check` and paste the tail.")
+    if out:
+        print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

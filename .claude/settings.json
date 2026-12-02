@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(uv run pytest:*)",
+      "Bash(uv run ruff:*)",
+      "Bash(uv run mypy:*)",
+      "Bash(uv run python scripts/*)",
+      "Bash(make help)",
+      "Bash(make doctor)",
+      "Bash(make fmt)",
+      "Bash(make lint)",
+      "Bash(make type)",
+      "Bash(make test)",
+      "Bash(make test-fast*)",
+      "Bash(make pii-scan)",
+      "Bash(make secrets)",
+      "Bash(make docs)",
+      "Bash(make regcheck*)",
+      "Bash(make verify*)",
+      "Bash(make check)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(make worklog*)",
+      "Bash(uv run python -m regkit_regcheck:*)",
+      "Bash(uv run python -m regkit_privacy.scan:*)",
+      "Bash(uv run regkit-worklog:*)",
+      "Bash(uv run python -m regkit_lints.:*)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(~/Git/.env)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Edit(~/Git/.env)",
+      "Read(~/.ssh/**)",
+      "Bash(cat *.env*)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(pip install*)",
+      "Bash(git push*)",
+      "Bash(git remote add*)",
+      "Bash(gh repo create*)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)"
+    ],
+    "ask": [
+      "Bash(make test-model*)",
+      "Bash(make export*)",
+      "Bash(git add*)",
+      "Bash(git commit*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.venv/bin/python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/post_edit_format.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.venv/bin/python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop_gate.py",
+            "timeout": 45
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "pii-guard@regkit-claude-marketplace": true,
+    "reg-check@regkit-claude-marketplace": true,
+    "house-rules@regkit-claude-marketplace": true,
+    "work-log@regkit-claude-marketplace": true
+  },
+  "extraKnownMarketplaces": {
+    "regkit-claude-marketplace": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/aleksandrderechei/Git/regkit-claude-marketplace"
+      }
+    }
+  }
+}

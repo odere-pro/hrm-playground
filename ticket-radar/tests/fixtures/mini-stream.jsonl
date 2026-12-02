@@ -1,0 +1,8 @@
+{"id": "T-101", "created_at": "2026-11-30T07:40:00", "customer": "C-01", "product_area": "lab", "text": "Since this morning the lab results list is empty for some patients"}
+{"id": "T-102", "created_at": "2026-11-30T07:52:00", "customer": "C-02", "product_area": "prescription", "text": "Printing prescriptions gives an error"}
+{"id": "T-103", "created_at": "2026-11-30T08:05:00", "customer": "C-03", "product_area": "lab", "text": "Lab values not showing on ward 4"}
+{"id": "T-104", "created_at": "2026-11-30T08:11:00", "customer": "C-04", "product_area": "login", "text": "Forgot my password, how do I reset it?"}
+{"id": "T-105", "created_at": "2026-11-30T08:20:00", "customer": "C-05", "product_area": "appointment", "text": "The booking calendar is slow to open on Monday mornings"}
+{"id": "T-106", "created_at": "2026-11-30T08:34:00", "customer": "C-02", "product_area": "note", "text": "Can we change the default font size in notes?"}
+{"id": "T-107", "created_at": "2026-11-30T08:47:00", "customer": "C-06", "product_area": "referral", "text": "How do I attach a file to an outgoing referral?"}
+{"id": "T-108", "created_at": "2026-11-30T09:03:00", "customer": "C-04", "product_area": "other", "text": "The export button on the statistics page has the wrong label"}

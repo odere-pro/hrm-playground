@@ -1,0 +1,85 @@
+[project]
+name = "cgm-case-study"
+version = "0.1.0"
+description = "Two candidate prototypes (referral check, ticket radar) on one shared, privacy-safe base."
+requires-python = ">=3.12,<3.13"
+dependencies = ["caseshared", "refcheck", "radar"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+caseshared = { workspace = true }
+refcheck = { workspace = true }
+radar = { workspace = true }
+regkit = { path = "../regkit-claude-marketplace", editable = true }
+
+[tool.uv.workspace]
+members = ["shared", "referral-check", "ticket-radar"]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2",
+  "pytest-cov>=7.1",
+  "pytest-xdist>=3.8",
+  "pytest-socket>=0.8",
+  "ruff>=0.17",
+  "mypy>=2.0",
+  "types-PyYAML>=6.0",
+  "regkit",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "C901", "BLE001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["caseshared", "refcheck", "radar", "scripts"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"**/test_*.py" = ["S101", "S105", "S106"]  # pytest asserts; fake tokens in fixtures
+"**/*_test.py" = ["S101", "S603", "S607"]  # hook tests run the hook as a subprocess
+"scripts/**" = ["S603", "S607"]           # scripts call git and make on purpose
+".claude/hooks/**" = ["S603", "S607"]     # hooks run ruff and the gates on purpose
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["shared/src", "referral-check/src", "ticket-radar/src", "scripts", ".claude/hooks"]
+explicit_package_bases = true
+mypy_path = ["shared/src", "referral-check/src", "ticket-radar/src", "."]
+
+[[tool.mypy.overrides]]
+module = ["pydantic_ai.*", "pydantic_evals.*"]
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = ["regkit_privacy", "regkit_privacy.*", "regkit_config", "regkit_config.*"]
+follow_untyped_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["shared", "referral-check", "ticket-radar", "scripts", ".claude/hooks"]
+python_files = ["test_*.py", "*_test.py"]
+addopts = "--strict-markers -m 'not model and not claude' -p no:cacheprovider"
+pythonpath = [".", "shared/src", "referral-check/src", "ticket-radar/src"]
+markers = [
+  "model: calls a real model (Ollama or OpenRouter); opt-in with make test-model",
+  "claude: runs the real claude CLI; opt-in with make test-claude",
+  "req(id): the requirement id this test verifies, read by regkit-worklog trace",
+]
+
+[tool.coverage.run]
+source = ["shared/src", "referral-check/src", "ticket-radar/src", "scripts"]
+branch = true
+omit = ["*/test_*.py", "*/*_test.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]

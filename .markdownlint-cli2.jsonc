@@ -1,0 +1,14 @@
+{
+  // Plain, short docs: tables and long lines are fine; structure rules stay on.
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD033": false,
+    "MD041": false,
+    "MD060": false,
+    "MD024": { "siblings_only": true },
+    "MD036": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": [".venv/**", "out/**", "tmp/**", "claude-evals/**", ".claude/agents/**", "prompts/**", "vendor/**", "**/node_modules/**"]
+}

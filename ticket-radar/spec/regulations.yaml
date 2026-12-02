@@ -1,0 +1,28 @@
+schema: case-regulations
+version: 1
+app: ticket-radar
+intended_purpose: >-
+  Internal tool for support and engineering that groups tickets and flags emerging
+  problems for human triage. Not a medical device; it feeds vigilance and incident processes.
+medical_purpose: false
+stage: scaffold
+# Rules that need code from one Must: SKIP until a test carries that Must's id.
+built_by: {AIA-01: T-M9, AIA-04: T-M10, NIS2-01: T-M11}
+patient_data: incidental
+regulations:
+  - id: gdpr
+    level: direct
+    why: Customers paste patient data into tickets; it must be scrubbed before any model or store.
+    met_by: [T-M2, T-M10]
+  - id: nis2
+    level: direct
+    why: Early signal for significant incidents under Cybersäkerhetslagen 2025:1506; human confirms, then the incident process.
+    met_by: [T-M8, T-M9, T-M11]
+  - id: mdr
+    level: indirect
+    why: If the EHR is a device, a confirmed safety cluster feeds vigilance (MDR Art 87); the radar never decides reportability.
+    met_by: [T-M9]
+  - id: ai-act
+    level: indirect
+    why: Staff use AI-assisted grouping (Art 4 literacy); minimal risk, not high-risk.
+    met_by: [T-M9, T-M12]

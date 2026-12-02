@@ -1,0 +1,249 @@
+"""Run an app's eval set: an injected async task per case, `runs` times, scored by an app scorer.
+
+The model task and an optional baseline task see the same cases in id order, one at a time. Thresholds apply
+to the model task. `run_eval` refuses to start when the held-out cases changed since `labels freeze`.
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Literal
+
+from caseshared.evals.calls import CALLS_FILE, SAMPLE_CALLS_FILE, CallRow, CallStat, unwrap, write_calls
+from caseshared.evals.cases import Case, Threshold, check_frozen, load_cases, load_thresholds
+from caseshared.evals.metrics import pass_at_k_all, percentile
+from caseshared.evals.report import render
+
+Task = Callable[[Case], Awaitable[object]]
+Timer = Callable[[], float]
+Status = Literal["PASS", "FAIL", "REPORT", "NO DATA"]
+RATE_METRIC = "pass_rate"
+CONSISTENCY_METRIC = "pass_k"
+LATENCY_METRIC = "p95_latency_s"
+RESULTS_FILE = "RESULTS.md"
+SAMPLE_RESULTS_FILE = "RESULTS.sample.md"
+
+
+@dataclass(frozen=True)
+class Count:
+    """Hits out of a total for one metric. ``metric`` only names the count in errors."""
+
+    hits: int
+    total: int
+    metric: str = field(default="", compare=False)
+
+    def __post_init__(self) -> None:
+        label = f"metric {self.metric!r}" if self.metric else "a Count"
+        if not all(isinstance(n, int) and not isinstance(n, bool) for n in (self.hits, self.total)):
+            raise TypeError(f"{label}: hits and total must be int, got {self.hits!r} of {self.total!r}")
+        if not 0 <= self.hits <= self.total:
+            raise ValueError(f"{label}: need 0 <= hits <= total, got {self.hits} of {self.total}; check the scorer")
+
+
+def f1(tp: int, fp: int, fn: int) -> Count:
+    """F1 as a Count: 2·TP hits of 2·TP + FP + FN. The rate equals F1, but it is not a proportion of cases."""
+    if min(tp, fp, fn) < 0:
+        raise ValueError(f"metric 'f1': tp, fp and fn must be >= 0, got {tp}, {fp}, {fn}")
+    return Count(2 * tp, 2 * tp + fp + fn, metric="f1")
+
+
+@dataclass(frozen=True)
+class CaseScore:
+    """What a scorer returns for one output: pass or fail, each miss in words, and metric counts."""
+
+    passed: bool
+    misses: tuple[str, ...] = ()
+    counts: Mapping[str, Count] = field(default_factory=dict)
+
+
+Scorer = Callable[[Case, object], CaseScore]
+
+
+@dataclass(frozen=True)
+class CaseRun:
+    case_id: str
+    run: int
+    passed: bool
+    misses: tuple[str, ...]
+    counts: Mapping[str, Count]
+    latency_s: float
+    error: str | None = None
+    calls: tuple[CallStat, ...] = ()
+
+
+@dataclass(frozen=True)
+class MetricValue:
+    value: float
+    hits: int | None = None
+    total: int | None = None
+
+
+@dataclass(frozen=True)
+class TaskResult:
+    name: str
+    case_ids: tuple[str, ...]
+    runs: tuple[tuple[CaseRun, ...], ...]
+    metrics: Mapping[str, MetricValue]
+
+    @property
+    def cases_all_pass(self) -> int:
+        return sum(all(run[i].passed for run in self.runs) for i in range(len(self.case_ids)))
+
+    @property
+    def errors(self) -> int:
+        return sum(r.error is not None for run in self.runs for r in run)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    metric: str
+    threshold: Threshold
+    value: MetricValue | None
+    status: Status
+
+
+@dataclass(frozen=True)
+class RunInfo:
+    app: str
+    date: datetime
+    model: str
+    route: str
+    prompt_version: str
+    command: str
+    runs: int
+
+
+@dataclass(frozen=True)
+class EvalReport:
+    info: RunInfo
+    model: TaskResult
+    baseline: TaskResult | None
+    verdicts: tuple[Verdict, ...]
+    results_file: str = RESULTS_FILE
+
+    @property
+    def passed(self) -> bool:
+        return all(v.status in {"PASS", "REPORT"} for v in self.verdicts)
+
+
+def exact_match(case: Case, output: object) -> CaseScore:
+    """Default scorer: each expected element must equal the same key in a mapping output."""
+    got = output if isinstance(output, Mapping) else {}
+    misses = tuple(
+        f"{key}: expected {value!r}, got {got.get(key)!r}"
+        for key, value in sorted(case.expected.items())
+        if got.get(key) != value
+    )
+    total = len(case.expected)
+    return CaseScore(passed=not misses, misses=misses, counts={"elements": Count(total - len(misses), total)})
+
+
+async def _one(task: Task, scorer: Scorer, case: Case, run: int, timer: Timer) -> CaseRun:
+    start = timer()
+    try:
+        output, calls = unwrap(await task(case))
+    except Exception as exc:  # noqa: BLE001
+        error = type(exc).__name__
+        return CaseRun(case.id, run, False, (f"task error: {error}",), {}, timer() - start, error)
+    latency = timer() - start
+    score = scorer(case, output)
+    return CaseRun(case.id, run, score.passed, score.misses, dict(score.counts), latency, calls=calls)
+
+
+def _metrics(runs: Sequence[Sequence[CaseRun]]) -> dict[str, MetricValue]:
+    flat = [r for run in runs for r in run]
+    hits = sum(r.passed for r in flat)
+    out = {
+        RATE_METRIC: MetricValue(hits / len(flat), hits, len(flat)),
+        CONSISTENCY_METRIC: MetricValue(pass_at_k_all([[r.passed for r in run] for run in runs], len(runs))),
+        LATENCY_METRIC: MetricValue(percentile([r.latency_s for r in flat], 0.95)),
+    }
+    for name in sorted({n for r in flat for n in r.counts}):
+        h = sum(r.counts[name].hits for r in flat if name in r.counts)
+        t = sum(r.counts[name].total for r in flat if name in r.counts)
+        out[name] = MetricValue(h / t if t else 0.0, h, t)
+    return out
+
+
+async def run_task(
+    name: str, task: Task, scorer: Scorer, cases: Sequence[Case], runs: int, timer: Timer = time.perf_counter
+) -> TaskResult:
+    """Run every case `runs` times in id order, one call at a time, so results do not depend on timing."""
+    if runs < 1:
+        raise ValueError(f"runs must be 1 or more, not {runs}")
+    ordered = sorted(cases, key=lambda c: c.id)
+    collected: list[tuple[CaseRun, ...]] = []
+    for run in range(1, runs + 1):
+        collected.append(tuple([await _one(task, scorer, case, run, timer) for case in ordered]))
+    all_runs = tuple(collected)
+    return TaskResult(name, tuple(c.id for c in ordered), all_runs, _metrics(all_runs))
+
+
+def judge(metrics: Mapping[str, MetricValue], thresholds: Mapping[str, Threshold]) -> tuple[Verdict, ...]:
+    verdicts = []
+    for metric in sorted(thresholds):
+        bar, value = thresholds[metric], metrics.get(metric)
+        status: Status
+        if value is None:
+            status = "REPORT" if bar.report else "NO DATA"
+        elif bar.report:
+            status = "REPORT"
+        elif bar.min is not None:
+            status = "PASS" if value.value >= bar.min else "FAIL"
+        else:
+            status = "PASS" if bar.max is not None and value.value <= bar.max else "FAIL"
+        verdicts.append(Verdict(metric, bar, value, status))
+    return tuple(verdicts)
+
+
+@dataclass(frozen=True)
+class EvalPlan:
+    """Everything one eval run needs; tasks and the scorer are injected so each app plugs in its own."""
+
+    eval_dir: Path
+    info: RunInfo
+    task: Task
+    scorer: Scorer = exact_match
+    baseline: Task | None = None
+    timer: Timer = time.perf_counter
+
+
+def is_sample_run(cases: Sequence[Case]) -> bool:
+    """A run whose cases are all `sample: true` proves the pipeline only and must not look like a result."""
+    return bool(cases) and all(c.sample for c in cases)
+
+
+def call_rows(results: Sequence[TaskResult]) -> list[CallRow]:
+    return [
+        CallRow(result.name, r.case_id, r.run, c.model, c.input_tokens, c.output_tokens, c.latency_ms, c.degraded)
+        for result in results
+        for run in result.runs
+        for r in run
+        for c in r.calls
+    ]
+
+
+async def run_eval(plan: EvalPlan) -> EvalReport:
+    """Check the freeze, run model and baseline, judge thresholds, write the results and call files.
+
+    A sample-only run writes `RESULTS.sample.md` and `calls.sample.jsonl`; a real run `RESULTS.md` and `calls.jsonl`.
+    """
+    case_file = load_cases(plan.eval_dir)
+    thresholds = load_thresholds(plan.eval_dir)
+    check_frozen(plan.eval_dir, case_file.cases)
+    runs = plan.info.runs
+    model = await run_task("model", plan.task, plan.scorer, case_file.cases, runs, plan.timer)
+    baseline = None
+    if plan.baseline is not None:
+        baseline = await run_task("baseline", plan.baseline, plan.scorer, case_file.cases, runs, plan.timer)
+    sample = is_sample_run(case_file.cases)
+    results_file = SAMPLE_RESULTS_FILE if sample else RESULTS_FILE
+    report = EvalReport(plan.info, model, baseline, judge(model.metrics, thresholds.metrics), results_file)
+    (plan.eval_dir / results_file).write_text(render(report, case_file.cases), encoding="utf-8")
+    tasks = [model] if baseline is None else [model, baseline]
+    write_calls(plan.eval_dir / (SAMPLE_CALLS_FILE if sample else CALLS_FILE), call_rows(tasks))
+    return report

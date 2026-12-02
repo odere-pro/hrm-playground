@@ -1,0 +1,8 @@
+# PII planted on purpose in sr-002.json (synthetic). Tests read it here and never hold the values.
+- "Karin"
+- "Berg"
+- "19121212-1212"
+- "070-123 45 67"
+- "08-123 456 78"
+- "Storgatan 12"
+- "111 22 Stockholm"

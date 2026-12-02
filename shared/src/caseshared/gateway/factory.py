@@ -1,0 +1,44 @@
+"""Build PydanticAI models from `models.yaml` entries. The only place that names a provider."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from pydantic_ai.models import Model
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.models.openrouter import OpenRouterModel
+from pydantic_ai.providers.ollama import OllamaProvider
+from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.providers.openrouter import OpenRouterProvider
+
+from caseshared.gateway.config import ConfigError, ModelsConfig
+
+
+def _key(env: Mapping[str, str], name: str | None) -> str:
+    if not name or not env.get(name):
+        raise ConfigError(f"missing API key in environment variable {name!r}")
+    return env[name]
+
+
+def build_model(cfg: ModelsConfig, ref: str, env: Mapping[str, str]) -> Model:
+    entry = cfg.models[ref]
+    route = cfg.routes[entry.route]
+    if route.kind == "ollama":
+        return OpenAIChatModel(entry.id, provider=OllamaProvider(base_url=route.base_url))
+    if route.kind == "openrouter":
+        provider = OpenRouterProvider(api_key=_key(env, route.key_env))
+        return OpenRouterModel(entry.id, provider=provider)
+    provider_oa = OpenAIProvider(base_url=route.base_url, api_key=_key(env, route.key_env))
+    return OpenAIChatModel(entry.id, provider=provider_oa)
+
+
+def model_settings(cfg: ModelsConfig, ref: str) -> dict[str, Any]:
+    """Defaults, the route's provider policy (OpenRouter), then the model's own settings."""
+    entry = cfg.models[ref]
+    route = cfg.routes[entry.route]
+    settings: dict[str, Any] = {"temperature": cfg.defaults.temperature}
+    if route.kind == "openrouter":
+        settings["openrouter_provider"] = dict(route.provider)
+    settings.update(entry.settings)
+    return settings

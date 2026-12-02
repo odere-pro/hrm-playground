@@ -1,0 +1,44 @@
+schema: radar-cases
+version: 1
+note: "Sample cases prove the pipeline. The owner writes and labels the real set."
+required:
+  pair_same_incident: [same_group]
+  pair_other_module: [same_group]
+  single_signature: [object, action, symptom]
+mix:
+  pair_same_incident: 1
+  pair_other_module: 1
+  single_signature: 1
+split_test: 1
+cases:
+  - id: sample-001
+    sample: true
+    tags: [pair_same_incident]
+    split: dev
+    input:
+      tickets:
+        - "Lab results list is empty after the update this morning."
+        - "Since the new version no lab values show for any patient, the list is blank."
+    expected:
+      same_group: true
+  - id: sample-002
+    sample: true
+    tags: [pair_other_module]
+    split: test
+    input:
+      tickets:
+        - "Receptutskrift fails, the print dialog shows an error."
+        - "Referral will not send, the button shows an error."
+    expected:
+      same_group: false
+  - id: sample-003
+    sample: true
+    tags: [single_signature]
+    split: dev
+    input:
+      tickets:
+        - "Appointment search is very slow since yesterday, takes a minute to load."
+    expected:
+      object: appointment
+      action: search
+      symptom: slow

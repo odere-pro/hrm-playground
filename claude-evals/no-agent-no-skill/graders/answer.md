@@ -1,0 +1,5 @@
+---
+type: regex
+pattern: '\b51\b'
+flags: i
+---

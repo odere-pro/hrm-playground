@@ -1,0 +1,24 @@
+[project]
+apps = ["referral-check", "ticket-radar"]
+
+[privacy]
+allowlist = ".pii-allowlist"
+
+[regcheck]
+code_dirs = ["shared"]
+secret_dirs = ["scripts"]
+gateway_factory = "shared/src/caseshared/gateway/factory.py"
+gateway_client = "shared/src/caseshared/gateway/client.py"
+tracing = "shared/src/caseshared/gateway/tracing.py"
+audit = "shared/src/caseshared/audit/audit.py"
+models = "models.yaml"
+models_loader = "caseshared.gateway.config:load_config"
+allowed_hosts = ["localhost", "127.0.0.1", "openrouter.ai", "eu.openrouter.ai", "example.com", "example.se"]
+
+[worklog]
+log = "docs/work-log.jsonl"
+activity = "out/worklog-activity.jsonl"
+ref_pattern = "[RT]-[MS]\\d+"
+
+[lints]
+skip = ["claude-evals", "fixtures"]

@@ -1,0 +1,36 @@
+schema: case-regulations
+version: 1
+app: referral-check
+intended_purpose: >-
+  Checks a draft referral against the receiving unit's documented referral requirements
+  and lists missing elements. It does not suggest diagnoses, tests, urgency or treatment.
+medical_purpose: false
+stage: scaffold
+# Rules that need code from one Must: SKIP until a test carries that Must's id.
+built_by: {EHDS-01: R-M1, AIA-01: R-M8, PDL-01: R-M10, AIA-04: R-M10}
+patient_data: by-design
+regulations:
+  - id: gdpr
+    level: direct
+    why: Referral text and record data are health data (Art 9); masking, minimisation, human decision (Art 22).
+    met_by: [R-M4, R-M9, R-M10]
+  - id: pdl
+    level: direct
+    why: Reads patient records in care; access must follow the care relationship and be logged (PDL, HSLF-FS 2016:40, OSL).
+    met_by: [R-M10]
+  - id: ai-act
+    level: direct
+    why: AI output shown to clinicians (Art 4 literacy, Art 50 transparency); high-risk only if it becomes a device.
+    met_by: [R-M8, R-M10, R-M11]
+  - id: mdr
+    level: scope-guard
+    why: Administrative purpose keeps it outside MDR Rule 11; suggesting tests or diagnoses would make it a device.
+    met_by: [R-M8]
+  - id: ehds
+    level: indirect
+    why: Runs inside an EHR system; must not break EHR logging and interoperability (duties from 2029).
+    met_by: [R-M1, R-M10]
+  - id: nis2
+    level: indirect
+    why: Acme supplies healthcare providers under Cybersäkerhetslagen 2025:1506; supplier risk and incidents.
+    met_by: [R-M9]

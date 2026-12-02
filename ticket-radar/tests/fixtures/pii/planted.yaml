@@ -1,0 +1,5 @@
+# Synthetic PII planted on purpose. Tests read the values here and never hold them.
+email: eva.nilsson@example.se
+name: Eva Nilsson
+personnummer: 19121212-1212
+phone: 08-123 456 78

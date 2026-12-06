@@ -4,7 +4,7 @@
 
 | File | Status |
 |---|---|
-| `spec/Case Tech Lead.docx` | **Official brief. Source of truth.** There is no PDF in the folder. Moved into `spec/` on 2026-12-02; checksum unchanged. |
+| `spec/Case Tech Lead.docx` | **Official brief. Source of truth.** There is no PDF in the folder. Moved into `spec/` on 2026-12-02; checksum unchanged. Kept in the local repo only: the public copy (`hrm-playground`) leaves it out. |
 | `AI Feature Prototype Spec - ….md` | Helper spec made from the brief. No longer in the folder (removed 2026-12-02); its useful content lives in this spec. |
 
 ## Hidden instructions: none found

@@ -1,6 +1,6 @@
 # Preparation score (2026-12-02, after step 1.6)
 
-**Bottom line:** the preparation went from about 7.5 to about 8.6 of 10. Four areas are at 10. Most other areas now wait on the owner: the drill, the decide pages, the prep minutes, the quiz, the cuts and the behaviour evals. Presentation and delivery are not scored.
+**Bottom line:** the preparation went from about 7.5 to about 8.6 of 10. Four areas are at 10. Most other areas now wait on the owner: the drill, the decide pages, the prep minutes, the quiz, the cuts and the behaviour evals. Presentation and delivery are not scored. Update 2026-12-06: the marketplace is public, and the brief checks and presentation plans match this state.
 
 ## Score per area
 
@@ -16,7 +16,7 @@
 | Shared base and gates | 9 | **10** | 10 | One copy of the PII code; export zip passes `make check` in a clean folder; markdownlint runs; regcheck reads only paths below the root | None |
 | Agent harness | 7 | 8 | 10 | Plugins installed; `make test-claude` proves the plugin hook blocks a PII prompt; harness tests check the plugin wiring | Postponed: behaviour evals (`TODO.md`); the CLI is now signed in |
 | Code ownership | 3 | 6 | 10 | `docs/tour.md` (14 stops, 30 min), `docs/quiz.md` (30 questions, each proven by a passing test), `docs/cuts.md` (22 rows) | Owner: take the quiz; approve or reject each cut |
-| Marketplace | 8 | **10** for code, 9 overall | 10 | 4 plugins, 172 tests, 93% coverage, mutation 94.1%, tags `<plugin>--v0.1.0`, rehearsal bugs fixed test first | Postponed: plugin evals (`TODO.md`); no plugin icon |
+| Marketplace | 8 | **10** for code, 9 overall | 10 | 4 plugins, 172 tests, 93% coverage, mutation 94.1%, tags `<plugin>--v0.1.0`, rehearsal bugs fixed test first; public on GitHub as `regkit-claude-marketplace`, with no case names | Postponed: plugin evals; public install check (`TODO.md` items 1 and 4); no plugin icon |
 
 ## What the step found and fixed
 

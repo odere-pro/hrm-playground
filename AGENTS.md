@@ -29,7 +29,7 @@ One is submitted. Brief: `spec/Case Tech Lead.docx`. Decided context: `spec/05-�
 6. **Requirements are traced:** each Must has an ID (`R-M1`, `T-M1`) and a test marked `@pytest.mark.req("…")` or an eval threshold.
 7. **Test outcomes, deterministically:** each Must has an outcome test through the entry point with a fake model; also test the failure paths. No network, sleep or unseeded randomness in tests (`make lint-tests`). Paste the command and its tail; never say "passed" without the run.
 8. **Small:** module ≤ 300 lines, function complexity ≤ 10, `make test` ≤ 30 s.
-9. **Git:** local only, no remote, no push. Commit only when the owner asks, after `make check` is green. No AI attribution lines.
+9. **Git:** do not push or add a remote. The one remote, GitHub `hrm-playground`, gets only the `publish` branch (one commit, no `.docx`), and only the owner pushes it. Commit only when the owner asks, after `make check` is green. No AI attribution lines.
 10. **Secrets:** never read `.env` or `~/Git/.env`. Keys reach code only through environment variables.
 
 ## Commands

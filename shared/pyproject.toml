@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-regkit = { path = "../../regkit-claude-marketplace", editable = true }
+regkit = { git = "https://github.com/odere-pro/regkit-claude-marketplace", rev = "53b65196d26a787e1358f8af2da12ec2cd553625" }
 
 [build-system]
 requires = ["uv_build>=0.8,<0.12"]

@@ -84,10 +84,10 @@ Steps 17 to 22 move the reusable parts into plugins and prepare the build. Steps
     - `house-rules`: working and writing rules through a SessionStart hook, and the four lints.
     - `work-log`: the Stop hook, the work log and the requirement trace.
 18. **Switch.**
-    - Add `regkit.toml` here, and add the package with `uv add --dev --editable ../regkit-claude-marketplace`. Point the `make` targets at the package modules.
+    - Add `regkit.toml` here, and add the package as a git dependency pinned to one commit: `uv add --dev "regkit @ git+https://github.com/odere-pro/regkit-claude-marketplace@<sha>"`. Point the `make` targets at the package modules.
     - Register the marketplace: `claude plugin marketplace add <path to regkit-claude-marketplace>`. Claude Code registers a project directory marketplace only on folder trust in an interactive session.
     - Install the four plugins: `claude plugin install <name>@regkit-claude-marketplace --scope project` for `pii-guard`, `reg-check`, `house-rules` and `work-log`.
-    - The owner enables the four plugins in `.claude/settings.json`. Then remove the local copies of skills, rules, hooks, scripts and eval cases.
+    - The owner enables the four plugins in `.claude/settings.json`. Then remove the local copies of skills, rules, PII and work-log hooks, scripts and eval cases. Keep the two project hooks: the format hook and the stop gate.
     - Check: `claude plugin list` shows the four plugins; `make regcheck REG=all APP=all` has 0 FAIL; `make test-claude` still blocks a PII prompt.
 19. **Scaffolds.** Each app gets a package with feature folders, contracts, entry points that answer `not_built`, a versioned prompt, a test kit with fake models, and fixtures. Set `stage: scaffold` in `regulations.yaml`. Check: each app's tests pass; the CLI exits 3.
 20. **Eval runner.** `caseshared.evals` runs cases, writes `RESULTS.md`, checks labels and freezes the held-out split. Three sample cases per app prove it. Check: `make label-check APP=<app>`.

@@ -10,15 +10,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import regkit_privacy.mask
 from regkit_config import apps
 
 pytestmark = pytest.mark.req("SH-HARNESS")
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = json.loads((ROOT / ".claude/settings.json").read_text())
 MARKET = "regkit-claude-marketplace"
-MARKET_DIR = Path(regkit_privacy.mask.__file__).resolve().parents[4]
-DECLARED_DIR = Path(SETTINGS["extraKnownMarketplaces"][MARKET]["source"]["path"])
+MARKET_DIR = Path(SETTINGS["extraKnownMarketplaces"][MARKET]["source"]["path"])
+needs_market = pytest.mark.skipif(not MARKET_DIR.is_dir(), reason=f"no {MARKET} checkout at the settings path")
 APPS = tuple(apps(ROOT))
 PLUGINS = ("pii-guard", "reg-check", "house-rules", "work-log")
 LOCAL_SKILLS = {"build-step", "verify", "eval-run", "export"}
@@ -66,10 +65,12 @@ def test_settings_enable_each_regkit_plugin(plugin: str) -> None:
     assert SETTINGS["enabledPlugins"].get(f"{plugin}@{MARKET}") is True
 
 
-def test_marketplace_directory_exists_and_lists_the_four_plugins() -> None:
+def test_settings_declare_the_marketplace_as_a_directory() -> None:
     assert SETTINGS["extraKnownMarketplaces"][MARKET]["source"]["source"] == "directory"
-    if DECLARED_DIR.is_dir():
-        assert json.loads((DECLARED_DIR / ".claude-plugin/marketplace.json").read_text())["name"] == MARKET
+
+
+@needs_market
+def test_marketplace_directory_exists_and_lists_the_four_plugins() -> None:
     listing = json.loads((MARKET_DIR / ".claude-plugin/marketplace.json").read_text())
     assert listing["name"] == MARKET
     sources = {p["name"]: p["source"] for p in listing["plugins"]}
@@ -79,6 +80,7 @@ def test_marketplace_directory_exists_and_lists_the_four_plugins() -> None:
         assert (_plugin_dir(plugin) / ".claude-plugin/plugin.json").is_file(), plugin
 
 
+@needs_market
 @pytest.mark.parametrize(
     ("plugin", "event", "script", "tools"),
     [
@@ -99,6 +101,7 @@ def test_each_plugin_hook_is_wired_to_its_event_and_tools(
         assert re.fullmatch(wired[0][0], tool), f"{script}: matcher {wired[0][0]!r} misses {tool}"
 
 
+@needs_market
 @pytest.mark.parametrize("plugin", ["pii-guard", "house-rules", "work-log"])
 def test_every_plugin_hook_command_points_to_an_existing_script(plugin: str) -> None:
     config = _plugin_config(plugin)
@@ -199,6 +202,7 @@ def test_feature_guard_skips_planned_names_but_still_requires_public_ones(tmp_pa
     assert feature_problems(tmp_path) == ["scripts/feature: public name gone not found"]
 
 
+@needs_market
 def test_working_rules_load_always_and_cover_the_four_principles() -> None:
     """The house-rules plugin owns working.md; its SessionStart hook adds it to the context of every session."""
     text = (_plugin_dir("house-rules") / "rules/working.md").read_text()

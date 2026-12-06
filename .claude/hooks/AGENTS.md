@@ -34,7 +34,7 @@ Public names: `read_event`, `block`, `decide`, `changed`, `feature_problems`.
 | `work-log` | Stop | Logs a time stamp for the work log |
 | `reg-check` | – | Gives the regulation skills; no hook |
 
-The marketplace path is in `extraKnownMarketplaces`. `harness_test.py` fails if the path, a plugin or a hook script is missing.
+The marketplace path is in `extraKnownMarketplaces`. Claude Code loads the plugins from that folder, so `harness_test.py` reads them there. It fails if a plugin or a hook script is missing. It skips the plugin checks when the folder is not on this machine, for example in a fresh clone.
 
 ## Check
 

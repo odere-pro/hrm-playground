@@ -105,7 +105,7 @@ requires-dist = [
     { name = "pydantic-ai-slim", extras = ["openai"], specifier = "==2.77.0" },
     { name = "pydantic-evals", specifier = "==2.77.0" },
     { name = "pyyaml", specifier = ">=6.0" },
-    { name = "regkit", editable = "../regkit-claude-marketplace" },
+    { name = "regkit", git = "https://github.com/odere-pro/regkit-claude-marketplace?rev=53b65196d26a787e1358f8af2da12ec2cd553625" },
 ]
 
 [[package]]
@@ -153,7 +153,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1" },
     { name = "pytest-socket", specifier = ">=0.8" },
     { name = "pytest-xdist", specifier = ">=3.8" },
-    { name = "regkit", editable = "../regkit-claude-marketplace" },
+    { name = "regkit", git = "https://github.com/odere-pro/regkit-claude-marketplace?rev=53b65196d26a787e1358f8af2da12ec2cd553625" },
     { name = "ruff", specifier = ">=0.17" },
     { name = "types-pyyaml", specifier = ">=6.0" },
 ]
@@ -824,28 +824,10 @@ wheels = [
 [[package]]
 name = "regkit"
 version = "0.1.0"
-source = { editable = "../regkit-claude-marketplace" }
+source = { git = "https://github.com/odere-pro/regkit-claude-marketplace?rev=53b65196d26a787e1358f8af2da12ec2cd553625#53b65196d26a787e1358f8af2da12ec2cd553625" }
 dependencies = [
     { name = "pydantic" },
     { name = "pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "pydantic", specifier = ">=2.10" },
-    { name = "pyyaml", specifier = ">=6.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mutmut", specifier = ">=3.9.0" },
-    { name = "mypy", specifier = ">=2.0" },
-    { name = "pytest", specifier = ">=9.2" },
-    { name = "pytest-cov", specifier = ">=7.1" },
-    { name = "pytest-socket", specifier = ">=0.8" },
-    { name = "pytest-xdist", specifier = ">=3.8" },
-    { name = "ruff", specifier = ">=0.17" },
-    { name = "types-pyyaml", specifier = ">=6.0" },
 ]
 
 [[package]]

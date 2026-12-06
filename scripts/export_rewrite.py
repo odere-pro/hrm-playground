@@ -13,10 +13,8 @@ from pathlib import Path
 
 APPS = {"referral-check": "refcheck", "ticket-radar": "radar"}
 VENDOR = "vendor/regkit-claude-marketplace"
-MARKETPLACE_PATHS = {
-    "pyproject.toml": ("../regkit-claude-marketplace", VENDOR),
-    "shared/pyproject.toml": ("../../regkit-claude-marketplace", f"../{VENDOR}"),
-}
+VENDOR_PATHS = {"pyproject.toml": VENDOR, "shared/pyproject.toml": f"../{VENDOR}"}
+REGKIT_SOURCE = re.compile(r"^regkit\s*=\s*\{[^}]*\}$", flags=re.M)
 TOML_FILES = ("pyproject.toml", "shared/pyproject.toml", "regkit.toml")
 
 
@@ -34,9 +32,9 @@ def rewrite_toml(rel: str, text: str, app: str) -> str:
     """Drop the other app from a TOML file and point regkit at the vendored copy."""
     other = next(a for a in APPS if a != app)
     text = _drop_items(text, [other, f"{other}/src", APPS[other]])
-    if rel in MARKETPLACE_PATHS:
-        old, new = MARKETPLACE_PATHS[rel]
-        text = text.replace(f'path = "{old}"', f'path = "{new}"')
+    if rel in VENDOR_PATHS:
+        source = f'regkit = {{ path = "{VENDOR_PATHS[rel]}", editable = true }}'
+        text = REGKIT_SOURCE.sub(source, text, count=1)
     if rel == "regkit.toml":
         text = re.sub(r"^skip = \[", 'skip = ["vendor", ', text, count=1, flags=re.M)
     tomllib.loads(text)

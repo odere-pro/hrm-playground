@@ -85,3 +85,11 @@ def test_export_rewrite_keeps_one_app_and_vendors_regkit(tmp_path: Path) -> None
     assert kit["project"]["apps"] == ["referral-check"] and "vendor" in kit["lints"]["skip"]
     make = (tmp_path / "Makefile").read_text()
     assert "label-check APP=ticket-radar" not in make and "\nexport:" in make
+
+
+def test_regkit_installs_from_a_pinned_git_commit_not_a_sibling_folder() -> None:
+    root = Path(__file__).resolve().parents[1]
+    for rel in ("pyproject.toml", "shared/pyproject.toml"):
+        source = tomllib.loads((root / rel).read_text())["tool"]["uv"]["sources"]["regkit"]
+        assert source["git"].startswith("https://github.com/")
+        assert len(source["rev"]) == 40 and "path" not in source

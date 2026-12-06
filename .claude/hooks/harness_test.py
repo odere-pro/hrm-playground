@@ -20,7 +20,7 @@ MARKET_DIR = Path(SETTINGS["extraKnownMarketplaces"][MARKET]["source"]["path"])
 needs_market = pytest.mark.skipif(not MARKET_DIR.is_dir(), reason=f"no {MARKET} checkout at the settings path")
 APPS = tuple(apps(ROOT))
 PLUGINS = ("pii-guard", "reg-check", "house-rules", "work-log")
-LOCAL_SKILLS = {"build-step", "verify", "eval-run", "export"}
+LOCAL_SKILLS = {"build-step", "verify", "eval-run", "export", "port-step", "dataset", "compliance-review"}
 LOCAL_RULES = {"evals.md", "privacy.md", "python.md", "regulations.md"}
 
 

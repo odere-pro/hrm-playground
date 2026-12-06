@@ -1,7 +1,17 @@
 {
   "name": "cgm-case-study",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Project skills and agents of the CGM case study, wrapped so claude plugin eval can test them.",
   "skills": "./.claude/skills/",
-  "agents": ["./.claude/agents/tester.md", "./.claude/agents/reviewer.md"]
+  "agents": [
+    "./.claude/agents/tester.md",
+    "./.claude/agents/reviewer.md",
+    "./.claude/agents/orchestrator.md",
+    "./.claude/agents/product-manager.md",
+    "./.claude/agents/engineering-manager.md",
+    "./.claude/agents/developer.md",
+    "./.claude/agents/document-author.md",
+    "./.claude/agents/qa.md",
+    "./.claude/agents/compliance-officer.md"
+  ]
 }

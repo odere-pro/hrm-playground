@@ -4,11 +4,13 @@
 
 ## 1. What the app does
 
-A GP writes a referral to a cardiologist. referral-check lists what the referral does not have, with evidence. The GP decides. The tool never blocks the send and never gives medical advice.
+A GP (family doctor) writes a referral to a cardiologist (heart doctor). referral-check lists what the referral does not have, with evidence. The GP decides. The tool never blocks the send and never gives medical advice.
 
 - Code decides each finding. The model only reads the referral text.
 - The model returns a status and an exact quote for each checklist element. Code then checks each quote.
 - If the model is down or slower than 10 s, the result is rules-only, with `degraded: true`.
+
+The words (EHR, FHIR, CDS Hooks, PII and more) are in [architecture.md](../referral-check/docs/architecture.md), section "Words used here". The same file shows one check, step by step.
 
 ## 2. Rules before you start
 

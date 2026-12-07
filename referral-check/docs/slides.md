@@ -121,11 +121,13 @@ Source: [reg-review.md](reg-review.md), root hard rules 1 and 4.
 **Part 3 Architecture (7 min)**
 
 ```text
-GP signs -> FHIR reader -> rules (record, lab age)
-                       \-> masker -> AI Gateway -> validator (schema + quote)
-rules + validator -> merge (code decides) -> card -> GP
-model down or > 10 s -> rules-only result, degraded: true
+GP (family doctor) signs -> read record: FHIR (health data format) -> check record (medicines, lab age)
+                                                                  \-> hide names: PII (personal data) -> AI Gateway -> model -> check quote
+check record + check quote -> join (code decides, record wins) -> card -> GP
+model down or > 10 s -> record-only result, degraded: true
 ```
+
+- **Words:** EHR (patient records), CDS Hooks (the EHR calls the service at sign), PDL (Swedish Patient Data Act). The full list is in [architecture](architecture.md), section "Words used here".
 
 - The model returns only a status and an exact quote per element. It has no tools.
 - Code decides each finding. The record wins for facts. Text against the record gives `conflict`.

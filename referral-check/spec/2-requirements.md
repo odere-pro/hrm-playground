@@ -29,9 +29,11 @@
 
 | ID | Requirement | Verify |
 |---|---|---|
-| R-S1 | Web page: findings, evidence, dismiss, send anyway | demo |
+| R-S1 | Web page: findings, evidence, dismiss, send anyway | test |
 | R-S2 | Model ladder on OpenRouter (Mistral Small, gpt-oss-120b) vs local | eval |
 | R-S3 | Second specialty checklist | test |
+
+R-S1 demo step: task 15b.
 
 ## Not now
 

@@ -10,7 +10,7 @@
 | Right, wrong, why; one failure | `eval/RESULTS.md`, demo step 5 | Build. Sample runs write `eval/RESULTS.sample.md` only |
 | Components, data flow, FHIR/HL7, AI Gateway | [3-design](3-design.md), [6-product](6-product.md) | Ready (HL7 = Not now) |
 | One ADR ≤ 1 page | [ADR 0001](../docs/adr/0001-rules-decide-model-extracts.md), ADR-001 in 6-product | Ready |
-| NFRs incl. AI unavailable | [6-product](6-product.md) | Ready. Cost and latency are measured: p95 2.01 s against a 2 s target, reported as a miss |
+| NFRs incl. AI unavailable | [6-product](6-product.md) | Ready. Cost and latency are measured: p95 8.52 s ([RESULTS](../eval/RESULTS.md)) against the 2 s target in the Latency row of [6-product](6-product.md). This is a miss, reported as a miss |
 | Test, release, monitor non-deterministic output | 4-data-and-eval, 6-product | Ready |
 | AI work log, where AI was wrong, what not delegated | `docs/work-log.jsonl`, `make worklog` writes `docs/ai-work-log.md` | 13 prep rows; build rows and the reflection come during the build |
 | Guardrails + 4 team situations + how we know | `spec/01-shared/6-…`, `7-…` | Ready. Baselines measured |

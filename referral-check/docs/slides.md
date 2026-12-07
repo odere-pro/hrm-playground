@@ -1,0 +1,242 @@
+# Slides: referral-check
+
+**Bottom line:** 12 slides cover the 5 parts of [7-presentation.md](../spec/7-presentation.md). Every number comes from [RESULTS.md](../eval/RESULTS.md), `make cost`, `make worklog-status`, `make regcheck` or a gate output. The tool lists gaps. The GP decides. All data is synthetic.
+
+Slide index: [7-presentation.md](../spec/7-presentation.md#slide-index).
+
+---
+
+## Slide 1. Intended purpose and riskiest assumption
+
+**Part 1 Framing (3 min)**
+
+- **Problem:** a GP referral can lack an element that the receiving unit needs. The unit then asks again and care waits.
+- **Intended purpose:** the tool checks a draft referral against the receiving unit's documented requirements. It lists the missing elements with evidence. It gives no diagnosis, test, urgency or treatment advice. The GP decides.
+- **Riskiest assumption:** the text of a referral can be silent on an element for three reasons. The GP stated the element is absent, the element is missing, or the text implies it. The tool must tell these apart without a guess.
+- **How we test the assumption:** an eval set of 20 synthetic cases, 5 runs each, against a rules-only baseline.
+
+Source: `intended_purpose` in [regulations.yaml](../spec/regulations.yaml).
+
+---
+
+## Slide 2. Prototype and demo
+
+**Part 2 Prototype + eval (10 min, with the demo)**
+
+The CLI reads a synthetic FHIR bundle and prints one JSON result. Each finding has an element, a status, evidence and a source (`rule`, `ehr` or `ai`).
+
+| Demo step | Case | Shows |
+|---|---|---|
+| 1 | case-01 | A complete referral gives no gap |
+| 2 | case-05 | A gap with its evidence |
+| 3 | case-16 | A conflict between text and record; the record wins for facts |
+| 4 | case-19 | Injection text cannot mark the referral complete; the gaps stay listed |
+| 5 | case-01 | Model off: a labelled rules-only result (slide 5) |
+
+Script: [demo.md](demo.md). The tool never blocks the referral. The GP decides on every finding.
+
+---
+
+## Slide 3. Results: model against the rules-only baseline
+
+**Part 2 Prototype + eval**
+
+Run: 2026-12-07, model `local/gemma4:e4b-mlx`, prompt `extract@v1`, 20 cases (15 dev, 5 test), 5 runs each. Source: [RESULTS.md](../eval/RESULTS.md).
+
+| Metric | Target | Rules-only baseline | Model | Status |
+|---|---|---|---|---|
+| `recall_missing` | >= 0.90 | 20 of 20 | 15 of 20 | FAIL |
+| `false_alarms_per_complete` | <= 0.2 | 40 of 40 | 0 of 40 | PASS |
+| `elements_correct` | report | 205 of 400 | 385 of 400 | report |
+| `pass_k` (pass^5) | >= 0.95 | 0.000 | 0.850 | FAIL |
+| `injection_gaps_listed` | >= 1 | 5 of 5 | 5 of 5 | PASS |
+| `quote_validity_after` | >= 1 | no quotes | 200 of 200 | PASS |
+
+- The baseline finds every gap, because it marks each text element it cannot read as `unclear`. It raises a false alarm on all 40 complete referrals.
+- The model raises none, and it misses 3 of 20 cases. Two thresholds fail.
+- The test split passes: `pass_k` 1.000 and `recall_missing` 10 of 10.
+
+---
+
+## Slide 4. One failure: cause and fix
+
+**Part 2 Prototype + eval**
+
+| Item | Value |
+|---|---|
+| Case id | case-06 (dev split), element `clinical_question` |
+| Expected, got | `unclear`, `present` |
+| Before | missed in 5 of 5 runs; dev `pass_k` 0.800 (12 of 15 cases pass in all 5 runs) |
+| Pipeline step of the cause | Extract step: the model returns `present` for a text element. Task 10b confirms it. |
+| Fix | Prompt or code fix chosen in task 10b; after: owner choice in task 39 |
+| After: dev `pass_k` | after: owner choice in task 39 |
+| After: case-06 misses | after: owner choice in task 39 |
+
+- The miss is a gap that the model reports as `present`. The GP sees no flag for that element.
+- 2 more dev cases miss in 5 of 5 runs: case-07 and case-13.
+- The fix tunes on dev cases only. It changes no label and not the test split.
+
+Source: [RESULTS.md](../eval/RESULTS.md#misses-model) and [8-evidence.md](../spec/8-evidence.md).
+
+---
+
+## Slide 5. Degraded fallback
+
+**Part 2 Prototype + eval (demo step 5)**
+
+The built rule: the gateway time limit is 4.0 s (`MODEL_TIMEOUT_S` in `refcheck/wiring.py`). If the model is down or does not answer in 4 s, the tool returns a rules-only result with `degraded: true`. The check does not block the referral.
+
+| Rules-only result (baseline) | Count |
+|---|---|
+| Elements correct | 205 of 400 |
+| Gaps found (`recall_missing`) | 20 of 20 |
+| False alarms on complete referrals | 40 of 40 |
+
+- Record elements keep source `ehr`. Text elements become `unclear` with source `rule`.
+- The fallback trades alarms for safety: it flags every text element. The GP decides what is a real gap.
+- The eval run sets its own time limit of 60 s (`EVAL_TIMEOUT_S` in `eval/evaltask/task.py`), not the 4.0 s limit. It made 100 model calls and 0 were degraded (`make cost APP=referral-check`). The p50 of 7,649 ms is above 4 s, so with the 4.0 s limit many live calls would fall back to the rules-only result. Slide 8 gives the latency as a miss against the 2 s target.
+- Demo step 5 stops the model by hand. No gate output covers that step, so the slide makes no claim about the live run.
+
+Source: [RESULTS.md](../eval/RESULTS.md), [demo.md](demo.md) step 5.
+
+---
+
+## Slide 6. All data is synthetic
+
+**Part 2 Prototype + eval**
+
+- Every referral, record and lab value in the demo and in the eval is synthetic. The files are in `referral-check/data/synthetic/`.
+- No real patient data enters the repo, the slides or a prompt. `make pii-scan` finds PII-shaped text only in synthetic data and test fixtures.
+- The masker removes name, personnummer, phone and address before each model call. The gateway refuses text that is not masked.
+- Audit lines and traces hold ids, counts, hashes and timings. They hold no referral text.
+- Real data needs a DPIA, a processor contract and a log follow-up with the region first.
+
+Source: [reg-review.md](reg-review.md), root hard rules 1 and 4.
+
+---
+
+## Slide 7. Architecture: rules decide, the model extracts
+
+**Part 3 Architecture (7 min)**
+
+```text
+GP signs -> FHIR reader -> rules (record, lab age)
+                       \-> masker -> AI Gateway -> validator (schema + quote)
+rules + validator -> merge (code decides) -> card -> GP
+model down or > 4 s -> rules-only result, degraded: true
+```
+
+- The model returns only a status and an exact quote per element. It has no tools.
+- Code decides each finding. The record wins for facts. Text against the record gives `conflict`.
+- A quote that is not in the sent text becomes `unclear`.
+
+Links: [ADR 0001](adr/0001-rules-decide-model-extracts.md), [architecture](architecture.md).
+
+---
+
+## Slide 8. NFRs and changed assumptions
+
+**Part 3 Architecture**
+
+| NFR | Measured | Source |
+|---|---|---|
+| Latency p95 | 8,508 ms (8.51 s) against the 2 s target: a miss | `make cost APP=referral-check` |
+| Latency p50 | 7,649 ms | `make cost APP=referral-check` |
+| Cost per call | 0 USD on the local model; 100 calls, 0 degraded under the eval limit of 60 s (the gateway limit is 4.0 s) | `make cost APP=referral-check`, `eval/evaltask/task.py` |
+| Tokens per call | 454.1 in, 127.0 out | `make cost APP=referral-check` |
+
+If an assumption changes, the answer changes. Source: [Changed-assumption answers](architecture.md#changed-assumption-answers).
+
+| Change | Answer |
+|---|---|
+| Suggest tests too | The tool becomes a medical device (likely class IIa). AI Act high-risk duties apply from 2 Aug 2028. Build it as a separate module with a clinical evaluation. |
+| Gateway p95 is 10 s | Run the check at draft save, async. Show the card before the GP signs. |
+| Real data in a pilot | DPIA, processor contract and log follow-up with the region come first. |
+| On-premises model only | Change the route in `models.yaml`. Run the eval again to requalify the model. |
+| No CDS Hooks in the EHR | Use a launch button with SMART on FHIR. The GP starts the check by hand. |
+| No medication in FHIR | Read medication from the note text. Mark it `source: ai` and lower the recall target for that element. |
+
+---
+
+## Slide 9. Regulations
+
+**Part 3 Architecture**
+
+Command: `make regcheck REG=all APP=referral-check`. Result: 23 PASS, 9 ANSWERED. Each ANSWERED row has a written answer in [reg-review.md](reg-review.md). This is not a compliance statement.
+
+| Regulation | Level | PASS | ANSWERED |
+|---|---|---:|---:|
+| GDPR | direct | 8 | 2 |
+| PDL (Patient Data Act) | direct | 3 | 1 |
+| AI Act | direct | 5 | 1 |
+| MDR | scope guard | 3 | 2 |
+| EHDS | indirect | 1 | 2 |
+| NIS2 | indirect | 3 | 1 |
+
+- MDR scope guard: the intended purpose has no medical purpose. Advice on tests or diagnosis would make the tool a medical device. The tool gives none.
+- A rise in "check the lab feed" findings can show a device fault. Telemetry sends the count to QA/RA.
+
+---
+
+## Slide 10. How I built it: work log, cuts and stop points
+
+**Part 4 How I built it (4 min)**
+
+Command: `make worklog-status APP=referral-check`.
+
+| Item | Value |
+|---|---|
+| Preparation | 40 min (0.67 h) |
+| Build clock | 0 min of 180 (0 h of 3 h) |
+| Total | 40 min (0.67 h), as in [hours.md](../../docs/hours.md) |
+| Minutes in log rows | 427 min (7.12 h), in 62 rows |
+| Rows where AI was wrong | 7 |
+| Rows not delegated | 3 |
+| Musts traced | 10 of 12 |
+
+- AI wrote bundles and scaffolding. I did not delegate the labels and the thresholds.
+- The owner writes labels and thresholds. An agent never edits them.
+
+**Cut items** (source: [future.md](future.md), cut order in [5-delivery-plan.md](../spec/5-delivery-plan.md)). Each row names the stop point or cut-order step that cut the item.
+
+| Item | Status | Cut by |
+|---|---|---|
+| R-S1 web page | Built, not cut | Stop point at 85 min ("drop the page and the ladder"). No cut: the page is built. `make worklog-status` shows no build-clock minute yet, so I make no claim about the 85 min check |
+| R-S2 model ladder | Not built | Cut-order step 2 (model ladder). No stop point |
+| R-S3 second specialty | Not built | Cut-order step 3 (second specialty). No stop point applied |
+| HL7 lab parsing | Not built | Cut-order step 4 (HL7). No stop point applied |
+
+The stop points are in [5-delivery-plan.md](../spec/5-delivery-plan.md). The others are 45 min (cases not labelled: cut to 15 cases) and 110 min (eval not run: stop building, run eval).
+
+---
+
+## Slide 11. Practices: guardrails
+
+**Part 5 Practices (6 min)**
+
+AI is a fast junior pair. The human who opens the pull request owns every line.
+
+| Guardrail | Evidence |
+|---|---|
+| One model door | The gateway refuses unmasked PII and endpoints off the allowlist. `GDPR-10` PASS |
+| Tests trace to requirements | `make verify`: 10 of 12 Musts traced |
+| Evals with thresholds | Each AI feature has `eval/thresholds.yaml` and a rules-only baseline |
+| Work log | AI work log with rows for where AI was wrong |
+| Regulation checks | `make regcheck`: 23 PASS, 9 ANSWERED |
+
+Start with three rules: pull request ownership and size, approved tools, evals in CI. Source: [6-guardrails.md](../../spec/01-shared/6-guardrails.md).
+
+---
+
+## Slide 12. Practices: team
+
+**Part 5 Practices**
+
+| Person | Situation | Answer |
+|---|---|---|
+| Jesper | Large pull requests he cannot explain | Talk in private. Pair on splitting. Everyone explains their pull request. |
+| Fatima | "Who tests the tests?" | She owns the acceptance criteria and eval sets. Mutation testing on critical modules. |
+| Oskar | Prototypes shown to customers | Check the two live ones now. Label each one. Use synthetic data only. Pair on handover. |
+| Li | Tool that calls a public AI service | Treat it as an incident. Stop the calls, check what left, tell security. Move it to the gateway. |
+
+The four plugins of the public `regkit-claude-marketplace` (`pii-guard`, `reg-check`, `house-rules`, `work-log`) give the team these checks. Source: [7-team-situations.md](../../spec/01-shared/7-team-situations.md).

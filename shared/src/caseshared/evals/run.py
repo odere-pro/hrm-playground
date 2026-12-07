@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import cast
 
 from caseshared.evals.cases import EvalError
+from caseshared.evals.notes import NotesFn
 from caseshared.evals.runner import EvalPlan, RunInfo, Scorer, Task, Timer, exact_match, run_eval
 
 NOT_SET = "not set"
@@ -43,9 +44,12 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--task", required=True, help="module:function, an async function of one Case")
     ap.add_argument("--baseline", help="module:function, the rules-only or keyword task")
     ap.add_argument("--scorer", help="module:function returning CaseScore; default exact_match")
+    ap.add_argument("--notes", help="module:function of (report, cases) returning the app's run note lines")
+    ap.add_argument("--warm-up", action="store_true", help="run one model call before the scored runs and time it")
     ap.add_argument("--model", default=NOT_SET)
     ap.add_argument("--route", default=NOT_SET)
     ap.add_argument("--prompt-version", default=NOT_SET)
+    ap.add_argument("--command", help="entry point line to record in the report; default: this python call")
     ap.add_argument("--root", type=Path, default=Path.cwd())
     return ap
 
@@ -57,7 +61,7 @@ def build_plan(args: argparse.Namespace, argv: list[str], now: datetime, timer: 
         model=args.model,
         route=args.route,
         prompt_version=args.prompt_version,
-        command=shlex.join(["python", "-m", "caseshared.evals.run", *argv]),
+        command=args.command or shlex.join(["python", "-m", "caseshared.evals.run", *argv]),
         runs=args.runs,
     )
     return EvalPlan(
@@ -67,6 +71,8 @@ def build_plan(args: argparse.Namespace, argv: list[str], now: datetime, timer: 
         scorer=cast(Scorer, load_callable(args.scorer)) if args.scorer else exact_match,
         baseline=cast(Task, load_callable(args.baseline)) if args.baseline else None,
         timer=timer,
+        notes=cast(NotesFn, load_callable(args.notes)) if args.notes else None,
+        warm_up=args.warm_up,
     )
 
 

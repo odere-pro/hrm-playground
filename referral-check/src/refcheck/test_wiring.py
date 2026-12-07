@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-from refcheck.contracts import CheckError
-from refcheck.testkit import FIXED_NOW, FixedClock, fake_model, fixture_path, gateway, load_bundle
-from refcheck.wiring import AUDIT_PATH, DEFAULT_USER, NOT_BUILT, Deps, check_bundle, default_deps, read_bundle
+from refcheck.contracts import CheckResult
+from refcheck.testkit import FIXED_NOW, FixedClock, fake_model, fixture_path, gateway, load_bundle, replace_deps
+from refcheck.wiring import AUDIT_PATH, DEFAULT_USER, Deps, check_bundle, default_deps, read_bundle
 
-pytestmark = pytest.mark.req("R-SCAFFOLD")
+pytestmark = pytest.mark.req("R-M8")
 
 
 def _fake_deps() -> Deps:
@@ -21,17 +21,11 @@ def _fake_deps() -> Deps:
     return Deps(gateway=gateway(fake_model({})), clock=FixedClock(), read_bundle=reader)
 
 
-def test_entry_point_takes_fake_deps_and_says_not_built() -> None:
-    """Scaffold only: replace at R-M1."""
-    deps = _fake_deps()
+def test_entry_point_takes_fake_deps_and_returns_a_result(tmp_path: Path) -> None:
+    deps = replace_deps(_fake_deps(), audit_path=tmp_path / "audit.jsonl")
     result = check_bundle(fixture_path("sr-001"), deps)
-    assert result == CheckError(error_code=NOT_BUILT)
+    assert isinstance(result, CheckResult)
     assert deps.clock.now() == FIXED_NOW
-
-
-def test_entry_point_without_deps_says_not_built() -> None:
-    """Scaffold only: replace at R-M1."""
-    assert check_bundle(fixture_path("sr-001")) == CheckError(error_code=NOT_BUILT)
 
 
 def test_default_deps_build_without_network() -> None:

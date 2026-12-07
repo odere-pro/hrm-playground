@@ -88,6 +88,14 @@ def _results(eval_dir: Path, name: str = "RESULTS.sample.md") -> str:
     return (eval_dir / name).read_text(encoding="utf-8")
 
 
+def test_run_records_the_given_entry_point_command_and_names_wilson(tmp_path: Path) -> None:
+    eval_dir = _write_app(tmp_path)
+    assert _run(tmp_path, "--runs", "2", "--command", "make eval APP=demo RUNS=2") == 0
+    text = _results(eval_dir)
+    assert "- Command: `make eval APP=demo RUNS=2`" in text
+    assert "Wilson score interval" in text
+
+
 def test_run_writes_results_with_counts_facts_and_every_miss(tmp_path: Path) -> None:
     eval_dir = _write_app(tmp_path)
     code = _run(tmp_path, "--runs", "2", "--model", "local/fake", "--route", "local", "--prompt-version", "extract@v1")

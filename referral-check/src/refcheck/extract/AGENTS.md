@@ -4,11 +4,9 @@ Asks the model for a status and an exact quote per checklist element, through th
 
 Requirements: R-M4, R-M5, R-M9, R-M12.
 
-Public names: none yet.
+Public names: ElementStatus, ExtractResult (`schema.py`), Extraction, extract (`call.py`), model_findings (`findings.py`).
 
-Planned: ElementStatus, ExtractResult, extract.
-
-Planned modules: `extract/schema.py` (R-M5), `extract/call.py` (R-M4, R-M9), `extract/test_schema.py` and `extract/test_call.py`. The prompt is `extract/prompts/extract@v1.md`.
+Modules: `schema.py` (R-M5), `call.py` (R-M4), `findings.py` (R-M5, S5), tests beside them. The prompt is `prompts/extract@v1.md`. `Extraction.model` is None when no model call ran (PII refusal).
 
 ## Rules
 

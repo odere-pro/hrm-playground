@@ -2,7 +2,7 @@
 
 Repo tooling that is specific to this case. The regkit plugins hold the shared checks, lints and the work log.
 
-Public names: `check_docs`, `doctor`.
+Public names: `check_docs`, `doctor`, `brief_check`.
 
 ## Rules
 
@@ -18,6 +18,7 @@ Public names: `check_docs`, `doctor`.
 |---|---|---|
 | `check_docs.py` | `docs` | links and code fences |
 | `doctor.py` | `doctor` | tools, local model, keys present |
+| `brief_check.py` | `brief` | brief docx hash and hidden-content markers |
 | `export.sh` | `export` | one app zip, PII-scanned |
 
 ## Tools from the plugins

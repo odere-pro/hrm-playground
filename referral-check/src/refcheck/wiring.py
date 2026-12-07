@@ -1,12 +1,16 @@
 """The only composition root. Builds the check from fhir, rules, extract, validate and merge.
 
-Not built yet: every call returns `CheckError(error_code="not_built")`. Dependencies come in through `Deps`, so
-outcome tests call the same entry point as production with a fake gateway, a fixed clock and a fixture reader.
+Built: bundle reader (R-M1), checklist (R-M2), record check (R-M3), the model step (R-M4 to R-M6), the merge of record
+and text (R-M7), the output contract (R-M8), the 4 s model timeout with a rules-only fallback (R-M9), one audit line per
+check (R-M10) and the injection rules (R-M12). Dependencies come in through `Deps`, so outcome tests call the same
+entry point as production with a fake gateway, a fixed clock and a fixture reader.
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
+import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -14,15 +18,24 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
+from caseshared.audit.audit import AuditWriter
 from caseshared.gateway.client import Gateway
 from caseshared.gateway.config import load_config
+from refcheck.audit_line import MISSING_KEY, Call, Outcome, audit_event, env_audit_key
 from refcheck.contracts import CheckError, CheckResult
+from refcheck.extract.call import PROMPT_VERSION, extract
+from refcheck.fhir.bundle import BAD_BUNDLE, BundleError, load_referral
+from refcheck.merge.findings import merge_findings
+from refcheck.rules.assemble import assemble
+from refcheck.rules.checklist import BAD_CHECKLIST, CHECKLIST_PATH, ChecklistError, load_checklist
+from refcheck.rules.record import record_findings
+from refcheck.validate.quotes import check_quotes
 
-NOT_BUILT = "not_built"
 APP_ROOT = Path(__file__).resolve().parents[2]
 MODELS_PATH = APP_ROOT.parent / "models.yaml"
 AUDIT_PATH = APP_ROOT / "out" / "audit.jsonl"
 DEFAULT_USER = "cli"
+MODEL_TIMEOUT_S = 4.0
 
 
 class Clock(Protocol):
@@ -56,6 +69,7 @@ class Deps:
     gateway: Gateway
     clock: Clock
     read_bundle: Callable[[Path], dict[str, Any]]
+    checklist_path: Path = CHECKLIST_PATH
     audit_path: Path = AUDIT_PATH
     user: str = DEFAULT_USER
     new_request_id: Callable[[], str] = field(default=new_request_id)
@@ -63,9 +77,47 @@ class Deps:
 
 def default_deps() -> Deps:
     """Production dependencies: the gateway on the repo `models.yaml`, the wall clock and the file reader."""
-    return Deps(gateway=Gateway(load_config(MODELS_PATH)), clock=SystemClock(), read_bundle=read_bundle)
+    return Deps(
+        gateway=Gateway(load_config(MODELS_PATH), timeout_s=MODEL_TIMEOUT_S),
+        clock=SystemClock(),
+        read_bundle=read_bundle,
+    )
 
 
 def check_bundle(bundle_path: Path, deps: Deps | None = None) -> CheckResult | CheckError:
-    """Check one FHIR bundle file and return the findings or an error code."""
-    return CheckError(error_code=NOT_BUILT)
+    """Check one FHIR bundle file, write one audit line, and return the findings or an error code."""
+    deps = deps or default_deps()
+    start = time.perf_counter()
+    key = env_audit_key()
+    outcome = _check(bundle_path, deps) if key is not None else Outcome(CheckError(error_code=MISSING_KEY))
+    call = Call(
+        user=deps.user,
+        request_id=deps.new_request_id(),
+        at=deps.clock.now(),
+        latency_ms=int((time.perf_counter() - start) * 1000),
+    )
+    AuditWriter(deps.audit_path).write(audit_event(outcome, call, key))
+    return outcome.result
+
+
+def _check(bundle_path: Path, deps: Deps) -> Outcome:
+    try:
+        checklist = load_checklist(deps.checklist_path)
+    except ChecklistError:
+        return Outcome(CheckError(error_code=BAD_CHECKLIST))
+    try:
+        referral = load_referral(deps.read_bundle(bundle_path))
+    except (BundleError, ValueError, OSError):
+        return Outcome(CheckError(error_code=BAD_BUNDLE), rules=checklist.version)
+    extraction = asyncio.run(extract(deps.gateway, referral.text, checklist.names()))
+    answers = None if extraction.result is None else check_quotes(extraction.result.elements, extraction.masked_text)
+    findings = merge_findings(checklist, record_findings(referral, checklist, deps.clock.now()), answers)
+    result = assemble(
+        referral,
+        checklist,
+        findings,
+        degraded=extraction.degraded,
+        prompt=PROMPT_VERSION,
+        model=extraction.model,
+    )
+    return Outcome(result, referral.patient_ref, checklist.version, extraction)

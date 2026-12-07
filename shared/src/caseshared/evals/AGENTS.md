@@ -16,6 +16,7 @@ Eval metrics, the eval runner and the label checks. Each app plugs in its own ta
 - **A task error is a miss,** not a crash. The miss names the error type only, never content.
 - **Samples are not results.** A run whose cases are all `sample: true` writes `RESULTS.sample.md` and `calls.sample.jsonl`, never `RESULTS.md`; `make verify` reads only `RESULTS.md`.
 - **Kappa needs a second label set.** A case may carry `second:` (element -> label from the second labeller). The report prints Cohen's kappa over elements both label, with n. No `second:`, no kappa. Never invent labels.
+- **Run notes are generic here.** `RESULTS.md` has a `Run notes` list: run size, warm-up time (`--warm-up`), shasum S0 and S1 of `test.sha256`, `cases.yaml` and `thresholds.yaml`, failed thresholds. An app adds its own lines with `--notes module:function` of `(report, cases) -> lines`. No app rule ID lives in `shared/`.
 - **Calls hold numbers only.** `calls.jsonl` keeps task, case id, run, model label, tokens, latency_ms and degraded per call. Never text.
 
 ## Contracts
@@ -32,7 +33,7 @@ Eval metrics, the eval runner and the label checks. Each app plugs in its own ta
 
 - `python -m caseshared.evals.labels check --app <app>`: exit 1 with one line per problem.
 - `python -m caseshared.evals.labels freeze --app <app>`: write `eval/test.sha256`.
-- `python -m caseshared.evals.run --app <app> --runs 5 --task <module:function> [--baseline <module:function>] [--scorer <module:function>] [--model ...] [--route ...] [--prompt-version ...]`.
+- `python -m caseshared.evals.run --app <app> --runs 5 --task <module:function> [--baseline <module:function>] [--scorer <module:function>] [--notes <module:function>] [--warm-up] [--model ...] [--route ...] [--prompt-version ...]`.
 - Run exit codes: 0 all thresholds pass, 1 a threshold fails, 2 the eval cannot start.
 - `python -m caseshared.evals.cost --app <app> [--sample]`: per model, n, tokens per call, cost per call and per 1,000 calls, p50/p95 latency. Prices come from `models.<label>.price: {input_usd_per_mtok, output_usd_per_mtok}`; no price prints `no price`. Exit 2 when there are no calls.
 
@@ -44,6 +45,7 @@ Eval metrics, the eval runner and the label checks. Each app plugs in its own ta
 - `calls.py`: `traced`, `CallStat`, and the `calls.jsonl` reader and writer.
 - `cost.py` + `test_cost.py`: the cost and latency CLI.
 - `runner.py` + `test_runner.py`: runs, metrics, threshold verdicts.
+- `notes.py` + `test_notes.py`: generic run notes, file hashes, warm-up call, `RunFacts`.
 - `report.py`: renders `eval/RESULTS.md` or `eval/RESULTS.sample.md`.
 - `run.py`: the eval CLI.
 

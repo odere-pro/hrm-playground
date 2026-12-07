@@ -7,10 +7,13 @@ output and keeps one row per call: ids, model label, token counts and timings. N
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from caseshared.evals.runner import TaskResult
 
 CALLS_FILE = "calls.jsonl"
 SAMPLE_CALLS_FILE = "calls.sample.jsonl"
@@ -72,6 +75,16 @@ class CallRow:
     output_tokens: int
     latency_ms: int
     degraded: bool
+
+
+def call_rows(results: Sequence[TaskResult]) -> list[CallRow]:
+    return [
+        CallRow(result.name, r.case_id, r.run, c.model, c.input_tokens, c.output_tokens, c.latency_ms, c.degraded)
+        for result in results
+        for run in result.runs
+        for r in run
+        for c in r.calls
+    ]
 
 
 def write_calls(path: Path, rows: Iterable[CallRow]) -> int:

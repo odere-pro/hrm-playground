@@ -8,14 +8,16 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from caseshared.evals.calls import CALLS_FILE, SAMPLE_CALLS_FILE, CallRow, CallStat, unwrap, write_calls
+from caseshared.evals.calls import CALLS_FILE, SAMPLE_CALLS_FILE, CallStat, call_rows, unwrap, write_calls
 from caseshared.evals.cases import Case, Threshold, check_frozen, load_cases, load_thresholds
 from caseshared.evals.metrics import pass_at_k_all, percentile
+from caseshared.evals.notes import NotesFn, RunFacts, file_digests
+from caseshared.evals.notes import warm_up as run_warm_up
 from caseshared.evals.report import render
 
 Task = Callable[[Case], Awaitable[object]]
@@ -107,6 +109,15 @@ class Verdict:
 
 
 @dataclass(frozen=True)
+class SplitResult:
+    """Model and baseline results restricted to the cases of one split, with their threshold verdicts."""
+
+    model: TaskResult
+    baseline: TaskResult | None
+    verdicts: tuple[Verdict, ...]
+
+
+@dataclass(frozen=True)
 class RunInfo:
     app: str
     date: datetime
@@ -124,6 +135,9 @@ class EvalReport:
     baseline: TaskResult | None
     verdicts: tuple[Verdict, ...]
     results_file: str = RESULTS_FILE
+    splits: Mapping[str, SplitResult] = field(default_factory=dict)
+    facts: RunFacts = field(default_factory=RunFacts)
+    app_notes: tuple[str, ...] = ()
 
     @property
     def passed(self) -> bool:
@@ -200,6 +214,31 @@ def judge(metrics: Mapping[str, MetricValue], thresholds: Mapping[str, Threshold
     return tuple(verdicts)
 
 
+def _restrict(result: TaskResult, ids: frozenset[str]) -> TaskResult:
+    keep = [i for i, case_id in enumerate(result.case_ids) if case_id in ids]
+    runs = tuple(tuple(run[i] for i in keep) for run in result.runs)
+    return TaskResult(result.name, tuple(result.case_ids[i] for i in keep), runs, _metrics(runs))
+
+
+def _applies(verdict: Verdict) -> bool:
+    return verdict.value is not None and verdict.value.total != 0
+
+
+def split_results(
+    model: TaskResult, baseline: TaskResult | None, cases: Sequence[Case], thresholds: Mapping[str, Threshold]
+) -> dict[str, SplitResult]:
+    """One result per non-empty split (`dev`, `test`). A metric with no cases in a split has no row there."""
+    found: dict[str, SplitResult] = {}
+    for split in ("dev", "test"):
+        ids = frozenset(c.id for c in cases if c.split == split)
+        if not ids:
+            continue
+        part = _restrict(model, ids)
+        verdicts = tuple(v for v in judge(part.metrics, thresholds) if _applies(v))
+        found[split] = SplitResult(part, None if baseline is None else _restrict(baseline, ids), verdicts)
+    return found
+
+
 @dataclass(frozen=True)
 class EvalPlan:
     """Everything one eval run needs; tasks and the scorer are injected so each app plugs in its own."""
@@ -210,6 +249,8 @@ class EvalPlan:
     scorer: Scorer = exact_match
     baseline: Task | None = None
     timer: Timer = time.perf_counter
+    notes: NotesFn | None = None
+    warm_up: bool = False
 
 
 def is_sample_run(cases: Sequence[Case]) -> bool:
@@ -217,18 +258,15 @@ def is_sample_run(cases: Sequence[Case]) -> bool:
     return bool(cases) and all(c.sample for c in cases)
 
 
-def call_rows(results: Sequence[TaskResult]) -> list[CallRow]:
-    return [
-        CallRow(result.name, r.case_id, r.run, c.model, c.input_tokens, c.output_tokens, c.latency_ms, c.degraded)
-        for result in results
-        for run in result.runs
-        for r in run
-        for c in r.calls
-    ]
+async def _warm_up_facts(plan: EvalPlan, cases: Sequence[Case], before: Mapping[str, str]) -> RunFacts:
+    if not plan.warm_up or not cases:
+        return RunFacts(files_before=before)
+    seconds, error = await run_warm_up(plan.task, cases[0], plan.timer)
+    return RunFacts(seconds, error, before)
 
 
 async def run_eval(plan: EvalPlan) -> EvalReport:
-    """Check the freeze, run model and baseline, judge thresholds, write the results and call files.
+    """Check the freeze, warm up, run model and baseline, judge thresholds, write the results and call files.
 
     A sample-only run writes `RESULTS.sample.md` and `calls.sample.jsonl`; a real run `RESULTS.md` and `calls.jsonl`.
     """
@@ -236,13 +274,24 @@ async def run_eval(plan: EvalPlan) -> EvalReport:
     thresholds = load_thresholds(plan.eval_dir)
     check_frozen(plan.eval_dir, case_file.cases)
     runs = plan.info.runs
+    facts = await _warm_up_facts(plan, case_file.cases, file_digests(plan.eval_dir))
     model = await run_task("model", plan.task, plan.scorer, case_file.cases, runs, plan.timer)
     baseline = None
     if plan.baseline is not None:
         baseline = await run_task("baseline", plan.baseline, plan.scorer, case_file.cases, runs, plan.timer)
     sample = is_sample_run(case_file.cases)
     results_file = SAMPLE_RESULTS_FILE if sample else RESULTS_FILE
-    report = EvalReport(plan.info, model, baseline, judge(model.metrics, thresholds.metrics), results_file)
+    report = EvalReport(
+        plan.info,
+        model,
+        baseline,
+        judge(model.metrics, thresholds.metrics),
+        results_file,
+        split_results(model, baseline, case_file.cases, thresholds.metrics),
+        replace(facts, files_after=file_digests(plan.eval_dir)),
+    )
+    if plan.notes is not None:
+        report = replace(report, app_notes=tuple(plan.notes(report, case_file.cases)))
     (plan.eval_dir / results_file).write_text(render(report, case_file.cases), encoding="utf-8")
     tasks = [model] if baseline is None else [model, baseline]
     write_calls(plan.eval_dir / (SAMPLE_CALLS_FILE if sample else CALLS_FILE), call_rows(tasks))

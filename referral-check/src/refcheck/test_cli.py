@@ -1,4 +1,4 @@
-"""Outcome test through the CLI entry: the scaffold answers `not_built` with exit code 3."""
+"""Outcome tests through the CLI entry: a usage error, and the fake deps that reach the check."""
 
 from __future__ import annotations
 
@@ -7,18 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from refcheck.cli import EXIT_ERROR, main
+from refcheck.cli import EXIT_OK, main
+from refcheck.contracts import CheckResult
 from refcheck.testkit import fake_deps, fixture_path
 
-pytestmark = pytest.mark.req("R-SCAFFOLD")
-
-
-def test_check_prints_not_built_and_exits_3(capsys: pytest.CaptureFixture[str]) -> None:
-    """Scaffold only: replace at R-M1."""
-    code = main(["check", str(fixture_path("sr-001"))])
-    out = json.loads(capsys.readouterr().out)
-    assert code == EXIT_ERROR == 3
-    assert out == {"error_code": "not_built"}
+pytestmark = pytest.mark.req("R-M8")
 
 
 def test_check_without_bundle_is_a_usage_error() -> None:
@@ -28,7 +21,9 @@ def test_check_without_bundle_is_a_usage_error() -> None:
 
 
 def test_check_takes_fake_deps_through_the_cli_seam(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Scaffold only: replace at R-M1. The seam passes ``deps`` to the check; the scaffold still says not_built."""
-    code = main(["check", str(fixture_path("sr-001"))], fake_deps(tmp_path))
-    assert code == EXIT_ERROR
-    assert json.loads(capsys.readouterr().out) == {"error_code": "not_built"}
+    deps = fake_deps(tmp_path)
+    code = main(["check", str(fixture_path("sr-001"))], deps)
+    result = CheckResult.model_validate(json.loads(capsys.readouterr().out))
+    assert code == EXIT_OK
+    assert result.referral_id
+    assert deps.audit_path.read_text(encoding="utf-8").count("\n") == 1

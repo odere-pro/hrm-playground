@@ -10,10 +10,11 @@ from typing import TYPE_CHECKING
 
 from caseshared.evals.labels import label_agreement
 from caseshared.evals.metrics import wilson
+from caseshared.evals.notes import render_notes
 
 if TYPE_CHECKING:
     from caseshared.evals.cases import Case, Threshold
-    from caseshared.evals.runner import EvalReport, MetricValue, TaskResult
+    from caseshared.evals.runner import EvalReport, MetricValue, TaskResult, Verdict
 
 
 def _cell(text: str) -> str:
@@ -53,6 +54,7 @@ def _header(report: EvalReport, cases: Sequence[Case]) -> list[str]:
         f"- Route: {info.route}",
         f"- Prompt version: {info.prompt_version}",
         f"- Command: `{info.command}`",
+        "- Intervals: 95% Wilson score interval (CI).",
         f"- Cases: {len(cases)} ({held_out} held-out test, {len(cases) - held_out} dev), {info.runs} runs each",
         f"- Overall: {'PASS' if report.passed else 'FAIL'}",
     ]
@@ -71,21 +73,21 @@ def _summary(result: TaskResult) -> list[str]:
     ]
 
 
-def _verdicts(report: EvalReport) -> list[str]:
+def _verdicts(verdicts: Sequence[Verdict]) -> list[str]:
     lines = ["| Metric | Req | Target | Value | Status |", "|---|---|---|---|---|"]
-    for v in report.verdicts:
+    for v in verdicts:
         reqs = ", ".join(v.threshold.req_ids)
         lines.append(f"| {v.metric} | {reqs} | {_bar(v.threshold)} | {_value(v.value)} | {v.status} |")
     return lines
 
 
-def _comparison(report: EvalReport) -> list[str]:
-    if report.baseline is None:
+def _comparison(model_result: TaskResult, baseline: TaskResult | None) -> list[str]:
+    if baseline is None:
         return ["No baseline task was given."]
-    names = sorted(set(report.model.metrics) | set(report.baseline.metrics))
+    names = sorted(set(model_result.metrics) | set(baseline.metrics))
     lines = ["| Metric | Baseline | Model |", "|---|---|---|"]
     for name in names:
-        base, model = report.baseline.metrics.get(name), report.model.metrics.get(name)
+        base, model = baseline.metrics.get(name), model_result.metrics.get(name)
         lines.append(f"| {name} | {_value(base)} | {_value(model)} |")
     return lines
 
@@ -114,6 +116,16 @@ def _agreement(cases: Sequence[Case]) -> list[str]:
     ]
 
 
+def _by_split(report: EvalReport) -> list[str]:
+    if len(report.splits) < 2:
+        return []
+    lines: list[str] = []
+    for name, part in report.splits.items():
+        lines += ["", f"## Split: {name} ({len(part.model.case_ids)} cases)", "", *_summary(part.model), ""]
+        lines += [*_verdicts(part.verdicts), "", *_comparison(part.model, part.baseline)]
+    return lines
+
+
 def render(report: EvalReport, cases: Sequence[Case]) -> str:
     held_out = {c.id for c in cases if c.split == "test"}
     parts = [
@@ -123,17 +135,22 @@ def render(report: EvalReport, cases: Sequence[Case]) -> str:
         "",
         *_agreement(cases),
         "",
+        "## Run notes",
+        "",
+        *render_notes(report),
+        "",
         "## Model",
         "",
         *_summary(report.model),
         "",
         "## Thresholds",
         "",
-        *_verdicts(report),
+        *_verdicts(report.verdicts),
         "",
         "## Baseline and model",
         "",
-        *_comparison(report),
+        *_comparison(report.model, report.baseline),
+        *_by_split(report),
         "",
         "## Misses: model",
         "",

@@ -18,36 +18,36 @@
 
 ## NFRs
 
-**Bottom line:** two NFRs are measured, four are targets, and three rest on assumptions about other systems. Each assumption has a question for its owner. **Source:** `measured` = [evidence](8-evidence.md), `target` = our goal, `assumption` = not confirmed.
+**Bottom line:** three NFRs are measured, four are targets, and two rest on assumptions about other systems. Each assumption has a question for its owner. **Source:** `measured` = [evidence](8-evidence.md), `target` = our goal, `assumption` = not confirmed.
 
 | Area | Requirement | Source | Question for the owner |
 |---|---|---|---|
 | Access | User context only; no service-account reads | assumption | EHR team: does the EHR give a SMART on FHIR user token at sign? |
 | Logging (PDL, HSLF-FS 2016:40) | Audit per check, open to the region's log follow-up | assumption | EHR team: can we write AuditEvent and Provenance into the EHR log? |
 | Minimisation | Masked text + element list only | target | – |
-| Latency | p95 < 2 s, hard timeout 4 s, then rules-only | measured in the dress rehearsal, local `gemma4:e4b-mlx`, n = 44 calls: p50 1.69 s, p95 2.01 s (just over the target); first cold call hit the 4 s timeout. Warm the model before a demo ([rehearsal](../../docs/rehearsal.md)) | Gateway owner: what is the p95 latency for a 1,200-token call? |
+| Latency | p95 < 2 s, hard timeout 4 s, then rules-only | measured, local `gemma4:e4b-mlx`, 100 calls: p50 7.65 s, p95 8.52 s. **Miss:** p95 is above the 2 s target ([evidence](8-evidence.md#latency-and-cost)) | Gateway owner: what is the p95 latency for a 1,200-token call? |
 | Availability | Never blocks sending | target | – |
-| Cost | One short call per referral, about $0.000054 (below); tracked per tenant | measured tokens, list price | Gateway owner: what is the price per 1M tokens, and who pays? |
+| Cost | One short call per referral; 0 USD on the local model, about $0.0000545 at list price (below); tracked per tenant | measured tokens (`make cost`), list price | Gateway owner: what is the price per 1M tokens, and who pays? |
 | Residency | AI Gateway only in production | target | – |
 | Security | Untrusted text, no tools, schema check | target | – |
-| Explainability | Evidence or rule on every finding | measured: 0 invented quotes in 16 direct calls ([evidence](8-evidence.md)) | – |
+| Explainability | Evidence or rule on every finding | measured: quote validity after the validator is 200 of 200 ([evidence](8-evidence.md)) | – |
 
 ## Cost per call (measured tokens)
 
-**Bottom line:** one extract call costs about **$0.000054** at the recorded list price, so 1,000 referrals cost about $0.054. On the local model the cost per token is $0.
+**Bottom line:** on the local model one extract call costs 0 USD. At the recorded list price it costs about **$0.0000545**, so 1,000 referrals cost about $0.0545.
 
 | Input | Value | Source |
 |---|---|---|
-| Input tokens | p50 415, p95 428 | measured, dress rehearsal, n = 44 calls on the 3 sample cases |
-| Output tokens | p50 133, p95 141 | measured, same run |
+| Input tokens | mean 454.1 | measured, `make cost APP=referral-check`, 100 calls |
+| Output tokens | mean 127.0 | measured, same run |
+| Latency | p50 7,649 ms, p95 8,508 ms | measured, same run |
 | Price | $0.05 in / $0.25 out per 1M tokens | `models.yaml` `price` of `openrouter/gpt-oss-120b`: OpenRouter list price, 25 Nov 2026 |
 
-Arithmetic: 415 × $0.05 / 1,000,000 = $0.0000208. 133 × $0.25 / 1,000,000 = $0.0000333. Sum = $0.000054 per call.
+Arithmetic: 454.1 × $0.05 / 1,000,000 = $0.0000227. 127.0 × $0.25 / 1,000,000 = $0.0000318. Sum = $0.0000545 per call.
 
-- `make cost APP=referral-check` prints these numbers from `eval/calls.jsonl` after an eval run.
+- `make cost APP=referral-check` prints the tokens and latency from `eval/calls.jsonl` after an eval run.
 - The tokens come from `gemma4:e4b-mlx`. Another model counts tokens in a different way, so the priced model can differ by some percent.
-- The earlier estimate assumed 1,200 input tokens. The measured prompt is 415 tokens, because the sample referrals are short. A real referral is longer: measure again on your 20 cases.
-- If the model reasons by default, output grows to about 750 tokens ([evidence](8-evidence.md)). The cost then grows to about $0.00021 per call.
+- The 20 cases are short. A real referral is longer: measure again on real volume.
 - The production price comes from the gateway owner (open question 17 in [open questions](../../spec/04-open-questions.md)).
 
 ## Test, release and monitor output that is not deterministic

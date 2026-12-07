@@ -7,7 +7,7 @@ TEST_BUDGET ?= 30
 UV := uv run
 
 .PHONY: help setup doctor fmt lint type test test-fast test-model pii-scan secrets docs \
-        regcheck verify eval cost label-check eval-freeze skills-lint eval-skills test-claude lint-tests lint-code lint-style worklog worklog-add worklog-status worklog-start worklog-prep worklog-reflect check export gates time-mark
+        regcheck verify eval cost label-check eval-freeze skills-lint eval-skills test-claude lint-tests lint-code lint-style worklog worklog-add worklog-status worklog-start worklog-prep worklog-reflect check export gates time-mark brief
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -33,7 +33,7 @@ type: ## mypy strict
 test: ## Offline tests with coverage gate; no sockets, no keys
 	@start=$$(date +%s); \
 	env -u ROUTER_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
-	  $(UV) pytest -n auto --disable-socket --allow-unix-socket \
+	  $(UV) pytest -p no:xdist --disable-socket --allow-unix-socket \
 	  --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q; rc=$$?; \
 	el=$$(( $$(date +%s) - start )); echo "make test: $${el}s (budget $(TEST_BUDGET)s)"; \
 	[ $$rc -eq 0 ] || exit $$rc; [ $$el -le $(TEST_BUDGET) ] || { echo "FAIL: over budget"; exit 1; }
@@ -63,6 +63,10 @@ secrets: ## gitleaks over the working tree
 	@command -v gitleaks >/dev/null || { echo "secrets: gitleaks not installed, skipped"; exit 0; }; \
 	gitleaks dir . --no-banner --redact -c .gitleaks.toml
 
+brief: ## Check the brief docx: make brief BRIEF=<docx>; SHA-256 against the stored hash, hidden-content markers
+	@[ -n "$(BRIEF)" ] || { echo "brief: set BRIEF=<path to the docx>"; exit 2; }
+	$(UV) python -m scripts.brief_check "$(BRIEF)"
+
 docs: ## Markdown links, code fences, markdownlint
 	$(UV) python scripts/check_docs.py
 	@if $(UV) python -c "from scripts.doctor import usable; raise SystemExit(usable('markdownlint-cli2') is None)"; then markdownlint-cli2; \
@@ -71,11 +75,12 @@ docs: ## Markdown links, code fences, markdownlint
 regcheck: ## Regulation checks: make regcheck REG=gdpr APP=referral-check (REG=all, APP=all)
 	$(UV) python -m regkit_regcheck --reg $(REG) --app $(APP)
 
-eval: ## Eval APP: make eval APP=referral-check TASK=mod:fn [BASELINE=mod:fn SCORER=mod:fn RUNS=5 MODEL= ROUTE= PROMPT=]
+eval: ## Eval APP: make eval APP=referral-check TASK=mod:fn [BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL= ROUTE= PROMPT=]
 	@[ -n "$(TASK)" ] || { echo "eval: set TASK=module:function (the app's eval task)"; exit 2; }
-	$(UV) python -m caseshared.evals.run --app $(APP) --runs $${RUNS:-5} --task $(TASK) \
-	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) \
-	  --model "$${MODEL:-not set}" --route "$${ROUTE:-not set}" --prompt-version "$${PROMPT:-not set}"
+	PYTHONPATH="$(APP)/eval$${PYTHONPATH:+:$$PYTHONPATH}" $(UV) python -m caseshared.evals.run --app $(APP) --runs $${RUNS:-5} --task $(TASK) \
+	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) --warm-up \
+	  --model "$${MODEL:-not set}" --route "$${ROUTE:-not set}" --prompt-version "$${PROMPT:-not set}" \
+	  --command "make eval APP=$(APP) TASK=$(TASK) BASELINE=$(BASELINE) SCORER=$(SCORER) NOTES=$(NOTES) RUNS=$${RUNS:-5} MODEL=$${MODEL:-not set} ROUTE=$${ROUTE:-not set} PROMPT=$${PROMPT:-not set}"
 
 cost: ## Tokens, cost and latency per model call from APP/eval/calls.jsonl (SAMPLE=1 reads calls.sample.jsonl)
 	$(UV) python -m caseshared.evals.cost --app $(APP) $(if $(SAMPLE),--sample,)

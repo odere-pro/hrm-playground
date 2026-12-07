@@ -11,7 +11,7 @@ Each dependency in the four `pyproject.toml` files was checked against `import` 
 | Item | Evidence | Proposal |
 |---|---|---|
 | `pydantic-evals==2.77.0` in `shared/pyproject.toml` | No `import pydantic_evals` anywhere. The runner in `caseshared.evals` is our own code. `spec/09-tech-stack.md:21`, ADR 0003 and `referral-check/spec/3-design.md:54` still name it. The mypy override for `pydantic_evals.*` in `pyproject.toml` has no target. | Cut the dependency and the override. Update the spec line and ADR 0003 to say "our own runner". Otherwise a panel asks why the stack lists a tool the code does not use. |
-| `fastapi>=0.115`, `uvicorn>=0.30` in `referral-check/pyproject.toml` | No import. `refcheck/web/` holds only `__init__.py` and `AGENTS.md`. Only R-S1, a Should, plans a page. | Cut now, add back when R-S1 starts. Keep only if you plan to build R-S1 in the 3 hours. |
+| `fastapi>=0.115`, `uvicorn>=0.30` in `referral-check/pyproject.toml` | `refcheck/web/app.py` imports `fastapi`; the runbook command imports `uvicorn`. | Keep. R-S1 now uses both: `refcheck/web/app.py` imports FastAPI and the runbook starts the page with uvicorn. |
 | `fhir.resources==8.4.0` in `referral-check/pyproject.toml` | No import yet. R-M1 and rule EHDS-01 (`needs_code(..., "fhir.resources", ...)`) need it. | Keep because R-M1 imports it at the first Must. |
 | `opentelemetry-sdk`, `pyyaml`, `pytest-cov`, `pytest-xdist`, `pytest-socket`, `types-PyYAML` | Imported in `gateway/tracing.py` and four `yaml` users, or used as `--cov`, `-n auto`, `--disable-socket` in the Makefile. | Keep: each has a user. |
 

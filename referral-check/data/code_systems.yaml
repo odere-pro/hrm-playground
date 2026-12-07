@@ -1,0 +1,5 @@
+atc: http://www.whocc.no/atc
+loinc: http://loinc.org
+ucum: http://unitsofmeasure.org
+snomed: http://snomed.info/sct
+clinical_status: http://terminology.hl7.org/CodeSystem/condition-clinical

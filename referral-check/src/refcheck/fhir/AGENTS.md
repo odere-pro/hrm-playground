@@ -4,11 +4,9 @@ Reads one synthetic FHIR R4 bundle file into one `Referral`.
 
 Requirements: R-M1.
 
-Public names: none yet.
+Public names: `Referral`, `load_referral`, `BundleError`, `BAD_BUNDLE`.
 
-Planned: Referral, load_referral, BundleError.
-
-Planned modules: `fhir/bundle.py` (R-M1) and `fhir/test_bundle.py`.
+Modules: `bundle.py` (R-M1) and `test_bundle.py`.
 
 ## Rules
 

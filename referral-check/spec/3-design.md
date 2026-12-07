@@ -41,6 +41,8 @@ referral-check/src/refcheck/
  "versions": {"rules": "cardiology-v1", "prompt": "extract@v1", "model": "local/gemma4:e4b-mlx"}}
 ```
 
+`versions.model` is `null` when no model call runs (for example after a PII refusal). The test `versions.model is null when no model call runs` holds this line.
+
 Audit line (no free text): `ts, request_id, user, patient_ref (HMAC), rules, prompt, model, route, degraded, n_findings, latency_ms, in_hash, out_hash`.
 
 ## Model call

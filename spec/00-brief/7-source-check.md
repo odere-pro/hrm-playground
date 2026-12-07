@@ -7,6 +7,14 @@
 | `spec/Case Tech Lead.docx` | **Official brief. Source of truth.** There is no PDF in the folder. Moved into `spec/` on 2026-12-02; checksum unchanged. Kept in the local repo only: the public copy (`hrm-playground`) leaves it out. |
 | `AI Feature Prototype Spec - ….md` | Helper spec made from the brief. No longer in the folder (removed 2026-12-02); its useful content lives in this spec. |
 
+## Checksum
+
+| Item | Value |
+|---|---|
+| SHA-256 | `172d762c570199f1562f7017ce998f95f47328d347a72ca9c8a66e5c78346711` |
+
+Run `make brief BRIEF=<docx>`. It compares the hash and counts the hidden-content markers.
+
 ## Hidden instructions: none found
 
 Checked in the raw docx package:

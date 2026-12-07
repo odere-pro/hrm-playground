@@ -25,7 +25,7 @@ class Finding(_Strict):
 class Versions(_Strict):
     rules: str
     prompt: str
-    model: str
+    model: str | None
 
 
 class CheckResult(_Strict):

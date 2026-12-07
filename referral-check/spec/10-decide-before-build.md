@@ -24,6 +24,7 @@ Decide these 15 values before the clock starts; each one cost the rehearsal a pa
 | S18 | R-M8 | Does the output hold one finding per checklist element, in checklist order? | Yes |  [Assumption] Use the rehearsal guess: yes, one finding per checklist element, in checklist order. |
 | S20 | All Musts | In which order does the agent build the Musts? | R-M1, R-M2, R-M10 skeleton, R-M3, R-M8, R-M4, R-M5, R-M6, R-M7, R-M9, R-M11, R-M12 |  [Assumption] Use the rehearsal guess: R-M1, R-M2, R-M10 skeleton, R-M3, R-M8, R-M4, R-M5, R-M6, R-M7, R-M9, R-M11, R-M12. |
 | S21 | NIS2-03 | Are code-system URIs suppliers? Does `code_systems.yaml` fall in the NIS2-03 scan? | None recorded |  [Assumption] Source: engineering manager. Code-system names are identifiers and code never fetches them; they are not suppliers, and `data/code_systems.yaml` is outside the NIS2-03 scan, which reads only `.py` files. |
+| S22 | R-M5, R-M11 | Accept the FAIL of a threshold in `eval/RESULTS.md` as the honest result, or loop until all pass? | None recorded |  [Assumption] Source: product manager, close-out 2026-12-07. Accept the result as it is. Two runs after the task 31 fix (2026-12-07): pass_k is 0.950 at 13:26Z (PASS) and 0.900 at 13:55Z (FAIL); recall_missing is 20 of 20 in both runs (PASS). Keep `eval/thresholds.yaml` as it is. Do not loop until all thresholds pass. Task 31 fixes one analysed miss. The owner reviews this row. |
 
 ## Notes
 

@@ -28,12 +28,6 @@ Each CLI command prints one JSON result and exits 0. The GP decides on every fin
 
 The first call to the local model loads it and is slow. A cold call can pass the model time limit and gives a degraded result. The limit is in the [R-M9 row](../spec/2-requirements.md) of the requirements. Warm the model first.
 
-**Open blocker for steps 1 to 4 (builder or owner):**
-
-- The warm model still answers slower than the limit (p95 latency in [RESULTS.md](../eval/RESULTS.md); limit in the [R-M9 row](../spec/2-requirements.md)).
-- Today each of the four live runs ends with `degraded: true`. Steps 1 to 4 then show the rules-only result.
-- The demo is ready when the owner decides the limit (R-M9) and the four steps run with `degraded: false`.
-
 ```bash
 curl -s http://127.0.0.1:11434/api/generate -d '{"model":"gemma4:e4b-mlx","prompt":"ok","stream":false}' > /dev/null
 ```

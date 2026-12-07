@@ -1,8 +1,8 @@
 """The only composition root. Builds the check from fhir, rules, extract, validate and merge.
 
 Built: bundle reader (R-M1), checklist (R-M2), record check (R-M3), the model step (R-M4 to R-M6), the merge of record
-and text (R-M7), the output contract (R-M8), the 4 s model timeout with a rules-only fallback (R-M9), one audit line per
-check (R-M10) and the injection rules (R-M12). Dependencies come in through `Deps`, so outcome tests call the same
+and text (R-M7), the output contract (R-M8), the 10 s model timeout with a rules-only fallback (R-M9), one audit line
+per check (R-M10) and the injection rules (R-M12). Dependencies come in through `Deps`, so outcome tests call the same
 entry point as production with a fake gateway, a fixed clock and a fixture reader.
 """
 
@@ -12,7 +12,7 @@ import asyncio
 import json
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,18 +24,20 @@ from caseshared.gateway.config import load_config
 from refcheck.audit_line import MISSING_KEY, Call, Outcome, audit_event, env_audit_key
 from refcheck.contracts import CheckError, CheckResult
 from refcheck.extract.call import PROMPT_VERSION, extract
+from refcheck.extract.schema import ElementStatus
 from refcheck.fhir.bundle import BAD_BUNDLE, BundleError, load_referral
 from refcheck.merge.findings import merge_findings
 from refcheck.rules.assemble import assemble
 from refcheck.rules.checklist import BAD_CHECKLIST, CHECKLIST_PATH, ChecklistError, load_checklist
 from refcheck.rules.record import record_findings
+from refcheck.validate.question import check_question
 from refcheck.validate.quotes import check_quotes
 
 APP_ROOT = Path(__file__).resolve().parents[2]
 MODELS_PATH = APP_ROOT.parent / "models.yaml"
 AUDIT_PATH = APP_ROOT / "out" / "audit.jsonl"
 DEFAULT_USER = "cli"
-MODEL_TIMEOUT_S = 4.0
+MODEL_TIMEOUT_S = 10.0
 
 
 class Clock(Protocol):
@@ -100,6 +102,10 @@ def check_bundle(bundle_path: Path, deps: Deps | None = None) -> CheckResult | C
     return outcome.result
 
 
+def _validated(elements: Sequence[ElementStatus], masked_text: str) -> tuple[ElementStatus, ...]:
+    return check_question(check_quotes(elements, masked_text))
+
+
 def _check(bundle_path: Path, deps: Deps) -> Outcome:
     try:
         checklist = load_checklist(deps.checklist_path)
@@ -110,7 +116,7 @@ def _check(bundle_path: Path, deps: Deps) -> Outcome:
     except (BundleError, ValueError, OSError):
         return Outcome(CheckError(error_code=BAD_BUNDLE), rules=checklist.version)
     extraction = asyncio.run(extract(deps.gateway, referral.text, checklist.names()))
-    answers = None if extraction.result is None else check_quotes(extraction.result.elements, extraction.masked_text)
+    answers = None if extraction.result is None else _validated(extraction.result.elements, extraction.masked_text)
     findings = merge_findings(checklist, record_findings(referral, checklist, deps.clock.now()), answers)
     result = assemble(
         referral,

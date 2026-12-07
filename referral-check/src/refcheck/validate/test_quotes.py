@@ -36,8 +36,8 @@ def test_hand_made_bad_quote_is_downgraded(tmp_path: Path) -> None:
 
 
 def test_exact_quote_keeps_its_status(tmp_path: Path) -> None:
-    answer = _answer("clinical_question", "present", "chest pain on exertion for 3 months")
-    finding = _finding(tmp_path, "sr-001", answer, "clinical_question")
+    answer = _answer("ecg", "present", "chest pain on exertion for 3 months")
+    finding = _finding(tmp_path, "sr-001", answer, "ecg")
     assert finding.status == "present"
     assert finding.evidence == "chest pain on exertion for 3 months"
 
@@ -48,5 +48,5 @@ def test_present_without_a_quote_is_downgraded(tmp_path: Path) -> None:
 
 
 def test_quote_of_a_masked_token_is_checked_against_the_masked_text(tmp_path: Path) -> None:
-    answer = _answer("clinical_question", "present", "[NAME-1]")
-    assert _finding(tmp_path, "sr-002", answer, "clinical_question").status == "present"
+    answer = _answer("ecg", "present", "[NAME-1]")
+    assert _finding(tmp_path, "sr-002", answer, "ecg").status == "present"

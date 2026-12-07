@@ -28,11 +28,9 @@ def _run(tmp_path: Path, output: object) -> dict[str, Finding]:
 
 
 def test_model_status_and_quote_reach_the_output_as_ai_findings(tmp_path: Path) -> None:
-    findings = _run(tmp_path, answer({"clinical_question": ("present", QUOTE), "ecg": ("missing", None)}))
-    assert findings["clinical_question"] == Finding(
-        element="clinical_question", status="present", source="ai", evidence=QUOTE
-    )
-    assert findings["ecg"].status == "missing" and findings["ecg"].source == "ai"
+    findings = _run(tmp_path, answer({"ecg": ("present", QUOTE), "clinical_question": ("missing", None)}))
+    assert findings["ecg"] == Finding(element="ecg", status="present", source="ai", evidence=QUOTE)
+    assert findings["clinical_question"].status == "missing" and findings["clinical_question"].source == "ai"
 
 
 @pytest.mark.parametrize("status", sorted(STATUSES))

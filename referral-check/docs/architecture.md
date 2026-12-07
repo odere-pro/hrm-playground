@@ -32,7 +32,7 @@ flowchart LR
   end
   MK -->|masked text + element list| GW
   GW -->|status + quote per element| VA
-  GW -. down or > 4 s .-> RU
+  GW -. down or > 10 s .-> RU
   CARD -->|findings, evidence, source| GP
   MG --> AU
   AU -->|AuditEvent + Provenance| LOG
@@ -49,7 +49,7 @@ flowchart LR
 5. The masker removes name, personnummer, phone and address. The gateway refuses text that is not masked.
 6. The AI Gateway returns a status and an exact quote per element. The validator downgrades a quote that is not in the sent text to `unclear`.
 7. The merge step decides each finding. The record wins for facts. Text against the record gives `conflict`.
-8. The card goes back to the GP within 2 s (p95 target). After 4 s, the service returns a rules-only result with `degraded: true`.
+8. The card goes back to the GP within 2 s (p95 target). After 10 s, the service returns a rules-only result with `degraded: true`.
 9. The audit writer sends AuditEvent and Provenance to the EHR audit log. Audit lines hold ids, versions, hashes and timings, not free text.
 10. Telemetry holds counts and timings only: latency, degraded rate, accept and dismiss per element.
 

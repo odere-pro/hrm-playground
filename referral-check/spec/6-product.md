@@ -25,7 +25,7 @@
 | Access | User context only; no service-account reads | assumption | EHR team: does the EHR give a SMART on FHIR user token at sign? |
 | Logging (PDL, HSLF-FS 2016:40) | Audit per check, open to the region's log follow-up | assumption | EHR team: can we write AuditEvent and Provenance into the EHR log? |
 | Minimisation | Masked text + element list only | target | – |
-| Latency | p95 < 2 s, hard timeout 4 s, then rules-only | measured, local `gemma4:e4b-mlx`, 100 calls: p50 7.65 s, p95 8.52 s. **Miss:** p95 is above the 2 s target ([evidence](8-evidence.md#latency-and-cost)) | Gateway owner: what is the p95 latency for a 1,200-token call? |
+| Latency | p95 < 2 s, hard timeout 10 s ([R-M9](2-requirements.md), [ADR 0003](../docs/adr/0003-model-time-limit-10s.md)), then rules-only | measured, local `gemma4:e4b-mlx`, 100 calls: p50 7.65 s, p95 8.52 s. **Not met on local route:** p95 is above the 2 s target (valid measurement: RESULTS.md, not the dress rehearsal) ([evidence](8-evidence.md#latency-and-cost)) | Gateway owner: what is the p95 latency for a 1,200-token call? |
 | Availability | Never blocks sending | target | – |
 | Cost | One short call per referral; 0 USD on the local model, about $0.0000545 at list price (below); tracked per tenant | measured tokens (`make cost`), list price | Gateway owner: what is the price per 1M tokens, and who pays? |
 | Residency | AI Gateway only in production | target | – |

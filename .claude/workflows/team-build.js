@@ -17,8 +17,11 @@ const TASKS = A.tasks || 'TODO.md'
 const MAX_ROUNDS = A.maxRounds || 30
 const SMOKE = MODE === 'smoke'
 const RESUMED = !!A.resumed
-const EVAL_RULE = 'Owner decision 2026-12-07: evals are optional. They run async and never block a task. Cut each new eval follow-up unless it fixes a broken command.'
-const isOptional = t => t.lane === 'eval' || /optional/i.test(t.title || '')
+const CLOSE_OUT = !!A.closeOut
+const EVAL_RULE = CLOSE_OUT
+  ? 'Owner decision 2026-12-07 (close-out): every task in the task file must close, the eval lane too. Cut each new follow-up unless it fixes a failed AC or a broken command; other new work goes to FUTURE-PLANS.md.'
+  : 'Owner decision 2026-12-07: evals are optional. They run async and never block a task. Cut each new eval follow-up unless it fixes a broken command.'
+const isOptional = t => !CLOSE_OUT && (t.lane === 'eval' || /optional/i.test(t.title || ''))
 const stats = { runs: 0, handovers: 0, sendbacks: 0, rounds: 0, blocked: 0, followups_added: 0, sync_rounds: 0, unresolved: 0 }
 const ROLE_MODEL = { orchestrator: 'sonnet', 'product-manager': 'opus', 'engineering-manager': 'opus', 'compliance-officer': 'opus', developer: 'sonnet', 'document-author': 'sonnet', qa: 'haiku' }
 const READ_ONLY = new Set(['product-manager', 'engineering-manager', 'compliance-officer', 'qa'])
@@ -120,7 +123,7 @@ async function triage(itemsIn, why) {
 
 phase('Plan')
 let planNote = ''
-if (!SMOKE) {
+if (!SMOKE && !A.skipPlan) {
   const tri = await run('product-manager', `Validate the initial task list in ${TASKS}. For each task: keep, cut, split, or add a missing task. Check that each task lists all its acceptance criteria; give the missing ones.`, TRIAGE, 'pm:validate', 'Plan')
   let specs = await run('engineering-manager', `Read ${TASKS} and the PM decisions below. For each open task, write the spec (files, requirement IDs, entry point) and the full acceptance criteria. Name each ADR or hard rule that you checked.\nPM decisions: ${JSON.stringify(tri ? tri.decisions : [])}`, SPECS, 'em:spec', 'Plan')
   let agreed = false
@@ -149,7 +152,7 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
     (planNote ? planNote + '\n' : '') + (cutNote ? cutNote + '\n' : '') +
     `Results of the last round: ${JSON.stringify(results.map(r => ({ id: r.id, done: r.done, blocked: r.blocked || null })))}\n` +
     `Accepted follow-ups (add each as a new task): ${JSON.stringify(accepted)}\n` +
-    `Steps: remove each done task; keep a blocked task and write its failures under it; add the accepted follow-ups; pick at most one ready task per lane (code, docs, qa, eval). ${EVAL_RULE} Tasks in lane eval and owner tasks are optional: open_count counts only the other tasks, and set finished: true when only optional or owner tasks remain. A task is ready when each task it waits on is gone from the file. ` +
+    `Steps: remove each done task; keep a blocked task and write its failures under it; add the accepted follow-ups; pick at most one ready task per lane (code, docs, qa, eval). ${EVAL_RULE} ${CLOSE_OUT ? 'open_count counts every open task. Set finished: true only when the task file holds no open task. Lane eval runs only when no other lane has a ready task. ' : 'Tasks in lane eval and owner tasks are optional: open_count counts only the other tasks, and set finished: true when only optional or owner tasks remain. '}A task is ready when each task it waits on is gone from the file. ` +
     (SMOKE ? 'Do not run make. Set clock_minutes to 0. ' : `Run make time-mark NOTE="<id> start" for each picked task. Run make worklog-status APP=${APP} and set clock_minutes (0 if the clock is not started). `) +
     `Return closed_phases: each phase that had tasks before this update and has none now. If a ready task waits on an owner step, say so in blocked_on_owner.`,
     ORCH, 'orchestrator', 'Build')
@@ -167,9 +170,10 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
     reviewFollow = [].concat(pm ? pm.follow_ups : [], em ? em.follow_ups : [], co ? co.follow_ups : [])
   }
   const required = o.next.filter(t => !isOptional(t))
-  if (required.length && required.length < o.next.length) {
-    log(`eval lane waits: ${o.next.length - required.length} optional task(s) skipped while other lanes run`)
-    o.next = required
+  const nonEval = o.next.filter(t => t.lane !== 'eval')
+  if (nonEval.length && nonEval.length < o.next.length) {
+    log(`eval lane waits: ${o.next.length - nonEval.length} eval task(s) skipped while other lanes run`)
+    o.next = nonEval
   }
   const isFinished = o.finished || (o.open_count === 0 && !required.length)
   if (isFinished) {

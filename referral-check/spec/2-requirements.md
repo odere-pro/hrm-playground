@@ -14,7 +14,7 @@
 | R-M6 | Quote not in the sent text → `unclear` | Hand-made bad quote is downgraded | test |
 | R-M7 | Merge: record wins for facts; text against record → `conflict` | Conflict case gives a conflict finding | test |
 | R-M8 | Output: element, status, evidence, source (`rule / ehr / ai`), versions, `degraded` | JSON matches schema; CLI prints it; `cli.main(argv, deps)` accepts test deps | test |
-| R-M9 | Model down or > 4 s → rules-only result, `degraded: true`, never blocks | Fake timeout gives labelled result. Wiring sets the extract timeout to 4 s; this overrides the `models.yaml` default. | test |
+| R-M9 | Model down or > 10 s → rules-only result, `degraded: true`, never blocks | Fake timeout gives labelled result. Wiring sets the extract timeout to 10 s ([ADR 0003](../docs/adr/0003-model-time-limit-10s.md)); this overrides the `models.yaml` default. | test |
 | R-M10 | One audit line per check, no free text; traces without content | Audit test finds no input words | test |
 | R-M11 | `make eval APP=referral-check`: 20 cases × 5 runs, held-out 5, rules-only baseline | `eval/RESULTS.md` written | eval |
 | R-M12 | Injection text cannot mark a referral complete | Injection case: rules still list gaps | eval |
@@ -22,7 +22,7 @@
 ## Notes on the Musts
 
 - **Undecided values:** the owner decides them in [10-decide-before-build.md](10-decide-before-build.md) before the clock starts. The R-M7 conflict and outdated rule is row S7.
-- **R-M9 cold start:** the first cold call measured 4,004 ms and timed out. Warm the model before a demo.
+- **R-M9 cold start:** the first cold call measured 8.1 s in the eval warm-up. This is below the 10 s limit, but a cold call can be slower than a warm call. Warm the model before a demo (`docs/demo.md`, step 0).
 - **R-M11 trace:** the pass^5 threshold carries R-M11, so `make verify` traces it.
 
 ## Should

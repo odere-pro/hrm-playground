@@ -41,7 +41,7 @@ Script: [demo.md](demo.md). The tool never blocks the referral. The GP decides o
 
 **Part 2 Prototype + eval**
 
-Run: 2026-12-07, model `local/gemma4:e4b-mlx`, prompt `extract@v1`, 20 cases (15 dev, 5 test), 5 runs each. Source: [RESULTS.md](../eval/RESULTS.md).
+Run: 2026-12-07T07:11Z, before the fix. Model `local/gemma4:e4b-mlx`, prompt `extract@v1`, 20 cases (15 dev, 5 test), 5 runs each. Source: [RESULTS.md](../eval/RESULTS.md).
 
 | Metric | Target | Rules-only baseline | Model | Status |
 |---|---|---|---|---|
@@ -54,6 +54,7 @@ Run: 2026-12-07, model `local/gemma4:e4b-mlx`, prompt `extract@v1`, 20 cases (15
 
 - The baseline finds every gap, because it marks each text element it cannot read as `unclear`. It raises a false alarm on all 40 complete referrals.
 - The model raises none, and it misses 3 of 20 cases. Two thresholds fail.
+- After one fix (slide 4), two runs found 20 of 20. `pass_k` was 0.950 (PASS), then 0.900 (FAIL).
 - The test split passes: `pass_k` 1.000 and `recall_missing` 10 of 10.
 
 ---
@@ -67,10 +68,10 @@ Run: 2026-12-07, model `local/gemma4:e4b-mlx`, prompt `extract@v1`, 20 cases (15
 | Case id | case-06 (dev split), element `clinical_question` |
 | Expected, got | `unclear`, `present` |
 | Before | missed in 5 of 5 runs; dev `pass_k` 0.800 (12 of 15 cases pass in all 5 runs) |
-| Pipeline step of the cause | Extract step: the model returns `present` for a text element. Task 10b confirms it. |
-| Fix | Prompt or code fix chosen in task 10b; after: owner choice in task 39 |
-| After: dev `pass_k` | after: owner choice in task 39 |
-| After: case-06 misses | after: owner choice in task 39 |
+| Pipeline step of the cause | Validate step: it checked that the quote exists, not that the quote is a question. |
+| Fix | Code, `validate/question.py`: a `present` question with no question mark becomes `unclear`. The prompt stays `extract@v1`. |
+| After: dev `pass_k` | 0.933 (13:26Z), 0.867 (13:55Z) |
+| After: case-06 misses | 0 of 5 runs in both runs; case-07 is fixed too |
 
 - The miss is a gap that the model reports as `present`. The GP sees no flag for that element.
 - 2 more dev cases miss in 5 of 5 runs: case-07 and case-13.
@@ -84,7 +85,7 @@ Source: [RESULTS.md](../eval/RESULTS.md#misses-model) and [8-evidence.md](../spe
 
 **Part 2 Prototype + eval (demo step 5)**
 
-The built rule: the gateway time limit is 4.0 s (`MODEL_TIMEOUT_S` in `refcheck/wiring.py`). If the model is down or does not answer in 4 s, the tool returns a rules-only result with `degraded: true`. The check does not block the referral.
+The built rule: the gateway time limit is 10.0 s (`MODEL_TIMEOUT_S` in `refcheck/wiring.py`). If the model is down or does not answer in 10 s, the tool returns a rules-only result with `degraded: true`. The check does not block the referral.
 
 | Rules-only result (baseline) | Count |
 |---|---|
@@ -94,7 +95,7 @@ The built rule: the gateway time limit is 4.0 s (`MODEL_TIMEOUT_S` in `refcheck/
 
 - Record elements keep source `ehr`. Text elements become `unclear` with source `rule`.
 - The fallback trades alarms for safety: it flags every text element. The GP decides what is a real gap.
-- The eval run sets its own time limit of 60 s (`EVAL_TIMEOUT_S` in `eval/evaltask/task.py`), not the 4.0 s limit. It made 100 model calls and 0 were degraded (`make cost APP=referral-check`). The p50 of 7,649 ms is above 4 s, so with the 4.0 s limit many live calls would fall back to the rules-only result. Slide 8 gives the latency as a miss against the 2 s target.
+- The eval run sets its own time limit of 60 s (`EVAL_TIMEOUT_S` in `eval/evaltask/task.py`), not the 10.0 s limit. It made 100 model calls and 0 were degraded (`make cost APP=referral-check`). The p50 of 7,649 ms is below the 10.0 s limit, but the margin is small. Slide 8 gives the latency as a miss against the 2 s target.
 - Demo step 5 stops the model by hand. No gate output covers that step, so the slide makes no claim about the live run.
 
 Source: [RESULTS.md](../eval/RESULTS.md), [demo.md](demo.md) step 5.
@@ -123,7 +124,7 @@ Source: [reg-review.md](reg-review.md), root hard rules 1 and 4.
 GP signs -> FHIR reader -> rules (record, lab age)
                        \-> masker -> AI Gateway -> validator (schema + quote)
 rules + validator -> merge (code decides) -> card -> GP
-model down or > 4 s -> rules-only result, degraded: true
+model down or > 10 s -> rules-only result, degraded: true
 ```
 
 - The model returns only a status and an exact quote per element. It has no tools.
@@ -142,7 +143,7 @@ Links: [ADR 0001](adr/0001-rules-decide-model-extracts.md), [architecture](archi
 |---|---|---|
 | Latency p95 | 8,508 ms (8.51 s) against the 2 s target: a miss | `make cost APP=referral-check` |
 | Latency p50 | 7,649 ms | `make cost APP=referral-check` |
-| Cost per call | 0 USD on the local model; 100 calls, 0 degraded under the eval limit of 60 s (the gateway limit is 4.0 s) | `make cost APP=referral-check`, `eval/evaltask/task.py` |
+| Cost per call | 0 USD on the local model; 100 calls, 0 degraded under the eval limit of 60 s (the gateway limit is 10.0 s) | `make cost APP=referral-check`, `eval/evaltask/task.py` |
 | Tokens per call | 454.1 in, 127.0 out | `make cost APP=referral-check` |
 
 If an assumption changes, the answer changes. Source: [Changed-assumption answers](architecture.md#changed-assumption-answers).

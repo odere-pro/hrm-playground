@@ -1,16 +1,21 @@
-"""R-M9: a model that is down or slower than 4 s gives a rules-only result marked `degraded`; the check never blocks."""
+"""R-M9: a model that is down or slower than 10 s gives a rules-only result marked `degraded`; no block."""
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic_ai.models.function import FunctionModel
 
+from caseshared.gateway.client import Gateway
 from caseshared.gateway.config import load_config
+from refcheck import wiring
+from refcheck.cli import EXIT_OK, main
 from refcheck.contracts import CheckResult
-from refcheck.testkit import REPO_ROOT, failing_model, fake_deps, fixture_path, hanging_model
+from refcheck.testkit import REPO_ROOT, answer, failing_model, fake_deps, fake_model, fixture_path, hanging_model
 from refcheck.wiring import MODEL_TIMEOUT_S, check_bundle, default_deps
 
 pytestmark = pytest.mark.req("R-M9")
@@ -51,8 +56,26 @@ def test_a_degraded_check_writes_exactly_one_audit_line(tmp_path: Path, broken_m
     assert json.loads(lines[0])["degraded"] is True
 
 
-def test_production_timeout_is_four_seconds_and_overrides_the_models_yaml_default() -> None:
+def test_production_timeout_is_ten_seconds_and_overrides_the_models_yaml_default() -> None:
     yaml_default = load_config(REPO_ROOT / "models.yaml").defaults.timeout_s
-    assert MODEL_TIMEOUT_S == 4.0
+    assert MODEL_TIMEOUT_S == 10.0
     assert yaml_default != MODEL_TIMEOUT_S
     assert default_deps().gateway.timeout_s == MODEL_TIMEOUT_S
+
+
+def test_cli_entry_uses_the_wiring_model_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    built: list[Gateway] = []
+    real_default_deps = wiring.default_deps
+
+    def gateway_with_fake_model(*args: Any, **kwargs: Any) -> Gateway:
+        gateway = Gateway(*args, model_override=fake_model(answer({})), **kwargs)
+        built.append(gateway)
+        return gateway
+
+    monkeypatch.setattr(wiring, "Gateway", gateway_with_fake_model)
+    monkeypatch.setattr(
+        wiring, "default_deps", lambda: dataclasses.replace(real_default_deps(), audit_path=tmp_path / "a.jsonl")
+    )
+    code = main(["check", str(fixture_path("sr-001"))], None)
+    assert code == EXIT_OK
+    assert [g.timeout_s for g in built] == [MODEL_TIMEOUT_S]

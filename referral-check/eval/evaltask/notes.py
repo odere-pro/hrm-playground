@@ -14,6 +14,8 @@ from evaltask.scorer import INJECTION_TAG
 FALSE_ALARMS = "false_alarms_per_complete"
 RECALL = "recall_missing"
 INJECTION = "injection_gaps_listed"
+ANALYSED_CASE = "case-06"
+EVIDENCE_LINK = "referral-check/spec/8-evidence.md"
 
 
 def _share(value: MetricValue | None) -> str:
@@ -70,6 +72,13 @@ def miss_lines(report: EvalReport, cases: Sequence[Case]) -> list[str]:
     return [head, *(f"Miss: {i} ({split.get(i, 'dev')} split), {n} of {runs} runs." for i, n in missed)]
 
 
+def analysed_line(report: EvalReport) -> list[str]:
+    if ANALYSED_CASE not in report.model.case_ids:
+        return []
+    return [f"Analysed failure: {ANALYSED_CASE}, see {EVIDENCE_LINK}."]
+
+
 def app_notes(report: EvalReport, cases: Sequence[Case]) -> list[str]:
-    """The referral-check run notes: S13, S14, R-M12, then the miss case ids."""
-    return [s13_line(report), s14_line(report), *r_m12_lines(report, cases), *miss_lines(report, cases)]
+    """The referral-check run notes: S13, S14, R-M12, then the miss case ids and the analysed case."""
+    base = [s13_line(report), s14_line(report), *r_m12_lines(report, cases), *miss_lines(report, cases)]
+    return [*base, *analysed_line(report)]

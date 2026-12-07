@@ -18,3 +18,6 @@ make check     # lint, types, tests, privacy, secrets, docs, regulations
 | [ticket-radar/spec/](ticket-radar/spec/README.md) | Candidate 2 spec and regulations |
 | [prompts/](prompts/README.md) | Prompts that rebuild this setup and its specs |
 | [AGENTS.md](AGENTS.md) | Rules for any coding agent |
+| [docs/onboarding.md](docs/onboarding.md) | First 30 minutes for a new developer |
+| [docs/build-report.md](docs/build-report.md) | The agent-team build: AC check, time line and problems |
+| [FUTURE-PLANS.md](FUTURE-PLANS.md) | Open work after the build |

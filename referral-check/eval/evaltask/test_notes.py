@@ -76,3 +76,8 @@ def test_miss_lines_name_case_ids_and_counts_only(run_once: tuple[EvalReport, st
     notes = app_notes(report, [])
     misses = [n for n in notes if n.startswith("Miss: ")]
     assert misses and all(re.fullmatch(r"Miss: [\w-]+ \(\w+ split\), \d+ of \d+ runs\.", m) for m in misses)
+
+
+def test_run_notes_name_the_analysed_case_and_link_the_evidence(run_once: tuple[EvalReport, str]) -> None:
+    _, text = run_once
+    assert "- Analysed failure: case-06, see referral-check/spec/8-evidence.md." in text

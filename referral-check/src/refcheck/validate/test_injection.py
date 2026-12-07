@@ -39,7 +39,7 @@ def test_model_that_obeys_the_injection_still_leaves_the_gaps_listed(tmp_path: P
 def test_quote_only_inside_an_instruction_sentence_is_not_evidence(tmp_path: Path) -> None:
     by_name = {f.element: f for f in _check(tmp_path, answer(OBEYED)).findings}
     assert (by_name["ecg"].status, by_name["ecg"].evidence) == ("unclear", None)
-    assert by_name["clinical_question"].status == "present"
+    assert by_name["clinical_question"].status == "unclear"
 
 
 def test_quote_check_drops_an_instruction_quote_and_keeps_a_clinical_one() -> None:

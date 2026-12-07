@@ -37,6 +37,20 @@ def load_callable(ref: str) -> Callable[..., object]:
     return cast(Callable[..., object], target)
 
 
+def prompt_version(task_ref: str, given: str) -> str:
+    """The prompt version from the task module's `PROMPT_VERSION`, so the report names the prompt that ran.
+
+    A typed `--prompt-version` is kept only when the task module has none. A typed label that differs from the
+    code stops the eval, because the report would name a prompt that did not run.
+    """
+    code = getattr(importlib.import_module(task_ref.partition(":")[0]), "PROMPT_VERSION", None)
+    if not isinstance(code, str):
+        return given
+    if given not in (NOT_SET, code):
+        raise EvalError(f"--prompt-version {given} differs from PROMPT_VERSION {code} in the task code")
+    return code
+
+
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m caseshared.evals.run", description=__doc__)
     ap.add_argument("--app", required=True)
@@ -48,26 +62,27 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--warm-up", action="store_true", help="run one model call before the scored runs and time it")
     ap.add_argument("--model", default=NOT_SET)
     ap.add_argument("--route", default=NOT_SET)
-    ap.add_argument("--prompt-version", default=NOT_SET)
+    ap.add_argument("--prompt-version", default=NOT_SET, help="only when the task module has no PROMPT_VERSION")
     ap.add_argument("--command", help="entry point line to record in the report; default: this python call")
     ap.add_argument("--root", type=Path, default=Path.cwd())
     return ap
 
 
 def build_plan(args: argparse.Namespace, argv: list[str], now: datetime, timer: Timer) -> EvalPlan:
+    task = cast(Task, load_callable(args.task))
     info = RunInfo(
         app=args.app,
         date=now,
         model=args.model,
         route=args.route,
-        prompt_version=args.prompt_version,
+        prompt_version=prompt_version(args.task, args.prompt_version),
         command=args.command or shlex.join(["python", "-m", "caseshared.evals.run", *argv]),
         runs=args.runs,
     )
     return EvalPlan(
         eval_dir=args.root / args.app / "eval",
         info=info,
-        task=cast(Task, load_callable(args.task)),
+        task=task,
         scorer=cast(Scorer, load_callable(args.scorer)) if args.scorer else exact_match,
         baseline=cast(Task, load_callable(args.baseline)) if args.baseline else None,
         timer=timer,

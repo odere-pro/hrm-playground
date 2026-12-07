@@ -40,6 +40,17 @@ def test_doctor_reports_names_not_values() -> None:
     assert not ok and any("not reachable" in line for line in out)
 
 
+def test_doctor_reports_the_audit_key_without_its_value() -> None:
+    which = lambda t: "/bin/" + t  # noqa: E731
+    out, ok = doctor.lines({"AUDIT_HMAC_KEY": "audit-secret"}, {"gemma4:e4b-mlx"}, which)
+    text = "\n".join(out)
+    assert ok and "audit-secret" not in text
+    assert any(line.startswith("ok ") and "AUDIT_HMAC_KEY set" in line for line in out)
+    out, ok = doctor.lines({}, {"gemma4:e4b-mlx"}, which)
+    missing = next(line for line in out if "AUDIT_HMAC_KEY" in line)
+    assert ok and missing.startswith("no ") and "openssl rand -hex 32" in missing
+
+
 def test_doctor_reads_needed_models_and_handles_no_server() -> None:
     assert "gemma4:e4b-mlx" in doctor.needed_local_models()
     assert doctor.local_models(lambda url: b'{"models": [{"name": "m"}]}') == {"m"}

@@ -3,7 +3,7 @@
 - Date: 2026-12-07T13:55:49+00:00
 - Model: local/gemma4:e4b-mlx
 - Route: local
-- Prompt version: extract@v2
+- Prompt version: extract@v1 (corrected 2026-12-07: the run had the label `extract@v2`, typed by hand. The code ran `extract@v1`.)
 - Command: `make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5 MODEL=local/gemma4:e4b-mlx ROUTE=local PROMPT=extract@v2`
 - Intervals: 95% Wilson score interval (CI).
 - Cases: 20 (5 held-out test, 15 dev), 5 runs each

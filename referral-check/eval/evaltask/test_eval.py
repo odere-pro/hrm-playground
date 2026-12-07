@@ -123,6 +123,13 @@ def test_task_counts_a_quote_that_is_not_in_the_text(tmp_path: Path) -> None:
     assert traced.output.quotes_before == (1, 2) and traced.output.quotes_after == (1, 1)
 
 
+def test_eval_reports_the_prompt_version_the_check_uses() -> None:
+    import evaltask.task
+    from refcheck.extract.call import PROMPT_VERSION
+
+    assert getattr(evaltask.task, "PROMPT_VERSION", None) == PROMPT_VERSION
+
+
 def test_rules_only_baseline_makes_no_call_and_is_degraded() -> None:
     traced = asyncio.run(run_rules_only(_case("c1", ALL_PRESENT)))
     assert isinstance(traced, Traced) and traced.calls == ()

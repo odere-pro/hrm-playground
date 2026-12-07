@@ -20,7 +20,7 @@ Each CLI command prints one JSON result and exits 0. The GP decides on every fin
 
 ## Before you start (owner steps)
 
-- Set `AUDIT_HMAC_KEY` in the shell. Never print it.
+- Set `AUDIT_HMAC_KEY` in the shell. Never print it. The command is in [runbook.md](../../docs/runbook.md), section "Set the audit key".
 - Record a backup video of steps 1 to 6 (with step 5b). The owner makes the recording. Open it if the live demo fails.
 - Run the commands once before the talk. Check that each one exits 0.
 

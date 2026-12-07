@@ -26,6 +26,7 @@ from caseshared.gateway.client import Gateway, GatewayResult
 from caseshared.privacy.mask import mask
 from evaltask.output import NO_QUOTES, CheckOutput, QuoteCount
 from refcheck.contracts import CheckResult
+from refcheck.extract.call import PROMPT_VERSION as PROMPT_VERSION
 from refcheck.extract.schema import ExtractResult
 from refcheck.fhir.bundle import load_referral
 from refcheck.merge.findings import merge_findings

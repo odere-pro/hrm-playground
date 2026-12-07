@@ -7,6 +7,7 @@ Prep for a 3-hour tech-lead case study. Synthetic data only.
 ```bash
 make setup     # uv sync + doctor
 make check     # lint, types, tests, privacy, secrets, docs, regulations
+make run       # check one synthetic referral (BUNDLE=05)
 ```
 
 ## Where things are

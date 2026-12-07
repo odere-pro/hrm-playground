@@ -17,7 +17,7 @@ Public names: `check_docs`, `doctor`, `brief_check`.
 | Script | Make target | Checks |
 |---|---|---|
 | `check_docs.py` | `docs` | links and code fences |
-| `doctor.py` | `doctor` | tools, local model, keys present |
+| `doctor.py` | `doctor` | tools, local model, router key and audit key present |
 | `brief_check.py` | `brief` | brief docx hash and hidden-content markers |
 | `export.sh` | `export` | one app zip, PII-scanned |
 

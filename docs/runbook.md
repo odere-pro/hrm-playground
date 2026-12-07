@@ -21,6 +21,22 @@ make doctor
 - `make doctor` prints tool names and the route status. It never prints a value.
 - If the local model is off, the rules-only path still works.
 
+### Set the audit key
+
+`make run` sets a throwaway key for one check, so you need no step for it. Set `AUDIT_HMAC_KEY` yourself only when you call `python -m refcheck` directly or start the page. The eval sets its own key.
+
+```bash
+export AUDIT_HMAC_KEY="$(openssl rand -hex 32)"
+make doctor
+```
+
+- The doctor line changes from `no  AUDIT_HMAC_KEY not set` to `ok  AUDIT_HMAC_KEY set`.
+- **Why:** the audit line links to a patient with an HMAC-SHA256 hash (`ref_hash` in `shared/src/caseshared/audit/audit.py`). A plain hash of a personnummer is easy to reverse. A keyed hash is not.
+- **Fail closed:** without the key, refcheck checks nothing. It exits with code 3 and `audit_key_missing`.
+- The key lives in the shell only. No code loads `.env`. Set the key again in each new shell.
+- Do not print the key, and do not put it in a file in the repo.
+- A random key gives a new `ref_hash` in each shell. That is enough for synthetic data. A pilot with real data needs one managed key per environment.
+
 ## 3. Warm call
 
 The first call to the local model loads it and is slow (the R-M9 cold start). Send one short call before the demo and before an eval run.
@@ -34,6 +50,8 @@ The line prints "exit 0" when the model answers. It prints a non-zero exit code 
 The model name is the id of `local/gemma4:e4b-mlx` in `models.yaml`. The call goes to the loopback address only.
 
 ## 4. Demo CLI command
+
+The short form is `make run BUNDLE=01`. It warms the model, sets a throwaway audit key and hides the pydantic-ai banner. The direct command:
 
 ```bash
 uv run python -m refcheck check referral-check/data/synthetic/bundle-01.json
@@ -86,7 +104,7 @@ uv run python -c "import uvicorn; from pathlib import Path; from refcheck.web.ap
 ## 5. Eval
 
 ```bash
-make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score RUNS=5 MODEL=local/gemma4:e4b-mlx ROUTE=local PROMPT=extract@v1 NOTES=evaltask.notes:app_notes
+make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score RUNS=5 MODEL=local/gemma4:e4b-mlx ROUTE=local NOTES=evaltask.notes:app_notes
 make cost APP=referral-check
 ```
 

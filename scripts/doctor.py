@@ -1,4 +1,4 @@
-"""Is this machine ready? Tools, local model, router key present. Prints names, never values."""
+"""Is this machine ready? Tools, local model, router key and audit key present. Prints names, never values."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ("uv", "git", "ollama", "gitleaks", "markdownlint-cli2")
 REQUIRED = {"uv", "git"}
+AUDIT_KEY = "AUDIT_HMAC_KEY"
 
 
 def local_models(fetch: Callable[[str], bytes] | None = None) -> set[str] | None:
@@ -63,8 +64,19 @@ def lines(env: dict[str, str], have: set[str] | None, which: Callable[[str], str
     out.append(
         f"{'ok ' if env.get('ROUTER_API_KEY') else 'no '} ROUTER_API_KEY set (value not shown; OpenRouter route)"
     )
+    out.append(audit_key_line(env))
     out.append(f"{'ok ' if (ROOT / '.env').exists() else 'no '} .env link to ~/Git/.env")
     return out, ok
+
+
+def audit_key_line(env: dict[str, str]) -> str:
+    """refcheck refuses to check without the audit key (exit 3), so say how to set it. Never print the value."""
+    if env.get(AUDIT_KEY):
+        return f"ok  {AUDIT_KEY} set (value not shown; keys the patient hash in audit lines)"
+    return (
+        f"no  {AUDIT_KEY} not set; `make run` sets a throwaway key. "
+        f'Other commands exit 3 without it: export {AUDIT_KEY}="$(openssl rand -hex 32)"'
+    )
 
 
 def main() -> int:

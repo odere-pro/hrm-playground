@@ -5,8 +5,10 @@ REG ?= all
 COV_MIN ?= 80
 TEST_BUDGET ?= 30
 UV := uv run
+BUNDLE ?= 05
+LOCAL_MODEL ?= gemma4:e4b-mlx
 
-.PHONY: help setup doctor fmt lint type test test-fast test-model pii-scan secrets docs \
+.PHONY: help setup doctor run fmt lint type test test-fast test-model pii-scan secrets docs \
         regcheck verify eval cost label-check eval-freeze skills-lint eval-skills test-claude lint-tests lint-code lint-style worklog worklog-add worklog-status worklog-start worklog-prep worklog-reflect check export gates time-mark brief
 
 help: ## List targets
@@ -16,8 +18,15 @@ setup: ## Install deps (uv) and check the machine
 	uv sync
 	@$(MAKE) -s doctor
 
-doctor: ## Tools, local model and router config present? Prints names, never values
+doctor: ## Tools, local model, router key and audit key present? Prints names, never values
 	$(UV) python scripts/doctor.py
+
+run: ## Check one synthetic referral: make run BUNDLE=05. Warms the local model; a throwaway audit key if none is set
+	@curl -sf -m 60 http://127.0.0.1:11434/api/generate \
+	  -d '{"model":"$(LOCAL_MODEL)","prompt":"ok","stream":false,"keep_alive":"60m"}' > /dev/null \
+	  || echo "run: local model did not answer; the result is rules-only (degraded: true)" >&2
+	@AUDIT_HMAC_KEY="$${AUDIT_HMAC_KEY:-$$(openssl rand -hex 32)}" PYDANTIC_AI_NO_BANNER=1 \
+	  $(UV) python -m refcheck check referral-check/data/synthetic/bundle-$(BUNDLE).json
 
 fmt: ## Format and safe lint fixes
 	$(UV) ruff format .

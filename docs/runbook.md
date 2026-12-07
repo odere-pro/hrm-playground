@@ -116,10 +116,11 @@ uv run python -c "import uvicorn; from pathlib import Path; from refcheck.web.ap
 ## 5. Eval
 
 ```bash
-make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score RUNS=5 NOTES=evaltask.notes:app_notes
+make eval APP=referral-check
 make cost APP=referral-check
 ```
 
+- For `APP=referral-check`, the Makefile sets these defaults: `TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes`.
 - `TASK` runs the full check. `BASELINE` runs rules only. `SCORER` scores each case.
 - The run writes `referral-check/eval/RESULTS.md` and `referral-check/eval/calls.jsonl`.
 - `make cost` reads `calls.jsonl` and prints tokens, cost and latency per call.
@@ -141,7 +142,7 @@ The local model is the default, because it is tested and keeps the data on the m
 5. Run the eval:
 
    ```bash
-   make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score RUNS=5 NOTES=evaltask.notes:app_notes MODEL=openrouter/mistral-small-2603
+   make eval APP=referral-check MODEL=openrouter/mistral-small-2603
    ```
 
 6. Read `referral-check/eval/RESULTS.openrouter-mistral-small-2603.md`. The run does not change `RESULTS.md`.

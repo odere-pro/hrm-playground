@@ -10,8 +10,15 @@ UV_KEYS := uv run $(shell [ -f .env ] && echo --env-file .env)
 BUNDLE ?= 05
 LOCAL_MODEL ?= gemma4:e4b-mlx
 
+ifeq ($(APP),referral-check)
+TASK := $(or $(TASK),evaltask.task:run_check)
+BASELINE := $(or $(BASELINE),evaltask.task:run_rules_only)
+SCORER := $(or $(SCORER),evaltask.scorer:score)
+NOTES := $(or $(NOTES),evaltask.notes:app_notes)
+endif
+
 .PHONY: help setup doctor run fmt lint type test test-fast test-model pii-scan secrets docs \
-        regcheck verify eval cost label-check eval-freeze skills-lint eval-skills test-claude lint-tests lint-code lint-style worklog worklog-add worklog-status worklog-start worklog-prep worklog-reflect check export gates time-mark brief
+        regcheck verify eval eval-compare cost label-check eval-freeze skills-lint eval-skills test-claude lint-tests lint-code lint-style worklog worklog-add worklog-status worklog-start worklog-prep worklog-reflect check export gates time-mark brief
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -88,7 +95,7 @@ docs: ## Markdown links, code fences, markdownlint
 regcheck: ## Regulation checks: make regcheck REG=gdpr APP=referral-check (REG=all, APP=all)
 	$(UV) python -m regkit_regcheck --reg $(REG) --app $(APP)
 
-eval: ## Eval APP: make eval APP=referral-check TASK=mod:fn [BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL=openrouter/<id> PROMPT=]
+eval: ## Eval APP: make eval APP=referral-check [TASK=mod:fn BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL=openrouter/<id> PROMPT=]
 	@[ -n "$(TASK)" ] || { echo "eval: set TASK=module:function (the app's eval task)"; exit 2; }
 	PYTHONPATH="$(APP)/eval$${PYTHONPATH:+:$$PYTHONPATH}" CASE_MODEL="$(MODEL)" $(UV_KEYS) python -m caseshared.evals.run --app $(APP) --runs $${RUNS:-5} --task $(TASK) \
 	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) --warm-up \

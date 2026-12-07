@@ -21,4 +21,4 @@ The eval task, the rules-only baseline and the scorer for `make eval` (R-M11). T
 
 ## Check
 
-`make test-fast ARGS="referral-check/eval/evaltask"`. Run: `make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score NOTES=evaltask.notes:app_notes RUNS=5`. The task module selects the model (`model_selection`). Add `MODEL=openrouter/<id>` to run another model.
+`make test-fast ARGS="referral-check/eval/evaltask"`. Run: `make eval APP=referral-check`. The Makefile sets the task, baseline, scorer and notes for this app. The task module selects the model (`model_selection`). Add `MODEL=openrouter/<id>` to run another model.

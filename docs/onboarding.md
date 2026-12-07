@@ -31,7 +31,7 @@ You need `uv`, `make`, `git` and `openssl`. The local model (Ollama with `gemma4
    make setup
    ```
 
-   The doctor prints names, never values. A `no` line for `ROUTER_API_KEY`, `.env` or `AUDIT_HMAC_KEY` does not stop you.
+   The command links `.env` to `~/Git/.env` when that file exists. The doctor prints names, never values. A `no` line for `ROUTER_API_KEY`, `.env` or `AUDIT_HMAC_KEY` does not stop you. The keys are in [runbook.md](runbook.md), section "Keys from `.env`".
 
 2. Run the gate.
 

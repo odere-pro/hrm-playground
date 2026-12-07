@@ -14,12 +14,24 @@ make brief BRIEF=<path to the docx>
 
 ```bash
 make setup
-make doctor
 ```
 
-- `make setup` installs the dependencies with uv and then runs `make doctor`.
+- `make setup` installs the dependencies with uv, links `.env` to `~/Git/.env` when the link is missing, and then runs `make doctor`.
 - `make doctor` prints tool names and the route status. It never prints a value.
 - If the local model is off, the rules-only path still works.
+
+### Keys from `.env`
+
+The targets `doctor`, `run`, `eval` and `test-model` run `uv run --env-file .env` when `.env` exists. A key in `~/Git/.env` then reaches the code with no `source` step.
+
+| Key | Needed for |
+|---|---|
+| `ROUTER_API_KEY` | Models on the `openrouter` route only. Today no role uses one for referral-check |
+| `AUDIT_HMAC_KEY` | Optional. A fixed key gives the same `ref_hash` in each run |
+
+- The test targets (`test`, `test-fast`, `check`) never load `.env`. Tests stay offline and need no key.
+- Set `ENV_SOURCE=<path>` to link another file: `make setup ENV_SOURCE=<path>`.
+- Do not read or print `.env`. The doctor shows only `ok` or `no` for each key.
 
 ### Set the audit key
 
@@ -33,7 +45,7 @@ make doctor
 - The doctor line changes from `no  AUDIT_HMAC_KEY not set` to `ok  AUDIT_HMAC_KEY set`.
 - **Why:** the audit line links to a patient with an HMAC-SHA256 hash (`ref_hash` in `shared/src/caseshared/audit/audit.py`). A plain hash of a personnummer is easy to reverse. A keyed hash is not.
 - **Fail closed:** without the key, refcheck checks nothing. It exits with code 3 and `audit_key_missing`.
-- The key lives in the shell only. No code loads `.env`. Set the key again in each new shell.
+- An exported key lives in that shell only. The make targets in "Keys from `.env`" also read it from `.env`.
 - Do not print the key, and do not put it in a file in the repo.
 - A random key gives a new `ref_hash` in each shell. That is enough for synthetic data. A pilot with real data needs one managed key per environment.
 

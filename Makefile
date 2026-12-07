@@ -5,6 +5,8 @@ REG ?= all
 COV_MIN ?= 80
 TEST_BUDGET ?= 30
 UV := uv run
+ENV_SOURCE ?= $(HOME)/Git/.env
+UV_KEYS := uv run $(shell [ -f .env ] && echo --env-file .env)
 BUNDLE ?= 05
 LOCAL_MODEL ?= gemma4:e4b-mlx
 
@@ -14,19 +16,21 @@ LOCAL_MODEL ?= gemma4:e4b-mlx
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
 
-setup: ## Install deps (uv) and check the machine
+setup: ## Install deps (uv), link .env to ~/Git/.env when missing, check the machine
 	uv sync
+	@[ -e .env ] || [ -L .env ] || [ ! -f "$(ENV_SOURCE)" ] \
+	  || { ln -s "$(ENV_SOURCE)" .env && echo "setup: linked .env to $(ENV_SOURCE)"; }
 	@$(MAKE) -s doctor
 
 doctor: ## Tools, local model, router key and audit key present? Prints names, never values
-	$(UV) python scripts/doctor.py
+	$(UV_KEYS) python scripts/doctor.py
 
 run: ## Check one synthetic referral: make run BUNDLE=05. Warms the local model; a throwaway audit key if none is set
 	@curl -sf -m 60 http://127.0.0.1:11434/api/generate \
 	  -d '{"model":"$(LOCAL_MODEL)","prompt":"ok","stream":false,"keep_alive":"60m"}' > /dev/null \
 	  || echo "run: local model did not answer; the result is rules-only (degraded: true)" >&2
 	@AUDIT_HMAC_KEY="$${AUDIT_HMAC_KEY:-$$(openssl rand -hex 32)}" PYDANTIC_AI_NO_BANNER=1 \
-	  $(UV) python -m refcheck check referral-check/data/synthetic/bundle-$(BUNDLE).json
+	  $(UV_KEYS) python -m refcheck check referral-check/data/synthetic/bundle-$(BUNDLE).json
 
 fmt: ## Format and safe lint fixes
 	$(UV) ruff format .
@@ -51,7 +55,7 @@ test-fast: ## Offline tests, no coverage, stop at first failure
 	$(UV) pytest -n auto -x --disable-socket --allow-unix-socket -q $(ARGS)
 
 test-model: ## Opt-in: tests that call a real model (local Ollama)
-	$(UV) pytest -m model -q $(ARGS)
+	$(UV_KEYS) pytest -m model -q $(ARGS)
 
 test-claude: ## Opt-in: the real claude CLI blocks a PII prompt before the model (costs nothing)
 	$(UV) pytest -m claude -q -p no:xdist $(ARGS)
@@ -86,7 +90,7 @@ regcheck: ## Regulation checks: make regcheck REG=gdpr APP=referral-check (REG=a
 
 eval: ## Eval APP: make eval APP=referral-check TASK=mod:fn [BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL= ROUTE= PROMPT=]
 	@[ -n "$(TASK)" ] || { echo "eval: set TASK=module:function (the app's eval task)"; exit 2; }
-	PYTHONPATH="$(APP)/eval$${PYTHONPATH:+:$$PYTHONPATH}" $(UV) python -m caseshared.evals.run --app $(APP) --runs $${RUNS:-5} --task $(TASK) \
+	PYTHONPATH="$(APP)/eval$${PYTHONPATH:+:$$PYTHONPATH}" $(UV_KEYS) python -m caseshared.evals.run --app $(APP) --runs $${RUNS:-5} --task $(TASK) \
 	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) --warm-up \
 	  --model "$${MODEL:-not set}" --route "$${ROUTE:-not set}" --prompt-version "$${PROMPT:-not set}" \
 	  --command "make eval APP=$(APP) TASK=$(TASK) BASELINE=$(BASELINE) SCORER=$(SCORER) NOTES=$(NOTES) RUNS=$${RUNS:-5} MODEL=$${MODEL:-not set} ROUTE=$${ROUTE:-not set} PROMPT=$${PROMPT:-not set}"

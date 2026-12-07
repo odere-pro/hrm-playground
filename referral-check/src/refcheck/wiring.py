@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import sys
 import time
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -21,9 +23,10 @@ from typing import Any, Protocol
 from caseshared.audit.audit import AuditWriter
 from caseshared.gateway.client import Gateway
 from caseshared.gateway.config import load_config
+from caseshared.gateway.select import Selection, select_model
 from refcheck.audit_line import MISSING_KEY, Call, Outcome, audit_event, env_audit_key
 from refcheck.contracts import CheckError, CheckResult
-from refcheck.extract.call import PROMPT_VERSION, extract
+from refcheck.extract.call import PROMPT_VERSION, ROLE, extract
 from refcheck.extract.schema import ElementStatus
 from refcheck.fhir.bundle import BAD_BUNDLE, BundleError, load_referral
 from refcheck.merge.findings import merge_findings
@@ -38,6 +41,7 @@ MODELS_PATH = APP_ROOT.parent / "models.yaml"
 AUDIT_PATH = APP_ROOT / "out" / "audit.jsonl"
 DEFAULT_USER = "cli"
 MODEL_TIMEOUT_S = 10.0
+MODEL_ENV = "CASE_MODEL"
 
 
 class Clock(Protocol):
@@ -77,10 +81,19 @@ class Deps:
     new_request_id: Callable[[], str] = field(default=new_request_id)
 
 
+def model_choice(env: Mapping[str, str] | None = None) -> Selection:
+    """The extract model that `CASE_MODEL` asks for; the primary when it is not set or its key is missing."""
+    source = os.environ if env is None else env
+    return select_model(load_config(MODELS_PATH), ROLE, source.get(MODEL_ENV), source)
+
+
 def default_deps() -> Deps:
-    """Production dependencies: the gateway on the repo `models.yaml`, the wall clock and the file reader."""
+    """Production dependencies: the gateway on the chosen model, the wall clock and the file reader."""
+    choice = model_choice()
+    if choice.fell_back:
+        print(choice.notice(), file=sys.stderr)
     return Deps(
-        gateway=Gateway(load_config(MODELS_PATH), timeout_s=MODEL_TIMEOUT_S),
+        gateway=Gateway(load_config(MODELS_PATH), model_ref=choice.ref, timeout_s=MODEL_TIMEOUT_S),
         clock=SystemClock(),
         read_bundle=read_bundle,
     )

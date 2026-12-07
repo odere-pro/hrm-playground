@@ -13,8 +13,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from caseshared.evals.calls import CALLS_FILE, SAMPLE_CALLS_FILE, CallStat, call_rows, unwrap, write_calls
+from caseshared.evals.calls import CallStat, call_rows, unwrap, write_calls
 from caseshared.evals.cases import Case, Threshold, check_frozen, load_cases, load_thresholds
+from caseshared.evals.files import output_names
 from caseshared.evals.metrics import pass_at_k_all, percentile
 from caseshared.evals.notes import NotesFn, RunFacts, file_digests
 from caseshared.evals.notes import warm_up as run_warm_up
@@ -251,6 +252,7 @@ class EvalPlan:
     timer: Timer = time.perf_counter
     notes: NotesFn | None = None
     warm_up: bool = False
+    results_slug: str = ""
 
 
 def is_sample_run(cases: Sequence[Case]) -> bool:
@@ -268,7 +270,7 @@ async def _warm_up_facts(plan: EvalPlan, cases: Sequence[Case], before: Mapping[
 async def run_eval(plan: EvalPlan) -> EvalReport:
     """Check the freeze, warm up, run model and baseline, judge thresholds, write the results and call files.
 
-    A sample-only run writes `RESULTS.sample.md` and `calls.sample.jsonl`; a real run `RESULTS.md` and `calls.jsonl`.
+    A real run writes `RESULTS.md` and `calls.jsonl`; `output_names` adds `sample` and the model slug when they apply.
     """
     case_file = load_cases(plan.eval_dir)
     thresholds = load_thresholds(plan.eval_dir)
@@ -280,7 +282,7 @@ async def run_eval(plan: EvalPlan) -> EvalReport:
     if plan.baseline is not None:
         baseline = await run_task("baseline", plan.baseline, plan.scorer, case_file.cases, runs, plan.timer)
     sample = is_sample_run(case_file.cases)
-    results_file = SAMPLE_RESULTS_FILE if sample else RESULTS_FILE
+    results_file, calls_file = output_names(sample, plan.results_slug)
     report = EvalReport(
         plan.info,
         model,
@@ -294,5 +296,5 @@ async def run_eval(plan: EvalPlan) -> EvalReport:
         report = replace(report, app_notes=tuple(plan.notes(report, case_file.cases)))
     (plan.eval_dir / results_file).write_text(render(report, case_file.cases), encoding="utf-8")
     tasks = [model] if baseline is None else [model, baseline]
-    write_calls(plan.eval_dir / (SAMPLE_CALLS_FILE if sample else CALLS_FILE), call_rows(tasks))
+    write_calls(plan.eval_dir / calls_file, call_rows(tasks))
     return report

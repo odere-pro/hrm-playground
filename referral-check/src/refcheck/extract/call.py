@@ -54,7 +54,7 @@ async def extract(gateway: Gateway, text: str, elements: Sequence[str]) -> Extra
         masked_text=masked,
         result=res.output,
         degraded=res.degraded,
-        model=gateway.config.role(ROLE).primary,
+        model=gateway.model_ref(ROLE),
         latency_ms=res.latency_ms,
         error_code=res.error_code,
         input_tokens=res.input_tokens,

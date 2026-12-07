@@ -2,8 +2,9 @@
 
 The model task goes through `wiring.check_bundle` and the gateway. A recording gateway keeps each call's usage
 and answer. Time is pinned to the generator base date, so lab ages match the labels. Traces hold no content.
-The model timeout is 60 s, not the 4 s of production, so a slow local model is scored on its answers; the 4 s
-fallback is tested in `src/refcheck/test_degraded.py` (R-M9).
+The model timeout is 60 s, not the 10 s of production, so a slow model is scored on its answers; the 10 s
+fallback is tested in `src/refcheck/test_degraded.py` (R-M9). `model_selection` tells the eval runner which model
+runs, from `CASE_MODEL`, like the CLI.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from caseshared.audit.audit import ENV_KEY
 from caseshared.evals.calls import Traced, traced
 from caseshared.evals.cases import Case
 from caseshared.gateway.client import Gateway, GatewayResult
+from caseshared.gateway.select import Selection
 from caseshared.privacy.mask import mask
 from evaltask.output import NO_QUOTES, CheckOutput, QuoteCount
 from refcheck.contracts import CheckResult
@@ -33,7 +35,7 @@ from refcheck.merge.findings import merge_findings
 from refcheck.rules.assemble import assemble
 from refcheck.rules.checklist import CHECKLIST_PATH, load_checklist
 from refcheck.rules.record import record_findings
-from refcheck.wiring import Deps, check_bundle, default_deps, read_bundle
+from refcheck.wiring import Deps, check_bundle, default_deps, model_choice, read_bundle
 
 APP_ROOT = Path(__file__).resolve().parents[2]
 EVAL_NOW = datetime(2026, 11, 28, 9, 0, tzinfo=UTC)
@@ -58,6 +60,7 @@ class RecordingGateway(Gateway):
         super().__init__(
             base.config,
             model_override=base.override,
+            model_ref=base.ref,
             timeout_s=base.timeout_s,
             instrument=base.instrument,
             env=base.env,
@@ -70,12 +73,18 @@ class RecordingGateway(Gateway):
         return result
 
 
+def model_selection() -> Selection:
+    """The model this eval runs, read by `caseshared.evals.run` for the report and the results file name."""
+    return model_choice()
+
+
 def eval_deps() -> Deps:
     """Production dependencies with traces that hold no content, a pinned clock and a private audit file."""
     os.environ.setdefault(ENV_KEY, secrets.token_hex(KEY_BYTES))
     base = default_deps()
     gateway = Gateway(
         base.gateway.config,
+        model_ref=base.gateway.ref,
         timeout_s=EVAL_TIMEOUT_S,
         instrument=InstrumentationSettings(include_content=False),
     )

@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from caseshared.gateway.select import SelectionError
 from refcheck.contracts import CheckError
 from refcheck.wiring import Deps, check_bundle
 
 EXIT_OK = 0
+EXIT_USAGE = 2
 EXIT_ERROR = 3
 
 
@@ -24,6 +27,10 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None, deps: Deps | None = None) -> int:
     """Run the CLI. Tests pass ``deps`` to use fakes; production leaves it out."""
     args = _parser().parse_args(argv)
-    result = check_bundle(args.bundle, deps)
+    try:
+        result = check_bundle(args.bundle, deps)
+    except SelectionError as exc:
+        print(f"model: {exc}", file=sys.stderr)
+        return EXIT_USAGE
     print(result.model_dump_json())
     return EXIT_ERROR if isinstance(result, CheckError) else EXIT_OK

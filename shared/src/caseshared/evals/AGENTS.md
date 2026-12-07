@@ -17,6 +17,9 @@ Eval metrics, the eval runner and the label checks. Each app plugs in its own ta
 - **Samples are not results.** A run whose cases are all `sample: true` writes `RESULTS.sample.md` and `calls.sample.jsonl`, never `RESULTS.md`; `make verify` reads only `RESULTS.md`.
 - **Kappa needs a second label set.** A case may carry `second:` (element -> label from the second labeller). The report prints Cohen's kappa over elements both label, with n. No `second:`, no kappa. Never invent labels.
 - **Run notes are generic here.** `RESULTS.md` has a `Run notes` list: run size, warm-up time (`--warm-up`), shasum S0 and S1 of `test.sha256`, `cases.yaml` and `thresholds.yaml`, failed thresholds. An app adds its own lines with `--notes module:function` of `(report, cases) -> lines`. No app rule ID lives in `shared/`.
+- **One results file per model.** The task module's `model_selection()` names the model and the route of the run. The default model writes `RESULTS.md` and `calls.jsonl`. Another model writes `RESULTS.<slug>.md` and `calls.<slug>.jsonl` (`files.py`). A missing key or an unknown model stops the run with exit 2.
+- **Compare models from summaries.** Each run also writes `metrics.json` (or `metrics.<slug>.json`). It holds the model, route, prompt and case file hashes. It also holds each threshold metric with counts, target and verdict, the rules-only baseline and the call numbers. Never text.
+- **Keep every run.** A run that is not a sample also adds a line to `metrics.history.jsonl`. `compare` writes `COMPARE.md`: the baseline row, one row per model, and the spread between runs. A row on other case files, another prompt or another run count is not comparable.
 - **Calls hold numbers only.** `calls.jsonl` keeps task, case id, run, model label, tokens, latency_ms and degraded per call. Never text.
 
 ## Contracts
@@ -33,7 +36,8 @@ Eval metrics, the eval runner and the label checks. Each app plugs in its own ta
 
 - `python -m caseshared.evals.labels check --app <app>`: exit 1 with one line per problem.
 - `python -m caseshared.evals.labels freeze --app <app>`: write `eval/test.sha256`.
-- `python -m caseshared.evals.run --app <app> --runs 5 --task <module:function> [--baseline <module:function>] [--scorer <module:function>] [--notes <module:function>] [--warm-up] [--model ...] [--route ...] [--prompt-version ...]`.
+- `python -m caseshared.evals.run --app <app> --runs 5 --task <module:function> [--baseline <module:function>] [--scorer <module:function>] [--notes <module:function>] [--warm-up] [--model ...] [--route ...] [--prompt-version ...]`. `--model` and `--route` are checks only: the task module's `model_selection()` decides the model.
+- `python -m caseshared.evals.compare --app <app>`: write `eval/COMPARE.md`, one row per model. Exit 2 when no summary can be read.
 - Run exit codes: 0 all thresholds pass, 1 a threshold fails, 2 the eval cannot start.
 - `python -m caseshared.evals.cost --app <app> [--sample]`: per model, n, tokens per call, cost per call and per 1,000 calls, p50/p95 latency. Prices come from `models.<label>.price: {input_usd_per_mtok, output_usd_per_mtok}`; no price prints `no price`. Exit 2 when there are no calls.
 
@@ -47,7 +51,9 @@ Eval metrics, the eval runner and the label checks. Each app plugs in its own ta
 - `runner.py` + `test_runner.py`: runs, metrics, threshold verdicts.
 - `notes.py` + `test_notes.py`: generic run notes, file hashes, warm-up call, `RunFacts`.
 - `report.py`: renders `eval/RESULTS.md` or `eval/RESULTS.sample.md`.
-- `run.py`: the eval CLI.
+- `files.py`: the results, calls and summary file names, with `sample` and the model slug.
+- `compare.py` + `test_compare.py`, `compare_table.py` + `test_compare_rows.py`: summaries, history, the compare CLI and `COMPARE.md`.
+- `run.py` + `test_model_label.py` + `test_prompt_version.py`: the eval CLI, and its model and prompt labels from the task code.
 
 ## Check
 

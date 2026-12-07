@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import importlib
+import os
 import shlex
 import sys
 import time
@@ -16,11 +17,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
-from caseshared.evals.cases import EvalError
+from caseshared.evals.calls import call_rows
+from caseshared.evals.cases import EvalError, load_cases
+from caseshared.evals.compare import summary, write_summary
+from caseshared.evals.files import summary_name
 from caseshared.evals.notes import NotesFn
-from caseshared.evals.runner import EvalPlan, RunInfo, Scorer, Task, Timer, exact_match, run_eval
+from caseshared.evals.runner import EvalPlan, RunInfo, Scorer, Task, Timer, exact_match, is_sample_run, run_eval
+from caseshared.gateway.config import ConfigError
+from caseshared.gateway.select import results_slug
 
 NOT_SET = "not set"
+MODEL_ENV = "CASE_MODEL"
 
 
 def load_callable(ref: str) -> Callable[..., object]:
@@ -51,6 +58,30 @@ def prompt_version(task_ref: str, given: str) -> str:
     return code
 
 
+def model_label(task_ref: str, model: str, route: str) -> tuple[str, str, str]:
+    """The model, the route and the results slug from the task module's `model_selection()`.
+
+    Without it, the typed labels stay, and a set `CASE_MODEL` stops the eval, because no code would run it.
+    A typed label that differs from the selection, an unknown model or a missing key also stops the eval,
+    because the report would name a model that did not run.
+    """
+    select = getattr(importlib.import_module(task_ref.partition(":")[0]), "model_selection", None)
+    if not callable(select):
+        if os.environ.get(MODEL_ENV):
+            raise EvalError(f"model: {MODEL_ENV} is set, but the task module has no model_selection()")
+        return model, route, ""
+    try:
+        choice = select()
+    except ConfigError as exc:
+        raise EvalError(f"model: {exc}") from exc
+    if choice.fell_back:
+        raise EvalError(f"model: {choice.reason}; the eval measures only the model it was asked for")
+    for flag, given, code in (("--model", model, choice.ref), ("--route", route, choice.route)):
+        if given not in (NOT_SET, code):
+            raise EvalError(f"{flag} {given} differs from the selected {code}")
+    return choice.ref, choice.route, "" if choice.default else results_slug(choice.ref)
+
+
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m caseshared.evals.run", description=__doc__)
     ap.add_argument("--app", required=True)
@@ -60,8 +91,8 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--scorer", help="module:function returning CaseScore; default exact_match")
     ap.add_argument("--notes", help="module:function of (report, cases) returning the app's run note lines")
     ap.add_argument("--warm-up", action="store_true", help="run one model call before the scored runs and time it")
-    ap.add_argument("--model", default=NOT_SET)
-    ap.add_argument("--route", default=NOT_SET)
+    ap.add_argument("--model", default=NOT_SET, help="only a check: the task module's model_selection() decides")
+    ap.add_argument("--route", default=NOT_SET, help="only a check, like --model")
     ap.add_argument("--prompt-version", default=NOT_SET, help="only when the task module has no PROMPT_VERSION")
     ap.add_argument("--command", help="entry point line to record in the report; default: this python call")
     ap.add_argument("--root", type=Path, default=Path.cwd())
@@ -70,11 +101,12 @@ def _parser() -> argparse.ArgumentParser:
 
 def build_plan(args: argparse.Namespace, argv: list[str], now: datetime, timer: Timer) -> EvalPlan:
     task = cast(Task, load_callable(args.task))
+    model, route, slug = model_label(args.task, args.model, args.route)
     info = RunInfo(
         app=args.app,
         date=now,
-        model=args.model,
-        route=args.route,
+        model=model,
+        route=route,
         prompt_version=prompt_version(args.task, args.prompt_version),
         command=args.command or shlex.join(["python", "-m", "caseshared.evals.run", *argv]),
         runs=args.runs,
@@ -88,6 +120,7 @@ def build_plan(args: argparse.Namespace, argv: list[str], now: datetime, timer: 
         timer=timer,
         notes=cast(NotesFn, load_callable(args.notes)) if args.notes else None,
         warm_up=args.warm_up,
+        results_slug=slug,
     )
 
 
@@ -97,7 +130,8 @@ def main(argv: list[str] | None = None, now: datetime | None = None, timer: Time
     try:
         if args.runs < 1:
             raise EvalError(f"--runs must be 1 or more, not {args.runs}")
-        report = asyncio.run(run_eval(build_plan(args, raw, now or datetime.now(UTC), timer)))
+        plan = build_plan(args, raw, now or datetime.now(UTC), timer)
+        report = asyncio.run(run_eval(plan))
     except EvalError as exc:
         print(f"eval: {exc}", file=sys.stderr)
         return 2
@@ -105,6 +139,9 @@ def main(argv: list[str] | None = None, now: datetime | None = None, timer: Time
     model = report.model
     print(f"eval: {args.app}: {model.cases_all_pass} of {len(model.case_ids)} cases pass in all {args.runs} runs")
     written = args.root / args.app / "eval" / report.results_file
+    sample = is_sample_run(load_cases(plan.eval_dir).cases)
+    data = summary(report, call_rows([report.model]), args.root, sample=sample, default=not plan.results_slug)
+    write_summary(plan.eval_dir, summary_name(sample, plan.results_slug), data)
     print(f"eval: wrote {written}; failed thresholds: {', '.join(failed) or 'none'}")
     return 1 if failed else 0
 

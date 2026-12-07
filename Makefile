@@ -25,11 +25,11 @@ setup: ## Install deps (uv), link .env to ~/Git/.env when missing, check the mac
 doctor: ## Tools, local model, router key and audit key present? Prints names, never values
 	$(UV_KEYS) python scripts/doctor.py
 
-run: ## Check one synthetic referral: make run BUNDLE=05. Warms the local model; a throwaway audit key if none is set
-	@curl -sf -m 60 http://127.0.0.1:11434/api/generate \
-	  -d '{"model":"$(LOCAL_MODEL)","prompt":"ok","stream":false,"keep_alive":"60m"}' > /dev/null \
+run: ## Check one synthetic referral: make run BUNDLE=05 [MODEL=openrouter/<id>]. Local model by default, warmed first
+	@$(if $(filter openrouter/%,$(MODEL)),true,curl -sf -m 60 http://127.0.0.1:11434/api/generate \
+	  -d '{"model":"$(LOCAL_MODEL)","prompt":"ok","stream":false,"keep_alive":"60m"}' > /dev/null) \
 	  || echo "run: local model did not answer; the result is rules-only (degraded: true)" >&2
-	@AUDIT_HMAC_KEY="$${AUDIT_HMAC_KEY:-$$(openssl rand -hex 32)}" PYDANTIC_AI_NO_BANNER=1 \
+	@AUDIT_HMAC_KEY="$${AUDIT_HMAC_KEY:-$$(openssl rand -hex 32)}" PYDANTIC_AI_NO_BANNER=1 CASE_MODEL="$(MODEL)" \
 	  $(UV_KEYS) python -m refcheck check referral-check/data/synthetic/bundle-$(BUNDLE).json
 
 fmt: ## Format and safe lint fixes
@@ -88,12 +88,16 @@ docs: ## Markdown links, code fences, markdownlint
 regcheck: ## Regulation checks: make regcheck REG=gdpr APP=referral-check (REG=all, APP=all)
 	$(UV) python -m regkit_regcheck --reg $(REG) --app $(APP)
 
-eval: ## Eval APP: make eval APP=referral-check TASK=mod:fn [BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL= ROUTE= PROMPT=]
+eval: ## Eval APP: make eval APP=referral-check TASK=mod:fn [BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL=openrouter/<id> PROMPT=]
 	@[ -n "$(TASK)" ] || { echo "eval: set TASK=module:function (the app's eval task)"; exit 2; }
-	PYTHONPATH="$(APP)/eval$${PYTHONPATH:+:$$PYTHONPATH}" $(UV_KEYS) python -m caseshared.evals.run --app $(APP) --runs $${RUNS:-5} --task $(TASK) \
+	PYTHONPATH="$(APP)/eval$${PYTHONPATH:+:$$PYTHONPATH}" CASE_MODEL="$(MODEL)" $(UV_KEYS) python -m caseshared.evals.run --app $(APP) --runs $${RUNS:-5} --task $(TASK) \
 	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) --warm-up \
-	  --model "$${MODEL:-not set}" --route "$${ROUTE:-not set}" --prompt-version "$${PROMPT:-not set}" \
-	  --command "make eval APP=$(APP) TASK=$(TASK) BASELINE=$(BASELINE) SCORER=$(SCORER) NOTES=$(NOTES) RUNS=$${RUNS:-5} MODEL=$${MODEL:-not set} ROUTE=$${ROUTE:-not set} PROMPT=$${PROMPT:-not set}"
+	  --prompt-version "$${PROMPT:-not set}" \
+	  --command "make eval APP=$(APP) TASK=$(TASK) BASELINE=$(BASELINE) SCORER=$(SCORER) NOTES=$(NOTES) RUNS=$${RUNS:-5}$(if $(MODEL), MODEL=$(MODEL),) PROMPT=$${PROMPT:-not set}"
+
+eval-compare: ## One table of all models that make eval ran for APP: writes APP/eval/COMPARE.md
+	@[ -n "$(APP)" ] || { echo "eval-compare: set APP=<app>, for example APP=referral-check"; exit 2; }
+	$(UV) python -m caseshared.evals.compare --app $(APP)
 
 cost: ## Tokens, cost and latency per model call from APP/eval/calls.jsonl (SAMPLE=1 reads calls.sample.jsonl)
 	$(UV) python -m caseshared.evals.cost --app $(APP) $(if $(SAMPLE),--sample,)

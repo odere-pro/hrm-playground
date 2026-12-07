@@ -26,7 +26,7 @@ The targets `doctor`, `run`, `eval` and `test-model` run `uv run --env-file .env
 
 | Key | Needed for |
 |---|---|
-| `ROUTER_API_KEY` | Models on the `openrouter` route only. Today no role uses one for referral-check |
+| `ROUTER_API_KEY` | Models on the `openrouter` route only, with `MODEL=openrouter/<id>` (see "Use an OpenRouter model") |
 | `AUDIT_HMAC_KEY` | Optional. A fixed key gives the same `ref_hash` in each run |
 
 - The test targets (`test`, `test-fast`, `check`) never load `.env`. Tests stay offline and need no key.
@@ -116,13 +116,68 @@ uv run python -c "import uvicorn; from pathlib import Path; from refcheck.web.ap
 ## 5. Eval
 
 ```bash
-make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score RUNS=5 MODEL=local/gemma4:e4b-mlx ROUTE=local NOTES=evaltask.notes:app_notes
+make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score RUNS=5 NOTES=evaltask.notes:app_notes
 make cost APP=referral-check
 ```
 
 - `TASK` runs the full check. `BASELINE` runs rules only. `SCORER` scores each case.
 - The run writes `referral-check/eval/RESULTS.md` and `referral-check/eval/calls.jsonl`.
 - `make cost` reads `calls.jsonl` and prints tokens, cost and latency per call.
+- The eval runs the model that `model_selection()` in `evaltask/task.py` selects. The report names that model and its route.
+
+### Use an OpenRouter model
+
+The local model is the default, because it is tested and keeps the data on the machine. `MODEL=` runs another model from `models.yaml` for one command. No tracked file changes.
+
+1. Put the key after `ROUTER_API_KEY=` in `~/Git/.env`.
+2. Run `make doctor`. Make sure that the `ROUTER_API_KEY` line shows `ok`.
+3. Check one bundle:
+
+   ```bash
+   make run MODEL=openrouter/mistral-small-2603 BUNDLE=05
+   ```
+
+4. Make sure that `versions.model` in the result is `openrouter/mistral-small-2603`.
+5. Run the eval:
+
+   ```bash
+   make eval APP=referral-check TASK=evaltask.task:run_check BASELINE=evaltask.task:run_rules_only SCORER=evaltask.scorer:score RUNS=5 NOTES=evaltask.notes:app_notes MODEL=openrouter/mistral-small-2603
+   ```
+
+6. Read `referral-check/eval/RESULTS.openrouter-mistral-small-2603.md`. The run does not change `RESULTS.md`.
+
+If the key is not set, these rules apply:
+
+| Command | Result |
+|---|---|
+| `make run` | Runs the local model. stderr shows `model: ROUTER_API_KEY not set; using local/gemma4:e4b-mlx` |
+| `make eval` | Stops with exit 2. The eval measures only the model that you asked for |
+
+- A model that is not in `models.yaml` stops both commands with exit 2 and `model: unknown model …`.
+- If an OpenRouter call fails or takes more than 10 s, the result is rules-only with `degraded: true`. The check does not try the local model in the same call.
+- `make cost` reads only `calls.jsonl`, the file of the default model.
+
+### Compare models
+
+Each eval run writes a summary for its model: `metrics.json` for the default model, `metrics.<slug>.json` for another model. One table then shows all models with the same metrics.
+
+1. Run the eval once for each model. Use the eval command above, with no `MODEL` for the default model.
+2. Add `MODEL=local/qwen3.5:4b` for another local model. Pull it in Ollama first.
+3. Add `MODEL=openrouter/<id>` for an OpenRouter model. Set the key first (steps 1 and 2 above).
+4. Write the table:
+
+   ```bash
+   make eval-compare APP=referral-check
+   ```
+
+5. Read `referral-check/eval/COMPARE.md`. Each row is the last run of one model. The first row is the default model.
+
+- The first row is the rules-only baseline. Each model row shows each threshold metric with its counts, target and verdict. Then it shows the degraded calls, the call p95 latency and the cost per call.
+- A row on other case files, another prompt version or another run count shows `not comparable` and no verdicts.
+- Each run also adds one line to `metrics.history.jsonl`. The section "Spread between runs" shows the lowest and the highest value of each metric over the kept runs of each model.
+- Two runs of the same code gave `pass_k` 0.950 and 0.900 ([evidence](../referral-check/spec/8-evidence.md)). Run each model 2 times or more before you choose one.
+- The eval uses a 60 s model limit, and production uses 10 s. Compare the call p95 with the 10 s limit of R-M9.
+- A summary exists only for runs after this change. Run `make eval` again for the default model to add its row.
 
 ## 6. Work log and export
 

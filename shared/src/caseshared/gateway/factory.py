@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, cast
 
 from pydantic_ai.models import Model
 from pydantic_ai.models.openai import OpenAIChatModel
@@ -11,6 +11,7 @@ from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.providers.ollama import OllamaProvider
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
+from pydantic_ai.settings import ModelSettings
 
 from caseshared.gateway.config import ConfigError, ModelsConfig
 
@@ -21,16 +22,19 @@ def _key(env: Mapping[str, str], name: str | None) -> str:
     return env[name]
 
 
-def build_model(cfg: ModelsConfig, ref: str, env: Mapping[str, str]) -> Model:
+def build_model(
+    cfg: ModelsConfig, ref: str, env: Mapping[str, str], settings: Mapping[str, Any] | None = None
+) -> Model:
     entry = cfg.models[ref]
     route = cfg.routes[entry.route]
+    own = cast(ModelSettings, dict(settings)) if settings is not None else None
     if route.kind == "ollama":
-        return OpenAIChatModel(entry.id, provider=OllamaProvider(base_url=route.base_url))
+        return OpenAIChatModel(entry.id, provider=OllamaProvider(base_url=route.base_url), settings=own)
     if route.kind == "openrouter":
         provider = OpenRouterProvider(api_key=_key(env, route.key_env))
-        return OpenRouterModel(entry.id, provider=provider)
+        return OpenRouterModel(entry.id, provider=provider, settings=own)
     provider_oa = OpenAIProvider(base_url=route.base_url, api_key=_key(env, route.key_env))
-    return OpenAIChatModel(entry.id, provider=provider_oa)
+    return OpenAIChatModel(entry.id, provider=provider_oa, settings=own)
 
 
 def model_settings(cfg: ModelsConfig, ref: str) -> dict[str, Any]:

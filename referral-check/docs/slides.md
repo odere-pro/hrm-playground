@@ -121,11 +121,13 @@ Source: [reg-review.md](reg-review.md), root hard rules 1 and 4.
 **Part 3 Architecture (7 min)**
 
 ```text
-GP signs -> FHIR reader -> rules (record, lab age)
-                       \-> masker -> AI Gateway -> validator (schema + quote)
-rules + validator -> merge (code decides) -> card -> GP
-model down or > 10 s -> rules-only result, degraded: true
+GP (family doctor) signs -> read record: FHIR (health data format) -> check record (medicines, lab age)
+                                                                  \-> hide names: PII (personal data) -> AI Gateway -> model -> check quote
+check record + check quote -> join (code decides, record wins) -> card -> GP
+model down or > 10 s -> record-only result, degraded: true
 ```
+
+- **Words:** EHR (patient records), CDS Hooks (the EHR calls the service at sign), PDL (Swedish Patient Data Act). The full list is in [architecture](architecture.md), section "Words used here".
 
 - The model returns only a status and an exact quote per element. It has no tools.
 - Code decides each finding. The record wins for facts. Text against the record gives `conflict`.
@@ -193,7 +195,7 @@ Command: `make worklog-status APP=referral-check`.
 | Minutes in log rows | 427 min (7.12 h), in 62 rows |
 | Rows where AI was wrong | 7 |
 | Rows not delegated | 3 |
-| Musts traced | 10 of 12 |
+| Musts traced | 3 of 12 traced, 2 eval failed, 7 wait for approval |
 
 - AI wrote bundles and scaffolding. I did not delegate the labels and the thresholds.
 - The owner writes labels and thresholds. An agent never edits them.
@@ -219,13 +221,15 @@ AI is a fast junior pair. The human who opens the pull request owns every line.
 
 | Guardrail | Evidence |
 |---|---|
-| One model door | The gateway refuses unmasked PII and endpoints off the allowlist. `GDPR-10` PASS |
-| Tests trace to requirements | `make verify`: 10 of 12 Musts traced |
-| Evals with thresholds | Each AI feature has `eval/thresholds.yaml` and a rules-only baseline |
-| Work log | AI work log with rows for where AI was wrong |
-| Regulation checks | `make regcheck`: 23 PASS, 9 ANSWERED |
+| One model door | The gateway refuses unmasked PII and endpoints off the allowlist. `make ai-inventory`: 5 roles, 1 call site, 0 problems (`out/ai-inventory.log`) |
+| Tests trace to requirements | `make verify`: 12 of 12 Musts have a test or eval; 7 wait for a person to approve the intent (`out/verify.log`) |
+| Approval stays with a person | The `approval_guard` hook blocks an agent edit of `approved_by`. `make approve` is the person's command |
+| Small slices | `make slice-check`: budget 300 production lines and 1 requirement id (`regkit.toml`); measured 2462 lines and 5 ids (`out/slice-check.log`) |
+| Test quality | `make mutate APP=referral-check`: threshold 80, target 90 (`regkit.toml`); Score: 90.5 percent (247 of 273 mutants killed) (`referral-check/docs/mutation.md`) |
+| Realistic data | `make profile-check APP=referral-check`: coverage 6 of 6 production-data limits from the realism set; the frozen eval set reaches 0 of 6 (`out/profile-check.log`) |
+| Regulation checks | `make regcheck`: 23 PASS, 9 ANSWERED (`out/gate-regcheck.log`) |
 
-Start with three rules: pull request ownership and size, approved tools, evals in CI. Source: [6-guardrails.md](../../spec/01-shared/6-guardrails.md).
+Role owners are an [Assumption] until the owner answers O-4. Start with three rules: pull request ownership and size, approved tools, evals in CI. Source: [6-guardrails.md](../../spec/01-shared/6-guardrails.md).
 
 ---
 
@@ -233,11 +237,12 @@ Start with three rules: pull request ownership and size, approved tools, evals i
 
 **Part 5 Practices**
 
-| Person | Situation | Answer |
-|---|---|---|
-| Jesper | Large pull requests he cannot explain | Talk in private. Pair on splitting. Everyone explains their pull request. |
-| Fatima | "Who tests the tests?" | She owns the acceptance criteria and eval sets. Mutation testing on critical modules. |
-| Oskar | Prototypes shown to customers | Check the two live ones now. Label each one. Use synthetic data only. Pair on handover. |
-| Li | Tool that calls a public AI service | Treat it as an incident. Stop the calls, check what left, tell security. Move it to the gateway. |
+| Person | Situation | Answer | Command and number |
+|---|---|---|---|
+| Jesper | Large pull requests he cannot explain | Talk in private. Pair on splitting. Everyone explains their pull request. | `make slice-check`: budget 300 lines; measured 2462 lines |
+| Fatima | "Who tests the tests?" | She owns the acceptance criteria and eval sets. Mutation testing on critical modules. | `make mutate`: Score: 90.5 percent (247 of 273 mutants killed) (`referral-check/docs/mutation.md`) |
+| Oskar | Prototypes shown to customers | Check the two live ones now. Label each one. Use synthetic data only. Pair on handover. | `make ux-pack`: 15 files; `make profile-check`: coverage 6 of 6 from the realism set; the eval set reaches 0 of 6 (`out/profile-check.log`) |
+| Li | Tool that calls a public AI service | Treat it as an incident. Stop the calls, check what left, tell security. Move it to the gateway. | `make ai-inventory`: 1 call site |
+| Anna | "Looks fine and is subtly wrong" | She is reviewer of record for EHR code and writes the checklist. | `reviewer` agent: 10 checks |
 
 The four plugins of the public `regkit-claude-marketplace` (`pii-guard`, `reg-check`, `house-rules`, `work-log`) give the team these checks. Source: [7-team-situations.md](../../spec/01-shared/7-team-situations.md).

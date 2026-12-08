@@ -17,14 +17,14 @@ SCORER := $(or $(SCORER),evaltask.scorer:score)
 NOTES := $(or $(NOTES),evaltask.notes:app_notes)
 endif
 
-.PHONY: help setup doctor run fmt lint type test test-fast test-model pii-scan secrets docs \
-        regcheck verify eval eval-compare eval-benchmark cost label-check eval-freeze skills-lint eval-skills test-claude lint-tests lint-code lint-style worklog worklog-add worklog-status worklog-start worklog-prep worklog-reflect check export gates time-mark brief
+.PHONY: help approve setup doctor run fmt lint type test test-fast test-model pii-scan \
+        secrets docs regcheck verify eval cost label-check profile-check schema ux-pack eval-freeze skills-lint eval-skills test-claude test-workflows lint-tests lint-code lint-style worklog worklog-add worklog-status worklog-start worklog-prep worklog-reflect ai-inventory slice-check evidence test-intent mutate check export gates time-mark brief eval-compare eval-benchmark
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
 
-setup: ## Install deps (uv), link .env to ~/Git/.env when missing, check the machine
-	uv sync
+setup: ## Install deps (uv, from the lock), link .env to ~/Git/.env when missing, check the machine
+	uv sync --frozen
 	@[ -e .env ] || [ -L .env ] || [ ! -f "$(ENV_SOURCE)" ] \
 	  || { ln -s "$(ENV_SOURCE)" .env && echo "setup: linked .env to $(ENV_SOURCE)"; }
 	@$(MAKE) -s doctor
@@ -54,13 +54,13 @@ type: ## mypy strict
 test: ## Offline tests with coverage gate; no sockets, no keys
 	@start=$$(date +%s); \
 	env -u ROUTER_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
-	  $(UV) pytest -p no:xdist --disable-socket --allow-unix-socket \
+	  $(UV) pytest -n auto --disable-socket --allow-unix-socket \
 	  --cov --cov-report=term --cov-fail-under=$(COV_MIN) -q; rc=$$?; \
 	el=$$(( $$(date +%s) - start )); echo "make test: $${el}s (budget $(TEST_BUDGET)s)"; \
 	[ $$rc -eq 0 ] || exit $$rc; [ $$el -le $(TEST_BUDGET) ] || { echo "FAIL: over budget"; exit 1; }
 
-test-fast: ## Offline tests, no coverage, stop at first failure
-	$(UV) pytest -n auto -x --disable-socket --allow-unix-socket -q $(ARGS)
+test-fast: ## Offline tests, no coverage, stop at first failure; RECORD=1 writes out/red-green.jsonl
+	$(UV) pytest -n auto -x --disable-socket --allow-unix-socket -q $(if $(RECORD),-p scripts.red_green) $(ARGS)
 
 test-model: ## Opt-in: tests that call a real model (local Ollama)
 	$(UV_KEYS) pytest -m model -q $(ARGS)
@@ -68,8 +68,12 @@ test-model: ## Opt-in: tests that call a real model (local Ollama)
 test-claude: ## Opt-in: the real claude CLI blocks a PII prompt before the model (costs nothing)
 	$(UV) pytest -m claude -q -p no:xdist $(ARGS)
 
+test-workflows: ## Node tests of the team-run stop module (offline)
+	node --test .claude/workflows/stop.test.js
+
 lint-style: ## Simplified Technical English checks on Markdown (sentence length, paragraphs, vague words, passive)
 	$(UV) python -m regkit_lints.lint_style
+	@test ! -f out/evidence.md || $(UV) python -c "import sys,pathlib;from regkit_lints.lint_style import check_text;p=sys.argv[1];r=check_text(pathlib.Path(p).read_text(),p);print(*r,sep='\\n');print('lint-style: out/evidence.md',len(r),'problems');sys.exit(1 if r else 0)" out/evidence.md
 
 lint-code: ## No comments in Python code (names, types, tests and AGENTS.md explain it)
 	$(UV) python -m regkit_lints.lint_code
@@ -116,6 +120,15 @@ cost: ## Tokens, cost and latency per model call from APP/eval/calls.jsonl (SAMP
 label-check: ## Labels, tag mix and test split size for APP
 	$(UV) python -m caseshared.evals.labels check --app $(APP)
 
+profile-check: ## Realism profile vs measured bundles: make profile-check APP=referral-check (row per field, one coverage number) [Assumption: name]
+	$(UV) python -m scripts.profile_check --app $(APP)
+
+schema: ## Write the published result schema: make schema APP=referral-check (referral-check/docs/result.schema.json)
+	$(UV) python -m refcheck schema
+
+ux-pack: ## Write the UX data pack, one result file per UI state: make ux-pack APP=referral-check (fake data, no model)
+	$(UV) python -m scripts.ux_pack --app $(APP)
+
 eval-freeze: ## Owner only: freeze the held-out test split of APP
 	$(UV) python -m caseshared.evals.labels freeze --app $(APP)
 
@@ -127,7 +140,7 @@ skills-lint: ## Skills, agents and their eval cases are consistent (free, static
 eval-skills: ## Opt-in, uses tokens: do skills and agents fire as expected? TAG=smoke RUNS=1
 	mkdir -p out/claude-evals
 	claude plugin eval . --eval-dir claude-evals --tag $${TAG:-smoke} --runs $${RUNS:-1} \
-	  --ablation none --concurrency 4 --max-cost-usd $${MAX_USD:-5} --no-publish \
+	  --scaffold --allow-tools Write --ablation none --concurrency 4 --max-cost-usd $${MAX_USD:-5} --no-publish \
 	  --output-dir out/claude-evals --json out/claude-evals/result.json
 
 worklog-start: ## Start the 3-hour build clock (time before it counts as prep)
@@ -150,8 +163,28 @@ worklog-reflect: ## The brief's reflection: HELPED MISLED NEXT
 worklog: ## Write APP/docs/ai-work-log.md in the brief's template, with reflection and hours
 	$(UV) regkit-worklog render --app $(APP)
 
-verify: ## Acceptance criteria trace for APP: requirement -> test/eval -> status
-	$(UV) regkit-worklog trace --app $(APP)
+ai-inventory: ## Roles have owners, gateway call sites listed, no model call outside the gateway, docs/ai-inventory.md current
+	$(UV) python -m scripts.ai_inventory
+
+BASE ?= HEAD
+
+slice-check: ## Diff budget from regkit.toml [slice]: make slice-check BASE=<ref> (strict); REPORT=1 prints counts and exits 0
+	$(UV) python -m scripts.slice_check --base "$(BASE)" $(if $(REPORT),--report,)
+
+verify: ## Acceptance trace for APP with intent approval: make verify APP=<app> [STRICT=1] (STRICT is not in check)
+	$(UV) python -m scripts.verify_acceptance --app $(APP) $(if $(STRICT),--strict,)
+
+approve: ## A person approves acceptance intent in a terminal: make approve APP=<app> [ROLE=tester|owner|tech lead] [ALL=1]
+	$(UV) python -m scripts.approve --app $(APP) $(if $(ROLE),--role "$(ROLE)",) $(if $(ALL),--all,)
+
+evidence: ## Evidence page for a slice: make evidence BASE=<ref> APP=<app> writes out/evidence.md; exit 1 when a code file has no test
+	$(UV) python -m scripts.evidence --base "$(BASE)" --app $(APP)
+
+mutate: ## Opt-in, not in check: mutation test of decision code, make mutate APP=referral-check; writes <app>/docs/mutation.md, exit 1 below regkit.toml [mutation] threshold
+	$(UV) python -m scripts.mutation --app $(APP)
+
+test-intent: ## Test intent report: make test-intent APP=<app> writes <app>/docs/test-intent.md
+	$(UV) python -m scripts.test_intent --app $(APP)
 
 gates: ## Fast gates for APP: fmt first, regcheck early, then the rest; one line per gate, all run
 	@mkdir -p out; failed=0; \
@@ -166,7 +199,8 @@ gates: ## Fast gates for APP: fmt first, regcheck early, then the rest; one line
 time-mark: ## Append a timestamp line to out/time-marks.txt: make time-mark NOTE="regcheck green"
 	@mkdir -p out; line="$$(date '+%Y-%m-%dT%H:%M:%S%z') $(NOTE)"; echo "$$line" >> out/time-marks.txt; echo "$$line"
 
-check: lint lint-code lint-tests lint-style type test pii-scan secrets docs skills-lint ## The gate before every commit
+check: lint lint-code lint-tests lint-style type test test-workflows pii-scan secrets docs skills-lint ai-inventory ## The gate before every commit
+	@$(MAKE) -s slice-check REPORT=1 BASE=HEAD
 	@$(MAKE) -s regcheck REG=all APP=all
 	@$(MAKE) -s label-check APP=referral-check
 	@$(MAKE) -s label-check APP=ticket-radar

@@ -1,0 +1,41 @@
+{
+  "complete": false,
+  "degraded": false,
+  "findings": [
+    {
+      "ehr_hint": null,
+      "element": "clinical_question",
+      "evidence": null,
+      "source": "rule",
+      "status": "missing"
+    },
+    {
+      "ehr_hint": "1 matching record item",
+      "element": "current_medication",
+      "evidence": "synthetic quote three",
+      "source": "ehr",
+      "status": "conflict"
+    },
+    {
+      "ehr_hint": null,
+      "element": "ecg",
+      "evidence": "synthetic quote one",
+      "source": "ai",
+      "status": "unclear"
+    },
+    {
+      "ehr_hint": null,
+      "element": "recent_labs",
+      "evidence": null,
+      "source": "ehr",
+      "status": "outdated"
+    }
+  ],
+  "referral_id": "ux-ok-mixed",
+  "specialty": "cardiology",
+  "versions": {
+    "model": "fake-model",
+    "prompt": "extract@v1",
+    "rules": "cardiology-v1"
+  }
+}

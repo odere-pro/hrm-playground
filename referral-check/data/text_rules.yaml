@@ -1,0 +1,9 @@
+# Fixed rules for scripts/profile_check.py. Code measures text with these lists; no model runs.
+# [Assumption] Word lists are a small hand-made set until the owner answers O-4.
+old_lab_days: 90
+swedish_min_hits: 2
+swedish_words: [och, att, det, som, för, med, till, på, har, ej, inte, ingen, remiss, bor, nås, fråga, veckor, månader, sedan, för, tidigare, besvär, smärta, hjärtklappning, andfåddhet, svullnad, medicinering]
+abbreviations: [ua, ekg, ecg, pat, ev, ca, vb, dvs, bl.a, mm, tbl, inj, kl, ant, bt, hb, crp]
+typing_patterns:
+  - "([^\\W\\d_])\\1{2,}"
+  - "\\b(remis|hjärtklapnig|bröstmärta|medicneing|lablet|ekgg|angnia|tabelt)\\b"

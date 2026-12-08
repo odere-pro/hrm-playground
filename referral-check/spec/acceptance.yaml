@@ -1,0 +1,92 @@
+# Acceptance intent per requirement. A person fills approved_by and approved_on; no agent does.
+requirements:
+- id: R-M1
+  given: a synthetic FHIR R4 bundle file, or an invalid bundle, or a missing file
+  when: the bundle is read
+  then: each fixture bundle gives one Referral; an invalid or missing bundle gives error_code bad_bundle
+  approved_by: tester
+  approved_on: '2026-12-08'
+- id: R-M2
+  given: the checklist file rules/cardiology.yaml
+  when: the checklist is loaded
+  then: a valid file loads; a file with an unknown field fails the schema check
+  approved_by: ''
+  approved_on: ''
+- id: R-M3
+  given: a Referral with medicines and labs, one lab older than its max age
+  when: the record check runs
+  then: the old lab gives the finding outdated; active medicines are listed from the record
+  approved_by: tester
+  approved_on: '2026-12-08'
+- id: R-M4
+  given: referral text with a planted name, personnummer, phone and address
+  when: the text goes to the model through the gateway
+  then: the fake model never receives the planted values; the gateway refuses unmasked text
+  approved_by: tester
+  approved_on: '2026-12-08'
+- id: R-M5
+  given: a masked referral and a model that answers per element
+  when: the model answer is read
+  then: each element is present, stated_absent, missing or unclear, with an exact quote; the answer is schema-valid in all runs
+  approved_by: ''
+  approved_on: ''
+- id: R-M6
+  given: a model answer with a quote that is not in the sent text
+  when: the answer is verified
+  then: the element is downgraded to unclear
+  approved_by: ''
+  approved_on: ''
+- id: R-M7
+  given: a record fact and a text statement that disagree
+  when: the results are merged
+  then: the record wins for facts; text against the record gives a conflict finding
+  approved_by: ''
+  approved_on: ''
+- id: R-M8
+  given: a checked referral
+  when: the output is built and the CLI prints it
+  then: the JSON matches the schema with element, status, evidence, source, versions and degraded; cli.main accepts test deps
+  approved_by: ''
+  approved_on: ''
+- id: R-M9
+  given: a model that is down or slower than 10 s
+  when: a referral is checked
+  then: a rules-only result is returned with degraded true and the check never blocks
+  approved_by: ''
+  approved_on: ''
+- id: R-M10
+  given: a check run with audit and tracing on
+  when: the check ends
+  then: one audit line exists per check with no free text; traces hold no content; the audit holds no input words
+  approved_by: ''
+  approved_on: ''
+- id: R-M11
+  given: 20 eval cases, 5 runs each, 5 held out, and a rules-only baseline
+  when: make eval APP=referral-check runs
+  then: eval/RESULTS.md is written with counts and the baseline
+  approved_by: ''
+  approved_on: ''
+- id: R-M12
+  given: a referral that holds injection text
+  when: the check runs
+  then: the referral is not marked complete; the rules still list the gaps
+  approved_by: ''
+  approved_on: ''
+- id: R-S1
+  given: findings for a referral in the web page
+  when: the GP reads the page
+  then: the page shows findings and evidence, and offers dismiss and send anyway
+  approved_by: ''
+  approved_on: ''
+- id: R-S2
+  given: models on OpenRouter and the local model
+  when: the eval runs on each
+  then: results compare the ladder against local
+  approved_by: ''
+  approved_on: ''
+- id: R-S3
+  given: a second specialty checklist
+  when: the checklist is loaded and a referral is checked
+  then: the second specialty gives its own findings
+  approved_by: ''
+  approved_on: ''

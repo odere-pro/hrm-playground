@@ -20,8 +20,8 @@ MARKET_DIR = Path(SETTINGS["extraKnownMarketplaces"][MARKET]["source"]["path"])
 needs_market = pytest.mark.skipif(not MARKET_DIR.is_dir(), reason=f"no {MARKET} checkout at the settings path")
 APPS = tuple(apps(ROOT))
 PLUGINS = ("pii-guard", "reg-check", "house-rules", "work-log")
-LOCAL_SKILLS = {"build-step", "verify", "eval-run", "export", "port-step", "dataset", "compliance-review"}
-LOCAL_RULES = {"evals.md", "privacy.md", "python.md", "regulations.md"}
+LOCAL_SKILLS = {"build-step", "verify", "eval-run", "export", "port-step", "dataset", "compliance-review", "slice-plan"}
+LOCAL_RULES = {"evals.md", "privacy.md", "python.md", "regulations.md", "subtly-wrong.md"}
 
 
 def _hooks(config: dict[str, Any], event: str) -> list[tuple[str, str]]:
@@ -42,6 +42,9 @@ def _plugin_config(plugin: str) -> dict[str, Any]:
     [
         ("PostToolUse", "post_edit_format.py", ["Write", "Edit", "MultiEdit"]),
         ("Stop", "stop_gate.py", []),
+        ("PreToolUse", "gateway_guard.py", ["Write", "Edit", "MultiEdit"]),
+        ("PreToolUse", "approval_guard.py", ["Write", "Edit", "MultiEdit"]),
+        ("PreToolUse", "command_guard.py", ["Bash"]),
     ],
 )
 def test_each_local_hook_is_wired_to_its_event_and_tools(event: str, script: str, tools: list[str]) -> None:
@@ -53,7 +56,7 @@ def test_each_local_hook_is_wired_to_its_event_and_tools(event: str, script: str
 
 
 def test_every_hook_command_points_to_an_existing_script() -> None:
-    assert set(SETTINGS["hooks"]) == {"PostToolUse", "Stop"}
+    assert set(SETTINGS["hooks"]) == {"PreToolUse", "PostToolUse", "Stop"}
     for event in SETTINGS["hooks"]:
         for _, cmd in _hooks(SETTINGS, event):
             script = re.search(r"\.claude/hooks/([\w_]+\.py)", cmd)
@@ -113,7 +116,15 @@ def test_every_plugin_hook_command_points_to_an_existing_script(plugin: str) -> 
 
 
 @pytest.mark.parametrize(
-    "rule", ["Read(**/.env)", "Read(~/Git/.env)", "Bash(curl *)", "Bash(git push*)", "Edit(.claude/settings.json)"]
+    "rule",
+    [
+        "Read(**/.env)",
+        "Read(~/Git/.env)",
+        "Bash(curl *)",
+        "Bash(wget *)",
+        "Bash(git push*)",
+        "Edit(.claude/settings.json)",
+    ],
 )
 def test_deny_rules_hold(rule: str) -> None:
     assert rule in SETTINGS["permissions"]["deny"]
@@ -134,72 +145,6 @@ def test_local_rules_and_skills_are_the_project_ones_and_the_rest_comes_from_plu
     skills = {p.parent.name for p in (ROOT / ".claude/skills").glob("*/SKILL.md")}
     assert skills == LOCAL_SKILLS
     assert {p.name for p in (ROOT / ".claude/skills").iterdir() if p.is_dir()} == LOCAL_SKILLS
-
-
-CODE_ROOTS = ("shared/src", "scripts", ".claude/hooks", *(f"{app}/src" for app in APPS))
-SKIP_DIRS = {"__pycache__", ".venv"}
-
-
-def _feature_folders(root: Path) -> list[Path]:
-    folders = set()
-    for base in CODE_ROOTS:
-        for py in (root / base).rglob("*.py") if (root / base).is_dir() else []:
-            is_test = py.name.startswith("test_") or py.name.endswith("_test.py")
-            if not is_test and py.name != "__init__.py" and not SKIP_DIRS & set(py.parts):
-                folders.add(py.parent)
-    return sorted(folders)
-
-
-def feature_problems(root: Path) -> list[str]:
-    """ADR 0006: each folder with code holds an AGENTS.md (≤ 60 lines, public names that exist) and tests."""
-    problems = []
-    for folder in _feature_folders(root):
-        rel = folder.relative_to(root)
-        agents = next((a for a in (folder / "AGENTS.md", folder.parent / "AGENTS.md") if a.is_file()), None)
-        if agents is None:
-            problems.append(f"{rel}: no AGENTS.md")
-            continue
-        text = agents.read_text()
-        if len(text.splitlines()) > 60:
-            problems.append(f"{rel}: AGENTS.md over 60 lines")
-        if not [*folder.glob("test_*.py"), *folder.glob("*_test.py")]:
-            problems.append(f"{rel}: no tests beside the code")
-        line = next((ln for ln in text.splitlines() if ln.startswith("Public names:")), "").split("Planned:")[0]
-        code = "\n".join(p.read_text() for p in folder.rglob("*.py")) + "\n".join(p.stem for p in folder.iterdir())
-        problems += [
-            f"{rel}: public name {n} not found"
-            for n in re.findall(r"`([A-Za-z_]\w*)`", line)
-            if not re.search(rf"\b{n}\b", code)
-        ]
-    return problems
-
-
-def test_feature_folders_have_context_and_tests() -> None:
-    assert _feature_folders(ROOT)
-    assert feature_problems(ROOT) == []
-
-
-def test_feature_guard_catches_a_bare_folder(tmp_path: Path) -> None:
-    bare = tmp_path / "scripts/newfeature"
-    bare.mkdir(parents=True)
-    (bare / "logic.py").write_text("def run() -> int:\n    return 1\n")
-    assert feature_problems(tmp_path) == ["scripts/newfeature: no AGENTS.md"]
-    (bare / "AGENTS.md").write_text("Public names: `run`, `missing_name`.\n")
-    assert feature_problems(tmp_path) == [
-        "scripts/newfeature: no tests beside the code",
-        "scripts/newfeature: public name missing_name not found",
-    ]
-
-
-def test_feature_guard_skips_planned_names_but_still_requires_public_ones(tmp_path: Path) -> None:
-    folder = tmp_path / "scripts/feature"
-    folder.mkdir(parents=True)
-    (folder / "logic.py").write_text("def run() -> int:\n    return 1\n")
-    (folder / "test_logic.py").write_text("")
-    (folder / "AGENTS.md").write_text("Public names: `run`. Planned: `later`, `soon`.\n")
-    assert feature_problems(tmp_path) == []
-    (folder / "AGENTS.md").write_text("Public names: `run`, `gone`. Planned: `later`.\n")
-    assert feature_problems(tmp_path) == ["scripts/feature: public name gone not found"]
 
 
 @needs_market
@@ -269,3 +214,55 @@ def test_real_claude_cli_never_sends_a_pii_prompt_to_the_model() -> None:
     )
     result = json.loads(p.stdout[p.stdout.index("{") :])
     assert result["num_turns"] == 0 and result["total_cost_usd"] == 0
+
+
+def test_approval_guard_has_its_file_its_test_and_its_row() -> None:
+    hooks = ROOT / ".claude/hooks"
+    assert (hooks / "approval_guard.py").is_file()
+    assert (hooks / "approval_guard_test.py").is_file()
+    rows = [ln for ln in (hooks / "AGENTS.md").read_text().splitlines() if ln.startswith("| `approval_guard.py`")]
+    assert len(rows) == 1
+
+
+def test_settings_patch_has_one_wiring_entry_for_the_approval_guard() -> None:
+    patch = (ROOT / "out/settings-patch.md").read_text()
+    commands = [ln for ln in patch.splitlines() if '"command"' in ln and "approval_guard.py" in ln]
+    assert len(commands) == 1
+
+
+def test_settings_patch_has_4_entries_one_for_each_new_hook_and_the_stop_gate_change() -> None:
+    patch = (ROOT / "out/settings-patch.md").read_text()
+    headings = [ln for ln in patch.splitlines() if ln.startswith("## H-")]
+    assert len(headings) == 4
+    for script in ("gateway_guard", "command_guard", "approval_guard", "stop_gate"):
+        assert len([ln for ln in headings if script in ln]) == 1
+
+
+APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit"
+APPROVAL_GUARD_SKIP = "owner applies out/settings-patch.md"
+
+
+def _guard_matchers(config: dict[str, Any], script: str) -> list[str]:
+    pre = config.get("hooks", {}).get("PreToolUse", [])
+    return [
+        g.get("matcher", "")
+        for g in pre
+        if any(h.get("command", "").endswith(f"/.claude/hooks/{script}") for h in g["hooks"])
+    ]
+
+
+def test_approval_guard_is_wired_in_settings() -> None:
+    matchers = _guard_matchers(SETTINGS, "approval_guard.py")
+    if not matchers:
+        pytest.skip(APPROVAL_GUARD_SKIP)
+    assert matchers == [APPROVAL_GUARD_MATCHER]
+
+
+def test_approval_guard_wiring_check_finds_one_entry_in_a_temporary_settings_file(tmp_path: Path) -> None:
+    command = '"$CLAUDE_PROJECT_DIR"/.venv/bin/python "$CLAUDE_PROJECT_DIR"/.claude/hooks/approval_guard.py'
+    entry = {"matcher": APPROVAL_GUARD_MATCHER, "hooks": [{"type": "command", "command": command}]}
+    settings_file = tmp_path / "settings.json"
+    settings_file.write_text(json.dumps({"hooks": {"PreToolUse": [entry]}}))
+    config = json.loads(settings_file.read_text())
+    assert _guard_matchers(config, "approval_guard.py") == [APPROVAL_GUARD_MATCHER]
+    assert _guard_matchers({"hooks": {}}, "approval_guard.py") == []

@@ -197,6 +197,7 @@ models:
     price: { input_usd_per_mtok: 0.75, output_usd_per_mtok: 3.75, source: "OpenRouter, 8 Dec 2026: google-vertex endpoint" }
 roles:
   extract:            # referral: status + quote per element
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: local/gemma4:e4b-mlx
     candidates: [local/qwen3.5:4b, local/medgemma2:e4b, local/medgemma2:26b, openrouter/mistral-small-2603, openrouter/gemma-4-26b-a4b,
                  openrouter/gemma-4-26b-a4b-parasail,
@@ -209,11 +210,15 @@ roles:
       "2": { models: [openrouter/gemma-4-26b-a4b-parasail, openrouter/mistral-small-3.2-24b, local/gemma4:e4b-mlx],
              switch_after_s: [3, 3] }
   classify:           # radar: closed-list signature per ticket
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: local/gemma4:e4b-mlx
     candidates: [openrouter/granite-4.2-8b, openrouter/nemotron-3.5-lightning, local/qwen3.5:4b]
   reason:             # hard cases and contrast
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: openrouter/gpt-oss-120b
   safety_screen:      # Should: injection signal only; code still decides
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: openrouter/gpt-oss-safeguard-20b
   second_labeller:    # kappa against your labels; different family from the extractor
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: openrouter/mistral-large-4

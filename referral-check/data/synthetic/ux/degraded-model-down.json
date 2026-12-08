@@ -1,0 +1,41 @@
+{
+  "complete": false,
+  "degraded": true,
+  "findings": [
+    {
+      "ehr_hint": null,
+      "element": "clinical_question",
+      "evidence": null,
+      "source": "rule",
+      "status": "unclear"
+    },
+    {
+      "ehr_hint": null,
+      "element": "current_medication",
+      "evidence": null,
+      "source": "rule",
+      "status": "unclear"
+    },
+    {
+      "ehr_hint": null,
+      "element": "ecg",
+      "evidence": null,
+      "source": "rule",
+      "status": "unclear"
+    },
+    {
+      "ehr_hint": null,
+      "element": "recent_labs",
+      "evidence": null,
+      "source": "rule",
+      "status": "unclear"
+    }
+  ],
+  "referral_id": "ux-degraded-model-down",
+  "specialty": "cardiology",
+  "versions": {
+    "model": null,
+    "prompt": "extract@v1",
+    "rules": "cardiology-v1"
+  }
+}

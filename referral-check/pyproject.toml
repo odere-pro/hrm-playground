@@ -23,3 +23,16 @@ packages = ["src/refcheck"]
 
 [tool.uv.sources]
 caseshared = { workspace = true }
+
+[tool.mutmut]
+source_paths = ["src/refcheck/merge/", "src/refcheck/validate/", "src/refcheck/rules/"]
+also_copy = ["src/refcheck/", "rules/", "data/", "spec/"]
+do_not_mutate = ["*/test_*.py", "*/__init__.py"]
+pytest_add_cli_args_test_selection = ["src/refcheck/merge", "src/refcheck/validate", "src/refcheck/rules"]
+mutants_dir = "../out/mutate/referral-check"
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.23",
+    "types-jsonschema>=4.26.0.20261006",
+]

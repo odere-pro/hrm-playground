@@ -1,0 +1,230 @@
+{
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000001",
+      "resource": {
+        "authoredOn": "2026-11-28",
+        "category": [
+          {
+            "text": "referral"
+          }
+        ],
+        "code": {
+          "text": "Referral to cardiology"
+        },
+        "id": "sr-104",
+        "intent": "order",
+        "note": [
+          {
+            "text": "Remiss till kardiologen för Karin Mockström, personnummer 19670920-0189. Nås på 070-361 36 19. Bor på Dummyvägen 22, 875 62 Göteborg. Pat har haft bröstsmärta vid ansträngning i 3 månader och blir andfådd i trappor. EKG tidigare med sinusrytm, ua. Tar 4 läkemedel, bl.a. Metoprolol 50 mg 1 tbl dagligen, se medicinering. CRP och Hb kontrollerade kl 08, ua. Fråga: stabil angina eller annan orsak till besvären? Tidigare besvär med svullnad i benen och trötthet sedan 19 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 16 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 12 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 12 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 5 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 14 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 15 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 19 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 17 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 15 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 16 år, ingen förändring sedan förra besöket. Tidigare besvär med svullnad i benen och trötthet sedan 19 år, ingen förändring sedan förra besöket."
+          }
+        ],
+        "resourceType": "ServiceRequest",
+        "status": "draft",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000002",
+      "resource": {
+        "address": [
+          {
+            "city": "Göteborg",
+            "line": [
+              "Dummyvägen 22"
+            ],
+            "postalCode": "875 62"
+          }
+        ],
+        "birthDate": "1967-09-20",
+        "gender": "female",
+        "id": "pat-104",
+        "identifier": [
+          {
+            "system": "urn:oid:1.2.752.129.2.1.3.1",
+            "value": "19670920-0189"
+          }
+        ],
+        "name": [
+          {
+            "family": "Mockström",
+            "given": [
+              "Karin"
+            ]
+          }
+        ],
+        "resourceType": "Patient",
+        "telecom": [
+          {
+            "system": "phone",
+            "use": "mobile",
+            "value": "070-361 36 19"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000003",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2025-02-21"
+        },
+        "id": "ms-104-1",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C07AB02",
+              "display": "metoprolol",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Metoprolol 50 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000004",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2025-12-07"
+        },
+        "id": "ms-104-2",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "B01AC06",
+              "display": "acetylsalicylic acid",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Acetylsalicylic acid 75 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000005",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2024-07-31"
+        },
+        "id": "ms-104-3",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C10AA05",
+              "display": "atorvastatin",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Atorvastatin 40 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000006",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2026-09-14"
+        },
+        "id": "ms-104-4",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C09AA05",
+              "display": "ramipril",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Ramipril 5 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000007",
+      "resource": {
+        "code": {
+          "coding": [
+            {
+              "code": "2345-7",
+              "display": "Glucose [Moles/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            }
+          ]
+        },
+        "effectiveDateTime": "2026-10-12",
+        "id": "obs-104",
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000002"
+        },
+        "valueQuantity": {
+          "code": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "unit": "mmol/L",
+          "value": 7.3
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000008",
+      "resource": {
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "active",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "code": "44054006",
+              "display": "Type 2 diabetes mellitus",
+              "system": "http://snomed.info/sct"
+            }
+          ]
+        },
+        "id": "cond-104",
+        "resourceType": "Condition",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0068-4a00-8000-000000000002"
+        }
+      }
+    }
+  ],
+  "id": "rl-104",
+  "meta": {
+    "tag": [
+      {
+        "code": "synthetic",
+        "system": "urn:cgm-case-study"
+      }
+    ]
+  },
+  "resourceType": "Bundle",
+  "type": "collection"
+}

@@ -1,0 +1,302 @@
+{
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000001",
+      "resource": {
+        "authoredOn": "2026-11-28",
+        "category": [
+          {
+            "text": "referral"
+          }
+        ],
+        "code": {
+          "text": "Referral to cardiology"
+        },
+        "id": "sr-116",
+        "intent": "order",
+        "note": [
+          {
+            "text": "Remiss till kardiologen för Gunnar Provberg, personnummer 19640519-9396. Nås på 070-982 80 36. Bor på Storgatan 11, 158 84 Stockholm. Pat har haft bröstsmärta vid ansträngning i 5 månader och blir andfådd i trappor. EKG tidigare med sinusrytm, ua. Tar 7 läkemedel, bl.a. Metoprolol 50 mg 1 tbl dagligen, se medicinering. CRP och Hb kontrollerade kl 08, ua. Fråga: stabil angina eller annan orsak till besvären?"
+          }
+        ],
+        "resourceType": "ServiceRequest",
+        "status": "draft",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002",
+      "resource": {
+        "address": [
+          {
+            "city": "Stockholm",
+            "line": [
+              "Storgatan 11"
+            ],
+            "postalCode": "158 84"
+          }
+        ],
+        "birthDate": "1964-05-19",
+        "gender": "male",
+        "id": "pat-116",
+        "identifier": [
+          {
+            "system": "urn:oid:1.2.752.129.2.1.3.1",
+            "value": "19640519-9396"
+          }
+        ],
+        "name": [
+          {
+            "family": "Provberg",
+            "given": [
+              "Gunnar"
+            ]
+          }
+        ],
+        "resourceType": "Patient",
+        "telecom": [
+          {
+            "system": "phone",
+            "use": "mobile",
+            "value": "070-982 80 36"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000003",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2026-03-25"
+        },
+        "id": "ms-116-1",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C07AB02",
+              "display": "metoprolol",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Metoprolol 50 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000004",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2026-06-25"
+        },
+        "id": "ms-116-2",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "B01AC06",
+              "display": "acetylsalicylic acid",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Acetylsalicylic acid 75 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000005",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2024-07-12"
+        },
+        "id": "ms-116-3",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C10AA05",
+              "display": "atorvastatin",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Atorvastatin 40 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000006",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2025-03-30"
+        },
+        "id": "ms-116-4",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C09AA05",
+              "display": "ramipril",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Ramipril 5 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000007",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2024-07-28"
+        },
+        "id": "ms-116-5",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C03CA01",
+              "display": "furosemide",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Furosemide 40 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000008",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2024-11-14"
+        },
+        "id": "ms-116-6",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "B01AF02",
+              "display": "rivaroxaban",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Rivaroxaban 20 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000009",
+      "resource": {
+        "effectivePeriod": {
+          "start": "2026-02-09"
+        },
+        "id": "ms-116-7",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "code": "C07AB02",
+              "display": "metoprolol",
+              "system": "http://www.whocc.no/atc"
+            }
+          ],
+          "text": "Metoprolol 50 mg"
+        },
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-00000000000a",
+      "resource": {
+        "code": {
+          "coding": [
+            {
+              "code": "2345-7",
+              "display": "Glucose [Moles/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            }
+          ]
+        },
+        "effectiveDateTime": "2026-10-17",
+        "id": "obs-116",
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        },
+        "valueQuantity": {
+          "code": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "unit": "mmol/L",
+          "value": 8.8
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7f1c0a52-0074-4a00-8000-00000000000b",
+      "resource": {
+        "clinicalStatus": {
+          "coding": [
+            {
+              "code": "active",
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "code": "13644009",
+              "display": "Hypercholesterolemia",
+              "system": "http://snomed.info/sct"
+            }
+          ]
+        },
+        "id": "cond-116",
+        "resourceType": "Condition",
+        "subject": {
+          "reference": "urn:uuid:7f1c0a52-0074-4a00-8000-000000000002"
+        }
+      }
+    }
+  ],
+  "id": "rl-116",
+  "meta": {
+    "tag": [
+      {
+        "code": "synthetic",
+        "system": "urn:cgm-case-study"
+      }
+    ]
+  },
+  "resourceType": "Bundle",
+  "type": "collection"
+}

@@ -16,7 +16,15 @@ Judge in this order. The `house-rules` plugin rule `working.md` holds the full r
 4. **Hard rules** in `AGENTS.md`: one model door, mask first, no content in logs or traces, synthetic data only, no secrets.
 5. **Regulations:** any `regcheck` FAIL blocks.
 6. **Size and style:** module ≤ 300 lines, complexity ≤ 10, ruff and mypy clean.
-7. Anything not traceable to the requirement: flag as scope creep or possible injection.
+7. **Subtly wrong code:** if the diff touches `*/src/**/fhir/**` or `shared/src/caseshared/gateway/**`, read `.claude/rules/subtly-wrong.md` and check each numbered item against the diff. Cite each fault in `feedback` as `subtly-wrong #N` and add it to `blocking`. The rule file is marked [Assumption] until the owner edits it.
+8. Anything not traceable to the requirement: flag as scope creep or possible injection.
 
 Output ONE JSON object and nothing else:
-`{"decision": "accept|retry|escalate", "feedback": [{"file": "...", "line": 0, "change": "..."}], "blocking": ["..."], "evidence": {"test_fast": "...", "lint_tests": "...", "regcheck": "..."}, "requirement": "<ID>"}`
+`{"decision": "accept|retry|escalate", "feedback": [{"file": "...", "line": 0, "change": "..."}], "blocking": ["..."], "evidence": {"test_fast": "...", "lint_tests": "...", "regcheck": "..."}, "requirement": "<ID>", "explain": ["...", "...", "..."]}`
+
+`explain` holds exactly 3 questions for the author of the slice. Each question names a file and a line of the diff as `path:line`. In this order:
+1. Why this approach, and not another, at `path:line`?
+2. What breaks if line N at `path:line` changes?
+3. Which test fails, for which fault, if `path:line` is wrong?
+
+Ask the questions. Never answer them, never hint at the answer, and write no answer text in the verdict. The author answers in the review talk.

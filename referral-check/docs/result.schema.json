@@ -1,0 +1,167 @@
+{
+  "$defs": {
+    "CheckError": {
+      "additionalProperties": false,
+      "description": "A check that produced no result. Holds a code only, never input text.",
+      "properties": {
+        "error_code": {
+          "enum": [
+            "bad_bundle",
+            "bad_checklist",
+            "audit_key_missing"
+          ],
+          "title": "Error Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "error_code"
+      ],
+      "title": "CheckError",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "degraded": {
+          "title": "Degraded",
+          "type": "boolean"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "referral_id": {
+          "title": "Referral Id",
+          "type": "string"
+        },
+        "specialty": {
+          "title": "Specialty",
+          "type": "string"
+        },
+        "versions": {
+          "$ref": "#/$defs/Versions"
+        }
+      },
+      "required": [
+        "referral_id",
+        "specialty",
+        "complete",
+        "degraded",
+        "findings",
+        "versions"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "ehr_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ehr Hint"
+        },
+        "element": {
+          "title": "Element",
+          "type": "string"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence"
+        },
+        "source": {
+          "enum": [
+            "rule",
+            "ehr",
+            "ai"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "missing",
+            "unclear",
+            "conflict",
+            "outdated",
+            "present",
+            "stated_absent"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "element",
+        "status",
+        "source"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "Versions": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model"
+        },
+        "prompt": {
+          "title": "Prompt",
+          "type": "string"
+        },
+        "rules": {
+          "title": "Rules",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rules",
+        "prompt",
+        "model"
+      ],
+      "title": "Versions",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/CheckResult"
+    },
+    {
+      "$ref": "#/$defs/CheckError"
+    }
+  ],
+  "title": "Referral check output"
+}

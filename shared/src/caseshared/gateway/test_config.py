@@ -133,3 +133,9 @@ def test_a_model_cannot_loosen_the_route_policy(tmp_path: Path, loose: dict[str,
 def test_a_provider_pin_on_a_local_route_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="OpenRouter"):
         load_config(_write(tmp_path, _with_router_model({"order": ["x"]}, route="local")))
+
+
+def test_role_owner_is_optional_and_loaded(tmp_path: Path) -> None:
+    roles = {"extract": {**BASE["roles"]["extract"], "owner": "tech lead"}}  # type: ignore[index]
+    assert load_config(_write(tmp_path, {**BASE, "roles": roles})).role("extract").owner == "tech lead"
+    assert load_config(_write(tmp_path, BASE)).role("extract").owner is None

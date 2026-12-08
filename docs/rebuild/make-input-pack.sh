@@ -37,7 +37,7 @@ put referral-check/eval/test.sha256 eval
 put referral-check/rules/cardiology.yaml checklist
 cp "$SRC"/referral-check/data/synthetic/bundle-*.json "$OUT/data/synthetic/"
 
-for f in README.md 00-outline.md inputs.md github.md 0[1-9]-*.md 10-*.md retrospective.md workflow/roles.md workflow/PROGRESS.template.md; do
+for f in README.md 00-outline.md prompts.md inputs.md github.md 0[1-9]-*.md 10-*.md retrospective.md workflow/roles.md workflow/PROGRESS.template.md; do
   for g in "$SRC"/docs/rebuild/$f; do cp "$g" "$OUT/stages/"; done
 done
 

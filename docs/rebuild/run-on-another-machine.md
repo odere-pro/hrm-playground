@@ -92,10 +92,17 @@ The short form of stage 0:
    > Run the Workflow with scriptPath `~/Git/cleanroom-runner/cleanroom.js`.
 
 2. Do not answer questions from agents. The run asks none. Each owner value is in the pack.
-3. If the run stops, read `~/Git/referral-gap-check/PROGRESS.md`. It names the cause and the next command.
+3. If the run stops, read `~/Git/cleanroom-runs/referral-gap-check/PROGRESS.md`. It names the cause and the next action.
 4. Fix the cause. Then give the same prompt again. The script reads `PROGRESS.md` and goes on from the last done card.
 
-The run stops only for 3 causes: a failed preflight check, a failed commit signature, or usage at 96 %.
+The run stops only for 4 causes:
+
+- a failed preflight check;
+- a failed commit signature;
+- usage at 96 %;
+- a stage that still fails after 2 fix prompts.
+
+To run by hand instead, open `~/Git/cleanroom-inputs/referral-gap-check/stages/prompts.md`. Type the rules and the prompt of each stage in order. Run the acceptance commands of the stage before you go on. The runner does the same steps.
 
 ## Part 3: after the run
 

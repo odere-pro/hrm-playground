@@ -2,7 +2,7 @@
 
 **Bottom line:** the first build delivered `referral-check` and its gates are green. It took far more time than the plan. The plan was 180 min. The build took 988 clock min and 711 work min. The causes were loops, repeated evals and undecided values. The rebuild pack removes each cause with a rule.
 
-**The new order answers these causes:** the input pack removes the undecided values (cause 6). Code-packed waves and a 2-round limit replace the loops (causes 1, 2, 9). Stage 8 allows 2 eval runs (cause 3). `PROGRESS.md` and the 40 % handover replace chat memory (causes 4, 8).
+**The new order answers these causes:** the input pack removes the undecided values (cause 6). One prompt per stage, a code gate per stage and a 2-round fix limit replace the loops (causes 1, 2, 9). Stage 8 allows 2 eval runs (cause 3). `PROGRESS.md` and a fresh session per stage replace chat memory (causes 4, 8).
 
 The 988 clock min come from the time line in `docs/build-report.md`, section 3. The 711 work min are 988 min minus the waits and the eval runs. The waits are a usage-limit pause of 99 min and an idle gap of 108 min. The eval runs took about 70 min: about 7 runs at about 10 min. The harness build took about 340 min, from its final record.
 
@@ -36,7 +36,7 @@ Source: `docs/build-report.md`, section 4. The pack answers each cause.
 | 2 | QA send-backs | 166 of 217 checks failed | The code is the QA: `make check`, `verify`, `regcheck`. No QA agent re-checks them |
 | 3 | Repeated eval runs | About 7 runs, about 10 min each | Stage 8 allows 2 runs. No eval inside a loop |
 | 4 | Handovers: agents read more than 15 files | 63 handovers | Each prompt names its input file and its rules. One slice is 300 lines and 1 requirement ID |
-| 5 | Agent types did not load | 7 roles failed once | Stage 0 enables the 7 plugins at project scope. `cleanroom.js` falls back to `general-purpose` with the role card |
+| 5 | Agent types did not load | 7 roles failed once | Stage 0 enables the 7 plugins at project scope. `claude plugin list` checks them before stage 1 |
 | 6 | Owner-only tasks blocked the finish | Tasks stayed open | The input pack holds every owner value. Stage 0 is the only owner step |
 | 7 | Usage limit | 1 h 39 min pause | Code stops at 96 % of the budget and writes the resume step in `PROGRESS.md` |
 | 8 | Resume cache misses | Every agent ran again | State lives in `PROGRESS.md`. A new run skips done cards |
@@ -108,6 +108,6 @@ Questions that the measured column answers:
 ## 7. Decisions for the next run of the pack
 
 - Keep the order. Requirements before design, data before code, eval before slides.
-- Run pods in waves. Keep one card per PR and 300 changed lines at most.
+- Run cards that share no file at the same time. Keep one card per PR and 300 changed lines at most.
 - Move any stop-point failure to the cut order. Never cut the eval, the failure, the fallback or the work log.
 - After the first run, replace each "expected" in the outline with the measured value.

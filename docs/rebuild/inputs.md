@@ -27,7 +27,7 @@ docs/rebuild/make-input-pack.sh
 | `eval/` | Thresholds, labelled cases, the hash of the frozen test split | `referral-check/eval/{thresholds.yaml,cases.yaml,test.sha256}` |
 | `data/synthetic/` | 20 synthetic FHIR bundles | `referral-check/data/synthetic/bundle-*.json` |
 | `checklist/` | The cardiology checklist | `referral-check/rules/cardiology.yaml` |
-| `stages/` | The stage specs 01 to 10 and the pack docs | `docs/rebuild/*.md`, `docs/rebuild/workflow/*.md` |
+| `stages/` | The stage specs 01 to 10, the stage prompts and the pack docs | `docs/rebuild/*.md`, `docs/rebuild/workflow/*.md` |
 
 The pack leaves out the generator (`generate.py`), all source code, all tests, `cleanroom.js` and the stage 11 spec. Stage 11 reads this repo, so the clean room must not see it.
 

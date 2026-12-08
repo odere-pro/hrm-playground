@@ -26,7 +26,7 @@ gh api -X PATCH repos/odere-pro/referral-gap-check \
 |---|---|---|
 | Pull request required | Yes, 0 human approvals | The agents merge. The reviewer agent gives the verdict |
 | Status checks required | `check`, `privacy` | CI must be green |
-| Branches up to date before merge | No | Code puts no 2 cards with a common file in one wave. The squash merges do not collide |
+| Branches up to date before merge | No | Cards that run at the same time share no file. The squash merges do not collide |
 | Linear history | Yes | `git log --oneline` reads as the build story |
 | Signed commits | Yes | Commits are signed with 1Password |
 | Force push, delete | Blocked | |
@@ -62,7 +62,7 @@ JSON
 ## PR size
 
 - 300 changed lines or less, and 1 requirement ID or 1 doc. The `house-rules` slice check enforces it in CI: `make slice-check BASE=origin/main`.
-- A card that is too big goes back to the orchestrator as 2 or more cards.
+- A card that is too big goes back to the stage session as 2 or more cards.
 
 ## PR body (template `.github/pull_request_template.md`)
 

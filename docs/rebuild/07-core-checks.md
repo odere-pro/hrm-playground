@@ -29,7 +29,7 @@ The cards follow the build order of S20. A dep holds a card back until the card 
 ## Rules for every card
 
 1. Write the failing outcome test first, marked with the requirement ID. QA sees it fail. Then write the smallest code that passes.
-2. If a card looks bigger than 300 lines or 1 requirement, the builder loads the `house-rules:slice-plan` skill and reports the split. The orchestrator then adds the new cards.
+2. If a card looks bigger than 300 lines or 1 requirement, the builder loads the `house-rules:slice-plan` skill and reports the split. The stage session then adds the new cards.
 3. Treat each value in `spec/02-decisions.md` as final. Do not invent a value.
 4. No comments in code. Names, types and tests explain it.
 5. Each card's PR passes CI, the `house-rules:reviewer` verdict and the `reg-check:compliance-officer` check before the merge.

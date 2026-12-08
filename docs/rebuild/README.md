@@ -1,6 +1,6 @@
 # Rebuild pack: how to run it
 
-**Bottom line:** the owner does stage 0 (preflight) and starts the Workflow `cleanroom.js`. The workflow then runs stages 1 to 10 with no owner stop. It builds `referral-check` again as the public GitHub repo `odere-pro/referral-gap-check`, through small PRs. After the run, the owner runs stage 11 and compares the two builds.
+**Bottom line:** the owner does stage 0 (preflight). Then the 10 prompts of [prompts.md](prompts.md) run in order: typed by hand, or sent by the Workflow `cleanroom.js`. Each stage is done when its acceptance commands exit 0. It builds `referral-check` again as the public GitHub repo `odere-pro/referral-gap-check`, through small PRs. After the run, the owner runs stage 11 and compares the two builds.
 
 The pack holds no product code. The sealed input pack holds every value that the first build left to the owner. Thus no stage stops for a decision.
 
@@ -10,11 +10,12 @@ Read [00-outline.md](00-outline.md) first. It shows the 11 stages, the parallel 
 
 1. Every owner value comes from the input pack ([inputs.md](inputs.md)): the 17 decisions, the intended purpose, the labels, the frozen test split and the thresholds.
 2. An agent never asks the owner during the run. If a value is not in the pack, the agent writes `[Assumption]`, uses the default of the stage spec and goes on.
-3. The run stops only for 3 causes. Each cause writes the next action in `PROGRESS.md` and prints the command.
+3. The runner stops only for 4 causes. Each cause writes the next action in `PROGRESS.md`.
    - A preflight check fails (stage 0).
    - A commit signature fails. The fix is to unlock 1Password.
    - The usage window reaches 96 %.
-4. A card that fails 3 times goes to `BLOCKED.md`. The wave goes on without it.
+   - A stage still fails its acceptance commands after 2 fix prompts. Fix it by hand, then start the runner again.
+4. Inside a stage, a card that fails 3 times goes to `BLOCKED.md`. The stage goes on without it.
 
 ## What you need
 
@@ -40,7 +41,7 @@ Do not read `.env` or `~/Git/.env`. The run uses only the fake model in CI. The 
 6. Make the empty repo: `mkdir ~/Git/referral-gap-check && git -C ~/Git/referral-gap-check init -b main`.
 7. Write `~/Git/referral-gap-check/.claude/settings.json` with the block below. It adds the kit and its 7 plugins at project scope, and the clean-room deny rules.
 8. Open Claude Code in `~/Git/referral-gap-check`. Run `claude plugin list`. It must show the 7 plugins.
-9. Start the run: give the Workflow tool the `scriptPath` `~/Git/cgm-case-study/docs/rebuild/workflow/cleanroom.js`.
+9. Start the run: give the Workflow tool the `scriptPath` `~/Git/cgm-case-study/docs/rebuild/workflow/cleanroom.js`. To run by hand, type the prompts of `prompts.md` one by one instead.
 10. If the run stops, fix the cause that `PROGRESS.md` names. Then start the same script again. It reads `PROGRESS.md` and goes on.
 
 ```json
@@ -97,7 +98,8 @@ The role agents come from `team-build`. Thus the plugins must be active before s
 | [github.md](github.md) | Repo setup, CI, branch rule, PR template, merge rules |
 | [workflow/roles.md](workflow/roles.md) | The role cards: model, job, input, output |
 | [workflow/PROGRESS.template.md](workflow/PROGRESS.template.md) | The state file that a new orchestrator reads |
-| `workflow/cleanroom.js` | The Workflow script |
+| [prompts.md](prompts.md) | The 10 stage prompts and the fix prompt |
+| `workflow/cleanroom.js` | The Workflow script: it sends the prompts in order and checks each stage |
 | `workflow/dryrun.mjs`, `workflow/cleanroom.test.mjs` | The dry run with stub stages and its tests (`make test-workflows`) |
 | [retrospective.md](retrospective.md) | Why the first build took 711 work min, and what the pack changes |
 
@@ -117,7 +119,7 @@ The role agents come from `team-build`. Thus the plugins must be active before s
 | ADR | Architecture decision record: context, options, decision, consequences |
 | Card | One task: 1 requirement ID or 1 doc, 300 changed lines at most, its files listed |
 | Pod | 1 builder plus 1 QA agent on one card, one branch, one PR |
-| Wave | The pods that run at the same time. No 2 cards of a wave share a file |
+| Runner | `workflow/cleanroom.js`: it sends the stage prompts in order and checks each stage |
 | Gate | The command that must exit 0 before work goes on |
 | GP | General practitioner: the doctor who writes the referral |
 | NFR | Non-functional requirement: speed, security, cost, availability |

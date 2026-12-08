@@ -14,7 +14,7 @@
 
 ## Cards
 
-The 3 cards share no file. Code puts them in one wave.
+The 3 cards share no file. Thus they can run at the same time.
 
 | Card | Kind | Files |
 |---|---|---|

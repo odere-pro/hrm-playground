@@ -56,10 +56,11 @@ Cut order: page, model ladder, second specialty, HL7. **Never cut:** eval, one f
 
 ## Scale
 
-- A pod is 1 builder (`developer` or `document-author`) and 1 `qa`. The orchestrator plans cards. Code packs them into waves.
-- Two cards that share a file never go in the same wave. `cleanroom.js` checks this, and its tests prove it.
-- The orchestrator hands over to a fresh one at 40 % of its window. Code counts the characters. The state lives in `PROGRESS.md` and `TASKS.md`.
+- Each stage is one prompt of [prompts.md](prompts.md). A developer types it, or `workflow/cleanroom.js` sends it. The text is the same.
+- A pod is 1 builder (`developer` or `document-author`) and 1 `qa` from `team-build`. The stage session runs cards that share no file at the same time.
+- A stage is done only when each of its acceptance commands exits 0. The runner sends the fix prompt 2 times at most, then stops.
+- Each stage starts in a fresh session. The state lives in `PROGRESS.md`, outside the product repo.
 
 ## Files
 
-[README](README.md) · [01](01-brief-to-requirements.md) · [02](02-compiled-spec.md) · [03](03-regulations-models-timetable.md) · [04](04-repo-harness-ci.md) · [05](05-team-design-test-plan.md) · [06](06-data-and-foundations.md) · [07](07-core-checks.md) · [08](08-eval-and-fix.md) · [09](09-architecture-slides-demo.md) · [10](10-log-hours-release.md) · [11](11-compare.md) · [Inputs](inputs.md) · [GitHub](github.md) · [Roles](workflow/roles.md) · [Retrospective](retrospective.md)
+[README](README.md) · [01](01-brief-to-requirements.md) · [02](02-compiled-spec.md) · [03](03-regulations-models-timetable.md) · [04](04-repo-harness-ci.md) · [05](05-team-design-test-plan.md) · [06](06-data-and-foundations.md) · [07](07-core-checks.md) · [08](08-eval-and-fix.md) · [09](09-architecture-slides-demo.md) · [10](10-log-hours-release.md) · [11](11-compare.md) · [Prompts](prompts.md) · [Inputs](inputs.md) · [GitHub](github.md) · [Roles](workflow/roles.md) · [Retrospective](retrospective.md)

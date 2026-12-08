@@ -13,12 +13,21 @@ One requirement, test first. The spec is the source of truth: `<app>/spec/2-requ
 
 | Step | Do | Done when |
 |---|---|---|
-| 1 Find | Read the row for the ID and its "Done when"; read `<app>/AGENTS.md` | You can name the file and the test |
+| 1 Find | Read the row for the ID and its "Done when"; read `<app>/AGENTS.md`; read the ID entry in `<app>/spec/acceptance.yaml` and check `approved_by` and `approved_on` (see Approval) | You can name the file and the test, and the approval is present or you warned or stopped |
 | 2 Decide | Code or model? Default: code. A model only reads language, behind a closed schema that code checks (`house-rules` rule `working.md` §1) | One line: why code cannot do it, or "code only" |
 | 3 Red | Outcome test through the entry point with a fake model and a synthetic file, marked `@pytest.mark.req("<ID>")`; plus the failure outcomes | `make test-fast ARGS="-k <name>"` fails for the right reason |
 | 4 Green | Smallest code that passes. Model calls only via `caseshared.gateway`; `mask()` first | The test passes; `make lint-tests` clean |
 | 5 Gates | `make test-fast`, `make regcheck APP=<app>`; break the code once to see the test fail | Green; no new FAIL |
 | 6 Trace | `make verify APP=<app>` | The ID shows `traced` |
+
+## Approval
+
+A person approves the intent of each requirement in `<app>/spec/acceptance.yaml` (ADR 0008). Step 1 checks it before any test or code.
+
+- Both fields hold a value: go on.
+- A field is empty or the entry is missing, and `STRICT` is not 1: write one warning line with the ID and go on.
+- A field is empty or the entry is missing, and `STRICT=1` is set: stop at step 1. Change no file. Say that the approval for the ID is missing and that the owner must approve it.
+- Never write `approved_by` or `approved_on` yourself.
 
 ## Rules
 

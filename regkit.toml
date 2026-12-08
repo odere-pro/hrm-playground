@@ -15,10 +15,25 @@ models = "models.yaml"
 models_loader = "caseshared.gateway.config:load_config"
 allowed_hosts = ["localhost", "127.0.0.1", "openrouter.ai", "eu.openrouter.ai", "example.com", "example.se"]
 
+[imports]
+provider_pattern = "anthropic|openai|ollama|cohere|mistralai|groq|litellm|vertexai|google\\.generativeai|google\\.genai|langchain_\\w+|pydantic_ai\\.providers"
+models_allowlist = ["Model", "fallback", "instrumented", "function", "test"]
+http_client_pattern = "httpx|requests|aiohttp|urllib3|urllib\\.request|http\\.client"
+http_call_pattern = '\b(?:httpx|requests|urllib3)\.(?:get|post|put|patch|delete|head|request|Client|AsyncClient|Session)\(|\burlopen\(|\baiohttp\.ClientSession\('
+http_client_exempt_paths = ["scripts/"]
+
 [worklog]
 log = "docs/work-log.jsonl"
 activity = "out/worklog-activity.jsonl"
 ref_pattern = "[RT]-[MS]\\d+"
 
+[slice]
+lines = 300
+ids = 1
+
 [lints]
 skip = ["claude-evals", "fixtures"]
+
+[mutation]
+threshold = 80
+target = 90

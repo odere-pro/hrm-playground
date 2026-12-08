@@ -1,3 +1,4 @@
+
 export const meta = {
   name: 'team-build',
   description: 'Agent team (orchestrator, PM, EM, compliance, developer, author, QA) works the task file until no task is open',
@@ -10,12 +11,34 @@ export const meta = {
   ],
 }
 
+const STOPS = Object.freeze(['after the plan', 'before the close'])
+
+const named = value => typeof value === 'string' && value.trim().length > 0
+
+function acceptedApproval(stop, approvals) {
+  const list = Array.isArray(approvals) ? approvals : []
+  return list.find(a => a && a.stop === stop && named(a.person)) || null
+}
+
+function stopDecision(stop, approvals) {
+  const approval = acceptedApproval(stop, approvals)
+  if (approval) return { proceed: true, status: 'continue', approval }
+  return { proceed: false, status: `waiting for owner: ${stop}`, approval: null }
+}
+
+async function passStop(stop, approvals, worklogAdd) {
+  const decision = stopDecision(stop, approvals)
+  if (decision.proceed) await worklogAdd(decision.approval)
+  return decision
+}
+
 const A = args || {}
 const MODE = A.mode || 'build'
 const APP = A.app || 'referral-check'
 const TASKS = A.tasks || 'TODO.md'
 const MAX_ROUNDS = A.maxRounds || 30
 const SMOKE = MODE === 'smoke'
+const APPROVALS = A.approvals || []
 const RESUMED = !!A.resumed
 const CLOSE_OUT = !!A.closeOut
 const EVAL_RULE = CLOSE_OUT
@@ -121,6 +144,16 @@ async function triage(itemsIn, why) {
   return out
 }
 
+const WORKLOG_ROW = S({ done: { type: 'boolean' } }, ['done'])
+const worklogAdd = approval => run('orchestrator',
+  `Run make worklog-add APP=${APP} REF=CORE TASK="owner approval: ${approval.stop}" TOOL="team-build" ASKED="stop" GOT="approved by ${approval.person}" DECISION=kept WHY="owner stop passed" MIN=0. Return done: true.`,
+  WORKLOG_ROW, `worklog:${approval.stop}`, 'Plan')
+const atStop = async stop => {
+  if (SMOKE) return null
+  const d = await passStop(stop, APPROVALS, worklogAdd)
+  return d.proceed ? null : { status: d.status, stats }
+}
+
 phase('Plan')
 let planNote = ''
 if (!SMOKE && !A.skipPlan) {
@@ -138,6 +171,9 @@ if (!SMOKE && !A.skipPlan) {
   log(`plan: pm and em ${agreed ? 'agree' : 'do not fully agree'}`)
   if (!RESUMED) planNote = `Apply the PM decisions and replace each task's Do and AC with the EM spec.\nPM: ${JSON.stringify(tri ? tri.decisions : [])}\nEM: ${JSON.stringify(specs ? specs.tasks : [])}`
 }
+
+const planStop = await atStop('after the plan')
+if (planStop) return planStop
 
 let results = []
 let accepted = []
@@ -209,6 +245,9 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
   stats.followups_added += accepted.length
   log(`round ${round + 1}: ${results.filter(r => r.done).length} done, ${blocked.length} blocked, ${accepted.length} follow-ups accepted`)
 }
+
+const closeStop = await atStop('before the close')
+if (closeStop) return closeStop
 
 phase('Finish')
 return { status, stats }

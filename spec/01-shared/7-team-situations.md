@@ -36,3 +36,15 @@ Not in the brief's list of four, but important. Scepticism is an **asset**.
 
 - **Do:** reviewer of record for EHR integration. Invite Anna to write the "subtly wrong" checklist used in review. Share the knowledge through pairing, so Anna is not the bottleneck.
 - **Worked if:** checklist is used, and a second person can review EHR code.
+
+## Tool, command and number for each person
+
+The numbers come from the files in `out/` and from `referral-check/docs/mutation.md`. The owner answered O-4 on 2026-12-07.
+
+| Person | Tool | Command | Number |
+|---|---|---|---|
+| Jesper | Slice budget | `make slice-check` | budget 300 production lines, 1 requirement id; measured 2462 lines, 5 ids (`regkit.toml`, `out/slice-check.log`) |
+| Fatima | Mutation test | `make mutate APP=referral-check` | 89.0 percent (`referral-check/docs/mutation.md`) |
+| Oskar | UX data pack of fake results | `make ux-pack APP=referral-check` | 15 files (`out/ux-pack.log`) |
+| Li | AI inventory and gateway check | `make ai-inventory` | 1 gateway call site, 0 problems (`out/ai-inventory.log`) |
+| Anna | Subtly wrong checklist for the `reviewer` agent | `reviewer` agent, rule `.claude/rules/subtly-wrong.md` | 10 checks (`out/subtly-wrong-count.log`) |

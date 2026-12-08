@@ -28,6 +28,7 @@ dev = [
   "mypy>=2.0",
   "types-PyYAML>=6.0",
   "regkit",
+  "mutmut>=3.10.0",
 ]
 
 [tool.ruff]
@@ -61,7 +62,7 @@ module = ["pydantic_ai.*", "pydantic_evals.*"]
 follow_imports = "skip"
 
 [[tool.mypy.overrides]]
-module = ["regkit_privacy", "regkit_privacy.*", "regkit_config", "regkit_config.*"]
+module = ["regkit_privacy", "regkit_privacy.*", "regkit_config", "regkit_config.*", "regkit_lints", "regkit_lints.*"]
 follow_untyped_imports = true
 
 [tool.pytest.ini_options]

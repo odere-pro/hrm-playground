@@ -60,3 +60,33 @@ def test_stop_gate_blocks_on_a_red_gate_and_lets_go_when_active() -> None:
 
 def test_stop_gate_is_silent_on_a_clean_tree() -> None:
     assert stop_gate.decide({}, lambda cmd: (0, "")) == ""
+
+
+def _slice_run(slice_code: int, slice_out: str, red_gate: bool = False) -> stop_gate.Runner:
+    def run(cmd: list[str]) -> tuple[int, str]:
+        if cmd[:2] == ["git", "status"]:
+            return 0, " M file.py\n"
+        if "scripts.slice_check" in " ".join(cmd):
+            return slice_code, slice_out
+        return (1, "FAIL GDPR-02 gate is red\n") if red_gate and "regkit_privacy.scan" in " ".join(cmd) else (0, "")
+
+    return run
+
+
+def test_stop_gate_warns_and_does_not_block_on_an_over_budget_slice() -> None:
+    out = stop_gate.decide(
+        {}, _slice_run(1, "slice-check: base=HEAD lines=401/300\nslice-check: FAIL: lines 401 > 300\n")
+    )
+    answer = json.loads(out)
+    assert "decision" not in answer
+    assert "over budget" in answer["systemMessage"] and "lines 401 > 300" in answer["systemMessage"]
+
+
+def test_stop_gate_is_silent_on_a_slice_inside_the_budget_or_a_slice_error() -> None:
+    assert stop_gate.decide({}, _slice_run(0, "slice-check: ok\n")) == ""
+    assert stop_gate.decide({}, _slice_run(2, "slice-check: no merge base\n")) == ""
+
+
+def test_stop_gate_still_blocks_on_a_red_gate_when_the_slice_is_over() -> None:
+    out = stop_gate.decide({}, _slice_run(1, "slice-check: FAIL\n", red_gate=True))
+    assert json.loads(out)["decision"] == "block"

@@ -71,6 +71,7 @@ class ModelEntry(_Strict):
 
 class Role(_Strict):
     primary: str
+    owner: str | None = None
     fallback: list[str] = []
     candidates: list[str] = []
 

@@ -1,0 +1,11 @@
+# Production-data limits that the synthetic bundles and eval cases should reach. Measured by code: scripts/profile_check.py.
+# o4: answered on 2026-12-07. The owner kept the realism profile as [Assumption], so each field keeps its mark.
+# Word lists and patterns for the text fields: referral-check/data/text_rules.yaml.
+o4: answered
+fields:
+  - {name: text_length, value: {min: 100, max: 1500}, unit: characters of the referral text, source: referral-check/spec/4-data-and-eval.md, owner: owner, mark: "[Assumption]"}
+  - {name: medicines, value: 8, unit: most active medicines in one referral, source: referral-check/spec/4-data-and-eval.md, owner: owner, mark: "[Assumption]"}
+  - {name: old_labs, value: 0.2, unit: least share of referrals whose newest lab is older than the age limit, source: referral-check/spec/10-decide-before-build.md, owner: owner, mark: "[Assumption]"}
+  - {name: swedish_text, value: 0.9, unit: least share of referral texts in Swedish, source: referral-check/spec/4-data-and-eval.md, owner: owner, mark: "[Assumption]"}
+  - {name: abbreviations, value: 5, unit: least distinct abbreviations in the set, source: referral-check/spec/4-data-and-eval.md, owner: owner, mark: "[Assumption]"}
+  - {name: typing_errors, value: 3, unit: least referral texts with a typing error, source: referral-check/spec/4-data-and-eval.md, owner: owner, mark: "[Assumption]"}

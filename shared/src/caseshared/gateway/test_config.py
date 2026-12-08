@@ -111,3 +111,9 @@ def test_repo_prices_name_their_source() -> None:
     priced = {k: m.price for k, m in load_config(root / "models.yaml").models.items() if m.price}
     assert priced
     assert all(p.source for p in priced.values())
+
+
+def test_role_owner_is_optional_and_loaded(tmp_path: Path) -> None:
+    roles = {"extract": {**BASE["roles"]["extract"], "owner": "tech lead"}}  # type: ignore[index]
+    assert load_config(_write(tmp_path, {**BASE, "roles": roles})).role("extract").owner == "tech lead"
+    assert load_config(_write(tmp_path, BASE)).role("extract").owner is None

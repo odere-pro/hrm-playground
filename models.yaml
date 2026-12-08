@@ -76,14 +76,19 @@ models:
 
 roles:
   extract:            # referral: status + quote per element
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: local/gemma4:e4b-mlx
     candidates: [local/qwen3.5:4b, openrouter/mistral-small-2603, openrouter/gemma-4-26b-a4b]
   classify:           # radar: closed-list signature per ticket
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: local/gemma4:e4b-mlx
     candidates: [openrouter/granite-4.2-8b, openrouter/nemotron-3.5-lightning, local/qwen3.5:4b]
   reason:             # hard cases and contrast
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: openrouter/gpt-oss-120b
   safety_screen:      # Should: injection signal only; code still decides
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: openrouter/gpt-oss-safeguard-20b
   second_labeller:    # kappa against your labels; different family from the extractor
+    owner: tech lead   # role name; [Assumption] until the owner confirms (O-4)
     primary: openrouter/mistral-large-4

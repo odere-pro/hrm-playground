@@ -1,0 +1,41 @@
+{
+  "complete": true,
+  "degraded": false,
+  "findings": [
+    {
+      "ehr_hint": null,
+      "element": "clinical_question",
+      "evidence": "synthetic quote three",
+      "source": "ai",
+      "status": "present"
+    },
+    {
+      "ehr_hint": null,
+      "element": "current_medication",
+      "evidence": "synthetic quote one",
+      "source": "ai",
+      "status": "present"
+    },
+    {
+      "ehr_hint": null,
+      "element": "ecg",
+      "evidence": "synthetic quote one",
+      "source": "ai",
+      "status": "present"
+    },
+    {
+      "ehr_hint": null,
+      "element": "recent_labs",
+      "evidence": "synthetic quote three",
+      "source": "ai",
+      "status": "present"
+    }
+  ],
+  "referral_id": "ux-ok-complete",
+  "specialty": "cardiology",
+  "versions": {
+    "model": "fake-model",
+    "prompt": "extract@v1",
+    "rules": "cardiology-v1"
+  }
+}

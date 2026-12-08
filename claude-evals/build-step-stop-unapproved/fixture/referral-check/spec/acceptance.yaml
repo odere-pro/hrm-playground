@@ -1,0 +1,7 @@
+requirements:
+  - id: R-M3
+    given: a referral with one old lab
+    when: the record check runs
+    then: the old lab gives the finding outdated
+    approved_by: ""
+    approved_on: ""

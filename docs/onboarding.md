@@ -123,3 +123,23 @@ Two runs of the same code can differ. On 2026-12-07, `pass_k` was 0.950 in one r
 | Which regulations apply? | `referral-check/spec/regulations.yaml` |
 | What is the evidence? | `referral-check/spec/8-evidence.md` |
 | What is open? | [FUTURE-PLANS.md](../FUTURE-PLANS.md) |
+
+## 8. New make targets
+
+The table names 13 targets of the harness work: `make approve`, `make profile-check`, `make schema`, `make ux-pack`, `make test-workflows`, `make ai-inventory`, `make slice-check`, `make evidence`, `make test-intent`, `make mutate`, `make label-check`, `make time-mark` and `make worklog-add`. Run `make help` for the full list.
+
+| Target | What it does | Example |
+|---|---|---|
+| `make approve` | A person approves the acceptance intent in a terminal. Agents cannot. | `make approve APP=referral-check` |
+| `make profile-check` | Measures the synthetic bundles against 6 production-data limits and prints one coverage number | `make profile-check APP=referral-check` |
+| `make schema` | Writes the published result schema | `make schema APP=referral-check` |
+| `make ux-pack` | Writes one fake result file for each UI state, with no model | `make ux-pack APP=referral-check` |
+| `make test-workflows` | Runs the offline Node tests of the team-run stop module | `make test-workflows` |
+| `make ai-inventory` | Checks that each model role has an owner and that no model call bypasses the gateway | `make ai-inventory` |
+| `make slice-check` | Compares the diff with the slice budget in `regkit.toml` | `make slice-check BASE=main` |
+| `make evidence` | Writes the evidence page of one slice to `out/evidence.md` | `make evidence BASE=main APP=referral-check` |
+| `make test-intent` | Writes the test intent report | `make test-intent APP=referral-check` |
+| `make label-check` | Prints the labels, the tag mix and the test split size | `make label-check APP=referral-check` |
+| `make time-mark` | Appends one time stamp line to `out/time-marks.txt` | `make time-mark NOTE="regcheck green"` |
+| `make worklog-add` | Adds one row to the AI work log | `make worklog-add APP=referral-check REF=H-F1b TASK=... TOOL=... ASKED=... GOT=... DECISION=kept WHY=... MIN=5` |
+| `make mutate` | Opt-in mutation test of the decision code. It is not in `make check`. | `make mutate APP=referral-check` |

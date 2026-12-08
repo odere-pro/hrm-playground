@@ -5,5 +5,5 @@ swedish_min_hits: 2
 swedish_words: [och, att, det, som, för, med, till, på, har, ej, inte, ingen, remiss, bor, nås, fråga, veckor, månader, sedan, för, tidigare, besvär, smärta, hjärtklappning, andfåddhet, svullnad, medicinering]
 abbreviations: [ua, ekg, ecg, pat, ev, ca, vb, dvs, bl.a, mm, tbl, inj, kl, ant, bt, hb, crp]
 typing_patterns:
-  - "(\\w)\\1{2,}"
-  - "\\b(remis|hjärtklapnig|bröstsmärta|medicneing|lablet|ekgg|angnia|tabelt)\\b"
+  - "([^\\W\\d_])\\1{2,}"
+  - "\\b(remis|hjärtklapnig|bröstmärta|medicneing|lablet|ekgg|angnia|tabelt)\\b"

@@ -225,8 +225,8 @@ AI is a fast junior pair. The human who opens the pull request owns every line.
 | Tests trace to requirements | `make verify`: 12 of 12 Musts have a test or eval; 7 wait for a person to approve the intent (`out/verify.log`) |
 | Approval stays with a person | The `approval_guard` hook blocks an agent edit of `approved_by`. `make approve` is the person's command |
 | Small slices | `make slice-check`: budget 300 production lines and 1 requirement id (`regkit.toml`); measured 2462 lines and 5 ids (`out/slice-check.log`) |
-| Test quality | `make mutate APP=referral-check`: threshold 80, target 90 (`regkit.toml`); Score: 89.0 percent (243 of 273 mutants killed) (`referral-check/docs/mutation.md`) |
-| Realistic data | `make profile-check APP=referral-check`: coverage 0 of 6 production-data limits; the synthetic set does not reach them yet (`out/profile-check.log`) |
+| Test quality | `make mutate APP=referral-check`: threshold 80, target 90 (`regkit.toml`); Score: 90.5 percent (247 of 273 mutants killed) (`referral-check/docs/mutation.md`) |
+| Realistic data | `make profile-check APP=referral-check`: coverage 6 of 6 production-data limits from the realism set; the frozen eval set reaches 0 of 6 (`out/profile-check.log`) |
 | Regulation checks | `make regcheck`: 23 PASS, 9 ANSWERED (`out/gate-regcheck.log`) |
 
 Role owners are an [Assumption] until the owner answers O-4. Start with three rules: pull request ownership and size, approved tools, evals in CI. Source: [6-guardrails.md](../../spec/01-shared/6-guardrails.md).
@@ -240,8 +240,8 @@ Role owners are an [Assumption] until the owner answers O-4. Start with three ru
 | Person | Situation | Answer | Command and number |
 |---|---|---|---|
 | Jesper | Large pull requests he cannot explain | Talk in private. Pair on splitting. Everyone explains their pull request. | `make slice-check`: budget 300 lines; measured 2462 lines |
-| Fatima | "Who tests the tests?" | She owns the acceptance criteria and eval sets. Mutation testing on critical modules. | `make mutate`: Score: 89.0 percent (243 of 273 mutants killed) (`referral-check/docs/mutation.md`) |
-| Oskar | Prototypes shown to customers | Check the two live ones now. Label each one. Use synthetic data only. Pair on handover. | `make ux-pack`: 15 files; `make profile-check`: coverage 0 of 6 (`out/profile-check.log`) |
+| Fatima | "Who tests the tests?" | She owns the acceptance criteria and eval sets. Mutation testing on critical modules. | `make mutate`: Score: 90.5 percent (247 of 273 mutants killed) (`referral-check/docs/mutation.md`) |
+| Oskar | Prototypes shown to customers | Check the two live ones now. Label each one. Use synthetic data only. Pair on handover. | `make ux-pack`: 15 files; `make profile-check`: coverage 6 of 6 from the realism set; the eval set reaches 0 of 6 (`out/profile-check.log`) |
 | Li | Tool that calls a public AI service | Treat it as an incident. Stop the calls, check what left, tell security. Move it to the gateway. | `make ai-inventory`: 1 call site |
 | Anna | "Looks fine and is subtly wrong" | She is reviewer of record for EHR code and writes the checklist. | `reviewer` agent: 10 checks |
 

@@ -1,17 +1,14 @@
 # Mutation test: referral-check
 
 - Date: 2026-12-08
-- Score: 89.0 percent (243 of 273 mutants killed)
+- Score: 90.5 percent (247 of 273 mutants killed)
 - Threshold: 80 percent (the script exits 1 below it)
-- Target: 90 percent (not met)
+- Target: 90 percent (met)
 - Scope: `merge/`, `validate/`, `rules/`
 - Command: `make mutate APP=referral-check` (opt-in, not in `make check`)
 
-## Survivors (30)
+## Survivors (26)
 
-- `refcheck.rules.assemble.x__is_satisfied__mutmut_1`: `if finding.status == "stated_absent":` became `if finding.status != "stated_absent":`.
-- `refcheck.rules.assemble.x__is_satisfied__mutmut_2`: `if finding.status == "stated_absent":` became `if finding.status == "XXstated_absentXX":`.
-- `refcheck.rules.assemble.x__is_satisfied__mutmut_3`: `if finding.status == "stated_absent":` became `if finding.status == "STATED_ABSENT":`.
 - `refcheck.rules.assemble.x_assemble__mutmut_10`: `known.get(e.element) or Finding(element=e.element, status="missing", source="rule") for e in checklist.elements` became `known.get(e.element) or Finding(status="missing", source="rule") for e in checklist.elements`.
 - `refcheck.rules.assemble.x_assemble__mutmut_11`: `known.get(e.element) or Finding(element=e.element, status="missing", source="rule") for e in checklist.elements` became `known.get(e.element) or Finding(element=e.element, source="rule") for e in checklist.elements`.
 - `refcheck.rules.assemble.x_assemble__mutmut_12`: `known.get(e.element) or Finding(element=e.element, status="missing", source="rule") for e in checklist.elements` became `known.get(e.element) or Finding(element=e.element, status="missing", ) for e in checklist.elements`.
@@ -20,7 +17,6 @@
 - `refcheck.rules.assemble.x_assemble__mutmut_15`: `known.get(e.element) or Finding(element=e.element, status="missing", source="rule") for e in checklist.elements` became `known.get(e.element) or Finding(element=e.element, status="missing", source="XXruleXX") for e in checklist.elements`.
 - `refcheck.rules.assemble.x_assemble__mutmut_16`: `known.get(e.element) or Finding(element=e.element, status="missing", source="rule") for e in checklist.elements` became `known.get(e.element) or Finding(element=e.element, status="missing", source="RULE") for e in checklist.elements`.
 - `refcheck.rules.assemble.x_assemble__mutmut_1`: `degraded: bool = False,` became `degraded: bool = True,`.
-- `refcheck.rules.assemble.x_assemble__mutmut_20`: `complete = all(_is_satisfied(f, e) for f, e in zip(ordered, checklist.elements, strict=True))` became `complete = all(_is_satisfied(f, None) for f, e in zip(ordered, checklist.elements, strict=True))`.
 - `refcheck.rules.assemble.x_assemble__mutmut_25`: `complete = all(_is_satisfied(f, e) for f, e in zip(ordered, checklist.elements, strict=True))` became `complete = all(_is_satisfied(f, e) for f, e in zip(ordered, checklist.elements, strict=None))`.
 - `refcheck.rules.assemble.x_assemble__mutmut_28`: `complete = all(_is_satisfied(f, e) for f, e in zip(ordered, checklist.elements, strict=True))` became `complete = all(_is_satisfied(f, e) for f, e in zip(ordered, checklist.elements, ))`.
 - `refcheck.rules.assemble.x_assemble__mutmut_29`: `complete = all(_is_satisfied(f, e) for f, e in zip(ordered, checklist.elements, strict=True))` became `complete = all(_is_satisfied(f, e) for f, e in zip(ordered, checklist.elements, strict=False))`.

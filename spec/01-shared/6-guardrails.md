@@ -30,7 +30,7 @@ Three rules first: **PR ownership and size, approved tools, evals in CI**. Revie
 |---|---|---|---|
 | Median PR size, review time | Git | Stable or down | Needs the team: no pull requests here. `make slice-check` reports 2462 changed lines in the open work (`out/slice-check.log`). Review time: needs the team |
 | Change failure rate, rework | CI/CD, incidents | Down | Needs the team: no CI and no incidents here |
-| Mutation score, critical modules | CI | Up | 89.0 percent for `referral-check` (`referral-check/docs/mutation.md`) |
+| Mutation score, critical modules | CI | Up | 90.5 percent for `referral-check` (`referral-check/docs/mutation.md`) |
 | AI features with eval in CI | Repo scan | 100% | Regcheck AIA-03 PASS: eval set and thresholds exist (`out/gate-regcheck.log`) |
 | Unapproved AI endpoints | Network and code scan | Zero | 0 problems at 1 gateway call site (`out/ai-inventory.log`); regcheck GDPR-06 and GDPR-10 (`out/gate-regcheck.log`) |
 | Prototypes with real data or no label | Inventory | Zero | 0 PII-shaped strings outside synthetic data (`out/gate-pii-scan.log`); MDR-01 checks the label |
@@ -45,8 +45,8 @@ The owner answered O-4 on 2026-12-07 (work-log row 'O-4: owner confirms harness 
 | Item | Command | Number | Source |
 |---|---|---|---|
 | Slice budget | `make slice-check` | Budget: 300 production lines, 1 requirement id. Measured: 2462 lines, 5 ids (report only) | `out/slice-check.log` |
-| Mutation score, referral-check | `make mutate APP=referral-check` | 89.0 percent; threshold 80, target 90 | `referral-check/docs/mutation.md` |
-| Realism profile | `make profile-check APP=referral-check` | coverage 0 of 6 fields | `out/profile-check.log` |
+| Mutation score, referral-check | `make mutate APP=referral-check` | 90.5 percent; threshold 80, target 90 (met) | `referral-check/docs/mutation.md` |
+| Realism profile | `make profile-check APP=referral-check` | coverage 6 of 6 fields (realism set); the eval set reaches 0 of 6 | `out/profile-check.log` |
 | AI inventory | `make ai-inventory` | 5 roles, 1 gateway call site, 0 problems; owner of each role: tech lead | `out/ai-inventory.log`, `docs/ai-inventory.md` |
 | Acceptance approval | `make verify APP=referral-check` | 12 Musts; 7 wait for a person to approve | `out/verify.log` |
 | Subtly wrong checklist | the `reviewer` agent with `.claude/rules/subtly-wrong.md` | 10 checks | `out/subtly-wrong-count.log` |

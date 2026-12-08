@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from scripts import profile_check
+from scripts import profile_check, profile_measure
 
 pytestmark = pytest.mark.req("SH-PROFILE")
 
@@ -167,3 +167,31 @@ def test_make_target_runs_on_the_real_app() -> None:
     assert done.returncode in (0, MAKE_ERROR), done.stdout[-300:]
     assert "finding:" not in done.stdout
     assert done.stdout.count("covered") >= 6 and done.stdout.count("coverage:") == 1
+
+
+def add_realism(root: Path, bundles: list[dict[str, object]]) -> Path:
+    folder = root / "demo" / "data" / "synthetic" / "realism"
+    folder.mkdir()
+    for i, content in enumerate(bundles):
+        (folder / f"realism-{i}.json").write_text(json.dumps(content), encoding="utf-8")
+    return root
+
+
+def test_realism_set_decides_coverage_when_present(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root = add_realism(make_app(tmp_path, [field("medicines", value=3)], [BAD]), [bundle("x", medicines=3)])
+    code, out = run(root, capsys)
+    assert code == 0, out
+    assert re.search(r"^medicines\s+covered\s+measured most 3\s+eval set: measured most 0$", out, re.M)
+    assert "coverage: 1 of 1 (realism set)" in out
+
+
+def test_realism_set_alone_must_cover_the_field(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root = add_realism(make_app(tmp_path, [field("medicines", value=3)], [bundle("x", medicines=3)]), [BAD])
+    code, out = run(root, capsys)
+    assert code == 1 and "coverage: 0 of 1 (realism set)" in out
+
+
+def test_realism_bundles_are_not_in_the_eval_set(tmp_path: Path) -> None:
+    root = add_realism(make_app(tmp_path, [field("medicines")], [BAD]), [GOOD, GOOD])
+    sets = profile_measure.collect_sets(root / "demo")
+    assert (len(sets["eval"]), len(sets["realism"])) == (1, 2)

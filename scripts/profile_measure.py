@@ -58,8 +58,20 @@ def bundle_paths(app_dir: Path) -> list[Path]:
     return sorted(listed | globbed)
 
 
+REALISM_DIR = Path("data") / "synthetic" / "realism"
+
+
+def samples_of(paths: list[Path]) -> list[Sample]:
+    return [sample_of(json.loads(path.read_text(encoding="utf-8"))) for path in paths]
+
+
 def collect(app_dir: Path) -> list[Sample]:
-    return [sample_of(json.loads(path.read_text(encoding="utf-8"))) for path in bundle_paths(app_dir)]
+    return samples_of(bundle_paths(app_dir))
+
+
+def collect_sets(app_dir: Path) -> dict[str, list[Sample]]:
+    realism = sorted((app_dir / REALISM_DIR).glob("*.json"))
+    return {"eval": collect(app_dir), "realism": samples_of(realism)}
 
 
 def words(text: str) -> set[str]:

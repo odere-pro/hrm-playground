@@ -1,8 +1,10 @@
 """Realism profile check: make profile-check APP=<app>.
 
 Reads <app>/data/profile.yaml, the rules in <app>/data/text_rules.yaml, and the bundles in <app>/data/synthetic/ and
-those that <app>/eval/cases.yaml lists. Code measures them (scripts/profile_measure.py) and prints one row per
-profile field (covered or not covered by the measure) and one coverage number. It does not use eval tags.
+those that <app>/eval/cases.yaml lists (the eval set). When <app>/data/synthetic/realism/ holds bundles, that realism
+set decides coverage, and each row also shows the eval-set measure.
+Code measures them (scripts/profile_measure.py). It prints one row per profile field (covered or not covered)
+and one coverage number. It does not use eval tags.
 A field with no source, no owner, or no [Assumption] mark while O-4 is open is a finding.
 Exit 0 when clean and all fields are covered, 1 on a finding or a field not covered, 2 on a missing or bad file.
 """
@@ -73,14 +75,20 @@ def main(argv: Sequence[str], *, root: Path) -> int:
         profile = load(app_dir / "data" / "profile.yaml")
         rules = profile_measure.load_rules(app_dir / "data" / "text_rules.yaml")
         fields = list(profile["fields"])
-        table = rows(fields, profile_measure.collect(app_dir), rules)
+        sets = profile_measure.collect_sets(app_dir)
+        decider = sets["realism"] or sets["eval"]
+        table = rows(fields, decider, rules)
+        eval_table = rows(fields, sets["eval"], rules) if sets["realism"] else []
     except (OSError, ValueError, KeyError, TypeError, StopIteration, yaml.YAMLError) as error:
         print(f"profile-check: cannot read profile, rules or bundles: {type(error).__name__}", file=sys.stderr)
         return EXIT_ERROR
+    eval_details = {name: detail for name, _, detail in eval_table}
     for name, covered, detail in table:
-        print(f"{name:<20} {'covered' if covered else 'not covered':<12} {detail}")
+        extra = f"  eval set: {eval_details[name]}" if name in eval_details else ""
+        print(f"{name:<20} {'covered' if covered else 'not covered':<12} {detail}{extra}")
     covered_count = sum(1 for _, covered, _ in table if covered)
-    print(f"coverage: {covered_count} of {len(table)}")
+    scope = " (realism set)" if sets["realism"] else ""
+    print(f"coverage: {covered_count} of {len(table)}{scope}")
     found = findings(fields, str(profile.get("o4", O4_OPEN)))
     for line in found:
         print(f"finding: {line}")

@@ -111,3 +111,25 @@ def test_repo_prices_name_their_source() -> None:
     priced = {k: m.price for k, m in load_config(root / "models.yaml").models.items() if m.price}
     assert priced
     assert all(p.source for p in priced.values())
+
+
+def _with_router_model(provider: dict[str, object], route: str = "openrouter") -> dict[str, object]:
+    entry = {"route": route, "id": "google/gemma-4-26b-a4b-it", "heritage": HERITAGE, "provider": provider}
+    return {**BASE, "models": {**BASE["models"], "openrouter/pinned": entry}}  # type: ignore[dict-item]
+
+
+def test_a_model_can_pin_one_provider(tmp_path: Path) -> None:
+    pin = {"order": ["google-vertex"], "allow_fallbacks": False}
+    cfg = load_config(_write(tmp_path, _with_router_model(pin)))
+    assert cfg.models["openrouter/pinned"].provider == pin
+
+
+@pytest.mark.parametrize("loose", [{"zdr": False}, {"data_collection": "allow"}])
+def test_a_model_cannot_loosen_the_route_policy(tmp_path: Path, loose: dict[str, object]) -> None:
+    with pytest.raises(ConfigError, match="route policy"):
+        load_config(_write(tmp_path, _with_router_model(loose)))
+
+
+def test_a_provider_pin_on_a_local_route_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ConfigError, match="OpenRouter"):
+        load_config(_write(tmp_path, _with_router_model({"order": ["x"]}, route="local")))

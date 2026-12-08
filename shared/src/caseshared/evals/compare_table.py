@@ -1,5 +1,6 @@
 """Render `COMPARE.md` from eval summaries: one row per model, the rules-only baseline first, then the spread.
 
+A metric with no items shows `0 of 0 (not measured)` and no verdict.
 The first summary is the reference, normally the default model. A row whose case files, prompt version or run count
 differ from the reference is marked `not comparable` and shows no verdicts.
 """
@@ -24,6 +25,8 @@ def _cell(metric: Mapping[str, Any] | None) -> str:
     if not metric or metric.get("value") is None:
         return NO_VALUE
     hits, total, value = metric.get("hits"), metric.get("total"), float(metric["value"])
+    if total == 0:
+        return "0 of 0 (not measured)"
     shown = f"{hits} of {total} ({value:.3f})" if hits is not None else f"{value:.3f}"
     return shown if metric.get("status") == "REPORT" else f"{shown} {metric.get('status')}"
 

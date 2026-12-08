@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -62,7 +63,8 @@ def test_each_model_writes_its_own_summary(tmp_path: Path, monkeypatch: pytest.M
     metrics = router["metrics"]
     assert isinstance(metrics, dict)
     assert metrics["pass_k"]["status"] == "FAIL" and metrics["pass_k"]["target"] == ">= 0.9"
-    assert metrics["elements"] == {"value": 5 / 6, "hits": 10, "total": 12, "status": "PASS", "target": ">= 0.5"}
+    expected = {"value": round(5 / 6, 6), "hits": 10, "total": 12, "status": "PASS", "target": ">= 0.5"}
+    assert metrics["elements"] == expected
     calls = router["calls"]
     assert isinstance(calls, dict)
     assert (calls["n"], calls["degraded"], calls["p95_ms"]) == (6, 0, 2000.0)
@@ -109,3 +111,29 @@ def test_a_broken_summary_is_named_without_its_content(
     assert compare_main(["--app", APP, "--root", str(tmp_path)]) == 2
     err = capsys.readouterr().err
     assert "metrics.local-qwen3.5-4b.json" in err and "secret-word" not in err
+
+
+def test_summary_numbers_are_rounded_so_no_long_digit_runs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    eval_dir = _write_app(tmp_path, BARS, sample=False)
+    _eval(tmp_path, monkeypatch, ROUTER)
+    history = (eval_dir / "metrics.history.jsonl").read_text(encoding="utf-8").splitlines()
+    summary = json.dumps(_summary(eval_dir, "metrics.openrouter-mistral-small-2603.json"))
+    for line in [*history, summary]:
+        data = json.loads(line)
+        data.pop("digests")
+        assert not re.search(r"\d{7,}", json.dumps(data))
+
+
+async def two_models(case: Case) -> object:
+    ref = "openrouter/gemma-4-26b-a4b-parasail" if case.id == "c1" else LOCAL.ref
+    return Traced(dict(case.expected), (CallStat(ref, 400, 100, 1000 if case.id == "c1" else 3000),))
+
+
+def test_a_run_answered_by_two_models_still_reports_latency_and_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    eval_dir = _write_app(tmp_path, BARS, sample=False)
+    _eval(tmp_path, monkeypatch, ROUTER, task=f"{__name__}:two_models")
+    calls = _summary(eval_dir, "metrics.openrouter-mistral-small-2603.json")["calls"]
+    assert isinstance(calls, dict)
+    assert (calls["n"], calls["p50_ms"], calls["p95_ms"]) == (6, 3000.0, 3000.0)

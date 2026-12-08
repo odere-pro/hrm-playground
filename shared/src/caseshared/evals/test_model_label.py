@@ -118,3 +118,16 @@ def test_model_on_a_task_without_a_selection_stops_the_eval(
     assert run_main(argv, now=NOW, timer=lambda: float(next(ticks))) == 2
     assert "model_selection" in capsys.readouterr().err
     assert not list(eval_dir.glob("RESULTS*.md"))
+
+
+CHAIN = Selection(
+    "openrouter/deepseek-v4-flash", "openrouter+local", False, "", False, ("local/gemma4:e4b-mlx",), (4.0,), "1"
+)
+
+
+def test_a_chain_is_named_by_its_name_and_has_its_own_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    eval_dir = _write_app(tmp_path, sample=False)
+    assert _run(tmp_path, monkeypatch, CHAIN) == 0
+    text = _results(eval_dir, "RESULTS.chain-1.md")
+    assert "- Model: chain-1" in text and "- Route: openrouter+local" in text
+    assert not (eval_dir / "RESULTS.md").exists()

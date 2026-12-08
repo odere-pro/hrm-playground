@@ -10,6 +10,7 @@ import pytest
 from caseshared.evals.calls import CallStat, Traced
 from caseshared.evals.cases import Case
 from caseshared.evals.compare import main as compare_main
+from caseshared.evals.compare_table import render
 from caseshared.evals.test_compare import BARS, CHOICE, LOCAL, ROUTER, _eval, _summary, model_selection
 from caseshared.evals.test_runner import APP, _write_app
 from caseshared.gateway.select import Selection
@@ -121,3 +122,11 @@ def test_a_summary_of_another_version_stops_compare(
     (eval_dir / "metrics.json").write_text(json.dumps({**data, "version": 99}), encoding="utf-8")
     assert compare_main(["--app", APP, "--root", str(tmp_path)]) == 2
     assert "metrics.json" in capsys.readouterr().err
+
+
+def test_a_metric_with_no_items_is_shown_as_not_measured() -> None:
+    empty = {"value": 0.0, "hits": 0, "total": 0, "status": "FAIL", "target": ">= 1"}
+    row = {"model": LOCAL.ref, "runs": 5, "digests": {}, "metrics": {"quotes": {**empty, "status": "PASS"}}}
+    lines = render(APP, [{**row, "baseline": {"quotes": empty}}], []).splitlines()
+    baseline = _row(lines, "rules-only")
+    assert "0 of 0 (not measured)" in baseline and "FAIL" not in baseline

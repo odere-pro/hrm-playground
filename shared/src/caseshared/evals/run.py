@@ -76,10 +76,10 @@ def model_label(task_ref: str, model: str, route: str) -> tuple[str, str, str]:
         raise EvalError(f"model: {exc}") from exc
     if choice.fell_back:
         raise EvalError(f"model: {choice.reason}; the eval measures only the model it was asked for")
-    for flag, given, code in (("--model", model, choice.ref), ("--route", route, choice.route)):
+    for flag, given, code in (("--model", model, choice.name), ("--route", route, choice.route)):
         if given not in (NOT_SET, code):
             raise EvalError(f"{flag} {given} differs from the selected {code}")
-    return choice.ref, choice.route, "" if choice.default else results_slug(choice.ref)
+    return choice.name, choice.route, "" if choice.default else results_slug(choice.name)
 
 
 def _parser() -> argparse.ArgumentParser:

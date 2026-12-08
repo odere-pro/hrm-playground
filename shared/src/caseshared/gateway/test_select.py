@@ -83,7 +83,7 @@ def test_a_selected_model_other_than_the_primary_gets_no_fallback_models() -> No
     model = Gateway(CFG, model_ref=ROUTER, env=KEY)._model("extract")
     assert not isinstance(model, FallbackModel)
     settings = model.settings or {}
-    assert settings["openrouter_provider"] == {"data_collection": "deny", "zdr": True}
+    assert settings["openrouter_provider"] == {"data_collection": "deny", "zdr": True, **CFG.models[ROUTER].provider}
     assert "openai_reasoning_effort" not in settings
 
 

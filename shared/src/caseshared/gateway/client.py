@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import os
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, TypeVar
 
@@ -53,8 +53,12 @@ class Gateway:
         timeout_s: float | None = None,
         instrument: InstrumentationSettings | bool = False,
         env: Mapping[str, str] | None = None,
+        fallback: Sequence[str] | None = None,
+        switch_after_s: Sequence[float] = (),
     ) -> None:
         self.config = config
+        self.fallback = tuple(fallback) if fallback is not None else None
+        self.switch_after_s = tuple(switch_after_s)
         self.override = model_override
         self.ref = model_ref
         self.timeout_s = timeout_s if timeout_s is not None else config.defaults.timeout_s
@@ -65,14 +69,26 @@ class Gateway:
         return self.ref or self.config.role(role).primary
 
     def _refs(self, role: str, ref: str) -> list[str]:
+        if self.fallback is not None:
+            return [ref, *self.fallback]
         r = self.config.role(role)
         return [ref, *r.fallback] if ref == r.primary else [ref]
+
+    def _settings(self, ref: str, step: int) -> dict[str, Any]:
+        settings = model_settings(self.config, ref)
+        if step < len(self.switch_after_s):
+            settings["timeout"] = self.switch_after_s[step]
+        return settings
 
     def _model(self, role: str) -> Model:
         if self.override is not None:
             return self.override
         refs = self._refs(role, self.model_ref(role))
-        models = [build_model(self.config, m, self.env, model_settings(self.config, m)) for m in refs]
+        steps = len(self.switch_after_s)
+        models = [
+            build_model(self.config, m, self.env, self._settings(m, i), retries=0 if i < steps else None)
+            for i, m in enumerate(refs)
+        ]
         return models[0] if len(models) == 1 else FallbackModel(*models)
 
     async def run(self, role: str, *, instructions: str, user_text: str, output_type: type[T]) -> GatewayResult[T]:
@@ -106,7 +122,8 @@ class Gateway:
         )
 
     def _output(self, model: Model, output_type: type[T]) -> OutputSpec[T]:
-        if self.override is not None or model.profile.get("supports_json_schema_output"):
+        each = model.models if isinstance(model, FallbackModel) else [model]
+        if self.override is not None or all(m.profile.get("supports_json_schema_output") for m in each):
             return NativeOutput(output_type)
         return PromptedOutput(output_type)
 

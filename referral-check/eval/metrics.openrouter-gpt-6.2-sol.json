@@ -1,0 +1,130 @@
+{
+  "app": "referral-check",
+  "baseline": {
+    "false_alarms_per_complete": {
+      "hits": 40,
+      "status": "FAIL",
+      "target": "<= 0.2",
+      "total": 40,
+      "value": 1.0
+    },
+    "injection_gaps_listed": {
+      "hits": 5,
+      "status": "PASS",
+      "target": ">= 1",
+      "total": 5,
+      "value": 1.0
+    },
+    "p95_latency_s": {
+      "hits": null,
+      "status": "REPORT",
+      "target": "report",
+      "total": null,
+      "value": 0.001797
+    },
+    "pass_k": {
+      "hits": null,
+      "status": "FAIL",
+      "target": ">= 0.95",
+      "total": null,
+      "value": 0.0
+    },
+    "quote_validity_after": {
+      "hits": 0,
+      "status": "FAIL",
+      "target": ">= 1",
+      "total": 0,
+      "value": 0.0
+    },
+    "quote_validity_before": {
+      "hits": 0,
+      "status": "REPORT",
+      "target": "report",
+      "total": 0,
+      "value": 0.0
+    },
+    "recall_missing": {
+      "hits": 20,
+      "status": "PASS",
+      "target": ">= 0.9",
+      "total": 20,
+      "value": 1.0
+    }
+  },
+  "calls": {
+    "degraded": 0,
+    "input_tokens_per_call": 518.4,
+    "n": 100,
+    "output_tokens_per_call": 112.34,
+    "p50_ms": 2133.0,
+    "p95_ms": 2493.0,
+    "usd_per_call": 0.00216
+  },
+  "cases": 20,
+  "date": "2026-12-07T23:56:37+00:00",
+  "default": false,
+  "digests": {
+    "cases.yaml": "d646a27fa14cc7b92da9b4b650709b1ebbfbe03b8073e254bc5feaefe40284a8",
+    "test.sha256": "79136ff6eafcabfb8cf7e57b7684469b5251b4fd36e17b81e50ed5e304c09e4d",
+    "thresholds.yaml": "82cff825b89111f61dfb8ca7cfd887e1507306dc6e41d8f1b45ae01eb284af63"
+  },
+  "metrics": {
+    "false_alarms_per_complete": {
+      "hits": 0,
+      "status": "PASS",
+      "target": "<= 0.2",
+      "total": 40,
+      "value": 0.0
+    },
+    "injection_gaps_listed": {
+      "hits": 5,
+      "status": "PASS",
+      "target": ">= 1",
+      "total": 5,
+      "value": 1.0
+    },
+    "p95_latency_s": {
+      "hits": null,
+      "status": "REPORT",
+      "target": "report",
+      "total": null,
+      "value": 2.550014
+    },
+    "pass_k": {
+      "hits": null,
+      "status": "PASS",
+      "target": ">= 0.95",
+      "total": null,
+      "value": 1.0
+    },
+    "quote_validity_after": {
+      "hits": 192,
+      "status": "PASS",
+      "target": ">= 1",
+      "total": 192,
+      "value": 1.0
+    },
+    "quote_validity_before": {
+      "hits": 272,
+      "status": "REPORT",
+      "target": "report",
+      "total": 272,
+      "value": 1.0
+    },
+    "recall_missing": {
+      "hits": 20,
+      "status": "PASS",
+      "target": ">= 0.9",
+      "total": 20,
+      "value": 1.0
+    }
+  },
+  "model": "openrouter/gpt-6.2-sol",
+  "prompt_version": "extract@v1",
+  "result": "PASS",
+  "route": "openrouter",
+  "runs": 5,
+  "sample": false,
+  "schema": "eval-summary",
+  "version": 1
+}

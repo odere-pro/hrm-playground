@@ -1,0 +1,22 @@
+rank,model,maker,weights,runs_on,verdict,result,stable_cases,cases,pass_k,false_alarms,complete_elements,recall_missing,quotes_valid,calls,degraded,p50_ms,p95_ms,usd_per_call,usd_per_1000_referrals,prompt_version,runs,run_date
+1,openrouter/gpt-6.2-sol,OpenAI,closed,OpenRouter,Pass,PASS,20,20,1.0,0,40,1.0,192,100,0,2133.0,2493.0,0.00216,2.16,extract@v1,5,2026-12-07
+2,openrouter/gemini-4-neon,Google,closed,OpenRouter,Pass,PASS,20,20,1.0,0,40,1.0,190,100,0,6807.0,9860.0,0.009827,9.827,extract@v1,5,2026-12-08
+3,chain-2,-,-,OpenRouter,Pass,PASS,19,20,0.95,0,40,1.0,195,100,0,1111.0,1595.0,0.00012,0.12,extract@v1,5,2026-12-08
+4,local/gemma4:e4b-mlx,Google,open,local,Pass,PASS,19,20,0.95,0,40,1.0,200,100,0,1889.0,2371.0,0.0,0.0,extract@v1,5,2026-12-07
+5,chain-1,-,-,OpenRouter,Pass,PASS,19,20,0.95,0,40,1.0,195,100,0,1236.0,2519.0,7.8e-05,0.078,extract@v1,5,2026-12-08
+6,openrouter/gemini-3.8-flash,Google,closed,OpenRouter,Pass,PASS,19,20,0.95,0,40,1.0,195,100,0,2259.0,3683.0,0.000785,0.785,extract@v1,5,2026-12-08
+7,openrouter/gemma-4-31b,Google,open,OpenRouter,"Pass, too slow",PASS,19,20,0.95,0,40,1.0,195,100,0,2701.0,12843.0,0.000127,0.127,extract@v1,5,2026-12-07
+8,local/medgemma2:e4b,Google,open,local,"Pass, too slow",PASS,19,20,0.95,0,40,1.0,200,100,0,5235.0,20909.0,0.0,0.0,extract@v1,5,2026-12-07
+9,openrouter/gemma-4-26b-a4b-parasail,Google,open,OpenRouter,Fail,FAIL,18,20,0.9,0,40,1.0,200,100,0,1224.0,1680.0,0.000118,0.118,extract@v1,5,2026-12-07
+10,openrouter/deepseek-v4-flash,DeepSeek,open,OpenRouter,Fail,FAIL,18,20,0.9,0,40,1.0,194,100,0,1661.0,3621.0,7.8e-05,0.078,extract@v1,5,2026-12-08
+11,openrouter/nemotron-3-super-120b,NVIDIA,open,OpenRouter,Fail,FAIL,18,20,0.9,0,40,1.0,199,100,0,2583.0,3823.0,0.00027,0.27,extract@v1,5,2026-12-08
+12,openrouter/mistral-small-3.2-24b,Mistral AI,open,OpenRouter,Fail,FAIL,18,20,0.9,0,40,1.0,200,100,0,5873.0,10166.0,9.4e-05,0.094,extract@v1,5,2026-12-07
+13,openrouter/claude-sonnet-5.5,Anthropic,closed,OpenRouter,Fail,FAIL,18,20,0.9,1,40,1.0,196,100,0,1536.0,1941.0,0.003254,3.254,extract@v1,5,2026-12-08
+14,openrouter/claude-haiku-5.5,Anthropic,closed,OpenRouter,Fail,FAIL,18,20,0.9,5,40,1.0,192,100,0,1090.0,1494.0,0.000165,0.165,extract@v1,5,2026-12-08
+15,local/qwen3.5:4b,Alibaba Qwen,open,local,Fail,FAIL,18,20,0.9,5,40,1.0,200,100,0,3847.0,4434.0,0.0,0.0,extract@v1,5,2026-12-07
+16,openrouter/gemma-4-26b-a4b,Google,open,OpenRouter,Fail,FAIL,16,20,0.8,0,40,1.0,195,100,0,828.0,1739.0,0.000147,0.147,extract@v1,5,2026-12-07
+17,openrouter/gpt-6-luna,OpenAI,closed,OpenRouter,Fail,FAIL,15,20,0.75,0,40,1.0,188,100,0,954.0,1417.0,9.4e-05,0.094,extract@v1,5,2026-12-07
+18,openrouter/gemma-4-26b-a4b-vertex,-,-,OpenRouter,Fail,FAIL,0,20,0.0,40,40,1.0,0,100,0,2109.0,3352.0,0.000135,0.135,extract@v1,5,2026-12-07
+19,openrouter/gpt-oss-120b,OpenAI,open,OpenRouter,Could not run,FAIL,0,20,0.0,3,20,1.0,90,50,4,16449.0,25900.0,0.000121,0.121,extract@v1,5,2026-12-08
+20,openrouter/kimi-k3.1-pro,Moonshot AI,open,OpenRouter,Could not run,FAIL,0,20,0.0,40,40,1.0,0,100,100,99.0,129.0,0.0,0.0,extract@v1,5,2026-12-08
+21,openrouter/qwen3.5-27b,Alibaba Qwen,open,OpenRouter,Could not run,FAIL,0,20,0.0,40,40,1.0,0,100,100,162.0,222.0,0.0,0.0,extract@v1,5,2026-12-08

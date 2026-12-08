@@ -17,6 +17,9 @@ ALLOWED_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "openrouter.ai", "eu
 HERITAGE_FIELDS = ("open_weights", "maker", "jurisdiction", "licence", "card", "data_retention")
 
 
+POLICY_KEYS = frozenset({"zdr", "data_collection"})
+
+
 class ConfigError(ValueError):
     """models.yaml is missing, malformed or breaks a policy."""
 
@@ -58,6 +61,7 @@ class ModelEntry(_Strict):
     id: str
     heritage: dict[str, object]
     settings: dict[str, object] = {}
+    provider: dict[str, object] = {}
     price: Price | None = None
 
     @field_validator("heritage")
@@ -69,10 +73,16 @@ class ModelEntry(_Strict):
         return h
 
 
+class Chain(_Strict):
+    models: list[str]
+    switch_after_s: list[float]
+
+
 class Role(_Strict):
     primary: str
     fallback: list[str] = []
     candidates: list[str] = []
+    chains: dict[str, Chain] = {}
 
 
 class ModelsConfig(_Strict):
@@ -89,6 +99,21 @@ class ModelsConfig(_Strict):
         return self.roles[name]
 
 
+def _check_provider(key: str, m: ModelEntry, route: Route) -> None:
+    if not m.provider:
+        return
+    if route.kind != "openrouter":
+        raise ConfigError(f"model {key}: a provider pin needs an OpenRouter route")
+    if POLICY_KEYS & set(m.provider):
+        raise ConfigError(f"model {key}: provider may not change the route policy {sorted(POLICY_KEYS)}")
+
+
+def _check_chains(rname: str, role: Role) -> None:
+    for cname, chain in role.chains.items():
+        if len(chain.models) < 2 or len(chain.switch_after_s) != len(chain.models) - 1:
+            raise ConfigError(f"role {rname}: chain {cname} needs 2 models or more and one switch time less")
+
+
 def _check_policy(cfg: ModelsConfig) -> None:
     for name, route in cfg.routes.items():
         if route.kind == "openrouter" and (
@@ -100,8 +125,11 @@ def _check_policy(cfg: ModelsConfig) -> None:
             raise ConfigError(f"model {key}: unknown route {m.route}")
         if cfg.routes[m.route].kind == "ollama" and "cloud" in m.id:
             raise ConfigError(f"model {key}: cloud model names are refused on a local route")
+        _check_provider(key, m, cfg.routes[m.route])
     for rname, role in cfg.roles.items():
-        for ref in [role.primary, *role.fallback, *role.candidates]:
+        _check_chains(rname, role)
+        chained = [m for chain in role.chains.values() for m in chain.models]
+        for ref in [role.primary, *role.fallback, *role.candidates, *chained]:
             if ref not in cfg.models:
                 raise ConfigError(f"role {rname}: unknown model {ref}")
 

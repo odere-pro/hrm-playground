@@ -37,7 +37,7 @@ Eval metrics, the eval runner and the label checks. Each app plugs in its own ta
 - `python -m caseshared.evals.labels check --app <app>`: exit 1 with one line per problem.
 - `python -m caseshared.evals.labels freeze --app <app>`: write `eval/test.sha256`.
 - `python -m caseshared.evals.run --app <app> --runs 5 --task <module:function> [--baseline <module:function>] [--scorer <module:function>] [--notes <module:function>] [--warm-up] [--model ...] [--route ...] [--prompt-version ...]`. `--model` and `--route` are checks only: the task module's `model_selection()` decides the model.
-- `python -m caseshared.evals.compare --app <app>`: write `eval/COMPARE.md`, one row per model. Exit 2 when no summary can be read.
+- `python -m caseshared.evals.compare --app <app>`: write `eval/COMPARE.md`. `python -m caseshared.evals.benchmark --app <app> --doc <md> [--csv <csv>]`: ranked scoreboard with a verdict per model. Both exit 2 when no summary can be read.
 - Run exit codes: 0 all thresholds pass, 1 a threshold fails, 2 the eval cannot start.
 - `python -m caseshared.evals.cost --app <app> [--sample]`: per model, n, tokens per call, cost per call and per 1,000 calls, p50/p95 latency. Prices come from `models.<label>.price: {input_usd_per_mtok, output_usd_per_mtok}`; no price prints `no price`. Exit 2 when there are no calls.
 
@@ -52,7 +52,7 @@ Eval metrics, the eval runner and the label checks. Each app plugs in its own ta
 - `notes.py` + `test_notes.py`: generic run notes, file hashes, warm-up call, `RunFacts`.
 - `report.py`: renders `eval/RESULTS.md` or `eval/RESULTS.sample.md`.
 - `files.py`: the results, calls and summary file names, with `sample` and the model slug.
-- `compare.py` + `test_compare.py`, `compare_table.py` + `test_compare_rows.py`: summaries, history, the compare CLI and `COMPARE.md`.
+- `compare.py` + `test_compare.py`, `compare_table.py` + `test_compare_rows.py`, `benchmark.py` + `test_benchmark.py`: summaries, history, `COMPARE.md`, the scoreboard and its CSV.
 - `run.py` + `test_model_label.py` + `test_prompt_version.py`: the eval CLI, and its model and prompt labels from the task code.
 
 ## Check

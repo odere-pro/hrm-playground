@@ -101,3 +101,46 @@ def test_a_failed_openrouter_call_is_rules_only_and_does_not_fall_back(
     result, _err = _result(capsys)
     assert code == EXIT_OK and result.degraded and result.versions.model == ROUTER
     assert line is not None and line["model"] == ROUTER and line["degraded"] is True
+
+
+def test_a_chain_runs_openrouter_first_and_the_local_model_last(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    built: list[dict[str, Any]] = []
+    monkeypatch.delenv(wiring.MODEL_ENV, raising=False)
+    monkeypatch.setenv(wiring.CHAIN_ENV, "1")
+    monkeypatch.setenv("ROUTER_API_KEY", "test-only-key")
+
+    def gateway_with_fake_model(*args: Any, **kwargs: Any) -> Gateway:
+        built.append(kwargs)
+        return Gateway(*args, model_override=fake_model(answer({})), **kwargs)
+
+    monkeypatch.setattr(wiring, "Gateway", gateway_with_fake_model)
+    assert main(["check", str(fixture_path("sr-001"))], None) == EXIT_OK
+    result, _ = _result(capsys)
+    assert result.versions.model == "openrouter/deepseek-v4-flash"
+    assert built[0]["fallback"] == ("openrouter/gemma-4-26b-a4b-parasail", PRIMARY)
+    assert built[0]["switch_after_s"] == (4.0, 3.0)
+
+
+@pytest.mark.parametrize(("chain", "model", "message"), [("9", "", "unknown chain 9"), ("1", ROUTER, "not both")])
+def test_a_wrong_chain_stops_with_a_usage_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], chain: str, model: str, message: str
+) -> None:
+    monkeypatch.setenv(wiring.CHAIN_ENV, chain)
+    monkeypatch.setenv(wiring.MODEL_ENV, model)
+    assert main(["check", str(fixture_path("sr-001"))], None) == EXIT_USAGE
+    assert message in capsys.readouterr().err
+
+
+WARM_CASES = [
+    ({}, "gemma4:e4b-mlx"),
+    ({wiring.CHAIN_ENV: "1"}, "gemma4:e4b-mlx"),
+    ({wiring.CHAIN_ENV: "1", "ROUTER_API_KEY": "k"}, "gemma4:e4b-mlx"),
+    ({wiring.MODEL_ENV: ROUTER, "ROUTER_API_KEY": "k"}, ""),
+]
+
+
+@pytest.mark.parametrize(("env", "warm"), WARM_CASES)
+def test_make_run_warms_the_local_model_that_will_answer(env: dict[str, str], warm: str) -> None:
+    assert wiring.local_model_id(env) == warm

@@ -158,6 +158,27 @@ If the key is not set, these rules apply:
 - If an OpenRouter call fails or takes more than 10 s, the result is rules-only with `degraded: true`. The check does not try the local model in the same call.
 - `make cost` reads only `calls.jsonl`, the file of the default model.
 
+### Use a chain: OpenRouter first, the local model last
+
+`CHAIN=` runs open OpenRouter models in turn, with the local model as the last resort. The chains are in `models.yaml`, under `roles.extract.chains`.
+
+| `CHAIN` | Step 1 | Step 2 | Last resort |
+|---|---|---|---|
+| `1` | `openrouter/deepseek-v4-flash` (4 s) | `openrouter/gemma-4-26b-a4b-parasail` (3 s) | `local/gemma4:e4b-mlx` |
+| `2` | `openrouter/gemma-4-26b-a4b-parasail` (3 s) | `openrouter/mistral-small-3.2-24b` (3 s) | `local/gemma4:e4b-mlx` |
+
+- The next model starts when a model fails or passes its switch time, shown in brackets. The local model gets the rest of the 10 s.
+- Only the last model retries a failed call. The others give way at once.
+- With no `CHAIN` and no `MODEL`, the local model runs alone, and no data leaves the machine.
+
+1. Set the router key (steps 1 and 2 of "Use an OpenRouter model").
+2. Check one bundle: `make run BUNDLE=05 CHAIN=1`. `versions.model` names the model that answered.
+3. Run the eval: `make eval APP=referral-check CHAIN=1`. The run writes `RESULTS.chain-1.md` and `metrics.chain-1.json`.
+
+- Set `MODEL` or `CHAIN`, not both. Both, or an unknown chain, stop the command with exit 2.
+- Without the key, `make run` runs the local model alone and says so on stderr. `make eval` stops with exit 2.
+- A chain sends the masked text to OpenRouter. Use it only with synthetic data.
+
 ### Compare models
 
 Each eval run writes a summary for its model: `metrics.json` for the default model, `metrics.<slug>.json` for another model. One table then shows all models with the same metrics.
@@ -179,6 +200,8 @@ Each eval run writes a summary for its model: `metrics.json` for the default mod
 - Two runs of the same code gave `pass_k` 0.950 and 0.900 ([evidence](../referral-check/spec/8-evidence.md)). Run each model 2 times or more before you choose one.
 - The eval uses a 60 s model limit, and production uses 10 s. Compare the call p95 with the 10 s limit of R-M9.
 - A summary exists only for runs after this change. Run `make eval` again for the default model to add its row.
+
+- `make eval-benchmark APP=referral-check` ranks every model in [docs/model-comparison.md](model-comparison.md) and writes [docs/model-benchmark.csv](model-benchmark.csv). Code decides each verdict.
 
 ## 6. Work log and export
 

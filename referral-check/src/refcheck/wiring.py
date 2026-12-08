@@ -23,7 +23,7 @@ from typing import Any, Protocol
 from caseshared.audit.audit import AuditWriter
 from caseshared.gateway.client import Gateway
 from caseshared.gateway.config import load_config
-from caseshared.gateway.select import Selection, select_model
+from caseshared.gateway.select import Selection, SelectionError, select_chain, select_model
 from refcheck.audit_line import MISSING_KEY, Call, Outcome, audit_event, env_audit_key
 from refcheck.contracts import CheckError, CheckResult
 from refcheck.extract.call import PROMPT_VERSION, ROLE, extract
@@ -42,6 +42,7 @@ AUDIT_PATH = APP_ROOT / "out" / "audit.jsonl"
 DEFAULT_USER = "cli"
 MODEL_TIMEOUT_S = 10.0
 MODEL_ENV = "CASE_MODEL"
+CHAIN_ENV = "CASE_CHAIN"
 
 
 class Clock(Protocol):
@@ -82,9 +83,21 @@ class Deps:
 
 
 def model_choice(env: Mapping[str, str] | None = None) -> Selection:
-    """The extract model that `CASE_MODEL` asks for; the primary when it is not set or its key is missing."""
+    """The extract model that `CASE_MODEL` asks for, or the chain that `CASE_CHAIN` names; else the primary."""
     source = os.environ if env is None else env
-    return select_model(load_config(MODELS_PATH), ROLE, source.get(MODEL_ENV), source)
+    model, chain = source.get(MODEL_ENV), source.get(CHAIN_ENV)
+    if model and chain:
+        raise SelectionError("set MODEL or CHAIN, not both")
+    if chain:
+        return select_chain(load_config(MODELS_PATH), ROLE, chain, source)
+    return select_model(load_config(MODELS_PATH), ROLE, model, source)
+
+
+def local_model_id(env: Mapping[str, str] | None = None) -> str:
+    """The Ollama id of the first local model in the choice, a chain's last resort included; else empty."""
+    cfg, choice = load_config(MODELS_PATH), model_choice(env)
+    local = [cfg.models[m].id for m in (choice.ref, *choice.fallback) if cfg.models[m].route == "local"]
+    return local[0] if local else ""
 
 
 def default_deps() -> Deps:
@@ -93,7 +106,13 @@ def default_deps() -> Deps:
     if choice.fell_back:
         print(choice.notice(), file=sys.stderr)
     return Deps(
-        gateway=Gateway(load_config(MODELS_PATH), model_ref=choice.ref, timeout_s=MODEL_TIMEOUT_S),
+        gateway=Gateway(
+            load_config(MODELS_PATH),
+            model_ref=choice.ref,
+            timeout_s=MODEL_TIMEOUT_S,
+            fallback=choice.fallback if choice.chain else None,
+            switch_after_s=choice.switch_after_s,
+        ),
         clock=SystemClock(),
         read_bundle=read_bundle,
     )

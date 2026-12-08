@@ -20,6 +20,7 @@ from caseshared.evals.calls import CallRow
 from caseshared.evals.cases import Threshold
 from caseshared.evals.compare_table import render
 from caseshared.evals.cost import MODELS_FILE, load_prices, summarise
+from caseshared.evals.metrics import percentile
 from caseshared.evals.runner import EvalReport, Verdict, judge
 
 SCHEMA = "eval-summary"
@@ -28,6 +29,8 @@ COMPARE_FILE = "COMPARE.md"
 HISTORY_FILE = "metrics.history.jsonl"
 SUMMARY_GLOB = "metrics*.json"
 MODEL_TASK = "model"
+PER_CALL = ("p50_ms", "p95_ms", "input_tokens_per_call", "output_tokens_per_call", "usd_per_call")
+DIGITS = 6
 
 
 def _target(bar: Threshold) -> str:
@@ -51,15 +54,19 @@ def _calls(rows: Sequence[CallRow], root: Path) -> dict[str, Any]:
     models_file = root / MODELS_FILE
     mine = [r for r in rows if r.task == MODEL_TASK]
     costs = summarise(mine, load_prices(models_file) if models_file.exists() else {})
-    one = costs[0] if len(costs) == 1 else None
+    if not mine:
+        return {"n": 0, "degraded": 0, **dict.fromkeys(PER_CALL)}
+    latencies = [float(r.latency_ms) for r in mine]
+    priced = all(c.usd_per_call is not None for c in costs)
     return {
         "n": len(mine),
         "degraded": sum(r.degraded for r in mine),
-        "p50_ms": one.p50_ms if one else None,
-        "p95_ms": one.p95_ms if one else None,
-        "input_tokens_per_call": one.input_tokens_per_call if one else None,
-        "output_tokens_per_call": one.output_tokens_per_call if one else None,
-        "usd_per_call": one.usd_per_call if one else None,
+        "p50_ms": percentile(latencies, 0.50),
+        "p95_ms": percentile(latencies, 0.95),
+        "input_tokens_per_call": sum(r.input_tokens for r in mine) / len(mine),
+        "output_tokens_per_call": sum(r.output_tokens for r in mine) / len(mine),
+        "usd_per_call": sum((c.usd_per_call or 0.0) * c.n for c in costs) / len(mine) if priced else None,
+        "models": {c.model: c.n for c in costs},
     }
 
 
@@ -87,7 +94,16 @@ def summary(report: EvalReport, rows: Sequence[CallRow], root: Path, *, sample: 
     }
 
 
+def _rounded(value: Any) -> Any:
+    if isinstance(value, float):
+        return round(value, DIGITS)
+    if isinstance(value, dict):
+        return {k: _rounded(v) for k, v in value.items()}
+    return value
+
+
 def write_summary(eval_dir: Path, name: str, data: Mapping[str, Any]) -> None:
+    data = _rounded(dict(data))
     (eval_dir / name).write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if not data["sample"]:
         with (eval_dir / HISTORY_FILE).open("a", encoding="utf-8") as history:

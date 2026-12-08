@@ -62,6 +62,8 @@ class RecordingGateway(Gateway):
             model_override=base.override,
             model_ref=base.ref,
             timeout_s=base.timeout_s,
+            fallback=base.fallback,
+            switch_after_s=base.switch_after_s,
             instrument=base.instrument,
             env=base.env,
         )
@@ -86,6 +88,8 @@ def eval_deps() -> Deps:
         base.gateway.config,
         model_ref=base.gateway.ref,
         timeout_s=EVAL_TIMEOUT_S,
+        fallback=base.gateway.fallback,
+        switch_after_s=base.gateway.switch_after_s,
         instrument=InstrumentationSettings(include_content=False),
     )
     return replace(base, gateway=gateway, clock=PinnedClock(), audit_path=EVAL_AUDIT_PATH, user=EVAL_USER)

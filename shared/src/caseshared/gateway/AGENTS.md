@@ -15,6 +15,8 @@ Public names: `Gateway`, `GatewayResult`, `PiiRefusedError`, `load_config`, `Con
 - **Only the chosen model runs:** `Gateway(model_ref=...)` builds only that model. The role's `fallback` list applies only when the chosen model is the primary. A failed call is degraded; the gateway does not try the local model in the same call.
 - **One model per gateway:** `model_ref` applies to every role that the gateway serves. Give each role its own gateway when the roles need different models.
 - **Own settings per model:** each model object carries its own settings, OpenRouter `zdr` included. A model without a native JSON-schema mode gets the schema in its instructions. It never gets tools.
+- **Chains:** `select_chain` reads `roles.<role>.chains`: models in order and a switch time for each but the last. A model whose key is not set is left out, with `fell_back=True`. `Gateway(fallback=..., switch_after_s=...)` runs them; only the last step retries.
+- **Provider pin:** an OpenRouter model may set `provider` (for example `order` and `allow_fallbacks`). It may not set `zdr` or `data_collection`.
 
 ## Files
 

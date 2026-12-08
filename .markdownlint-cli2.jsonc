@@ -10,5 +10,5 @@
     "MD036": false
   },
   "globs": ["**/*.md"],
-  "ignores": [".venv/**", "out/**", "tmp/**", "claude-evals/**", ".claude/agents/**", "prompts/**", "vendor/**", "**/node_modules/**"]
+  "ignores": [".venv/**", ".claude/worktrees/**", "out/**", "tmp/**", "claude-evals/**", ".claude/agents/**", "prompts/**", "vendor/**", "**/node_modules/**"]
 }

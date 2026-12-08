@@ -12,7 +12,7 @@ package = false
 caseshared = { workspace = true }
 refcheck = { workspace = true }
 radar = { workspace = true }
-agentic-dev-kit = { path = "/Users/aleksandrderechei/Git/agentic-dev-kit", editable = true }
+agentic-dev-kit = { git = "https://github.com/odere-pro/agentic-dev-kit", tag = "v0.3.0" }
 
 [tool.uv.workspace]
 members = ["shared", "referral-check", "ticket-radar"]

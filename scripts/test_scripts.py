@@ -100,11 +100,11 @@ def test_export_rewrite_keeps_one_app_and_vendors_the_kit(tmp_path: Path) -> Non
     assert "label-check APP=ticket-radar" not in make and "\nexport:" in make
 
 
-def test_the_kit_installs_from_a_local_editable_path_until_the_tag_is_pushed() -> None:
+def test_the_kit_installs_from_the_pushed_v0_3_0_tag() -> None:
     root = Path(__file__).resolve().parents[1]
     for rel in ("pyproject.toml", "shared/pyproject.toml"):
         source = tomllib.loads((root / rel).read_text())["tool"]["uv"]["sources"]["agentic-dev-kit"]
-        assert source["editable"] is True and "git" not in source
+        assert source == {"git": "https://github.com/odere-pro/agentic-dev-kit", "tag": "v0.3.0"}
 
 
 EXTERNAL_RELS = '<Relationship TargetMode="External"/>' * 2

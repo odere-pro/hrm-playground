@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import devkit_config
 import pytest
 from devkit_config import apps
 
@@ -19,7 +18,8 @@ SETTINGS = json.loads((ROOT / ".claude/settings.json").read_text())
 MARKET = "agentic-dev-kit"
 MARKETS = SETTINGS.get("extraKnownMarketplaces", {})
 PATCHED = MARKET in MARKETS
-KIT_DIR = Path(devkit_config.__file__).resolve().parents[4]
+PLUGIN_DIR_FROM_SETTINGS = Path(MARKETS.get(MARKET, {}).get("source", {}).get("path", "/nonexistent"))
+KIT_DIR = PLUGIN_DIR_FROM_SETTINGS
 needs_market = pytest.mark.skipif(not (KIT_DIR / "plugins").is_dir(), reason="no agentic-dev-kit checkout")
 needs_patch = pytest.mark.skipif(not PATCHED, reason="owner runs out/apply_settings_patch_kit.py")
 APPS = tuple(apps(ROOT))

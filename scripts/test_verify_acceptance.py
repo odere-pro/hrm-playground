@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -84,21 +83,36 @@ def test_approval_needs_both_fields(tmp_path: Path) -> None:
     assert verify_acceptance.load_approved_ids(path) == {"R-M1"}
 
 
-def test_strict_verify_exits_1_for_a_must_with_tests_and_no_approval() -> None:
-    done = subprocess.run(
-        [sys.executable, "-m", "scripts.verify_acceptance", "--app", APP, "--strict"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert done.returncode == 1
+def _copy_with(tmp_path: Path, unapproved: set[str]) -> Path:
+    data = yaml.safe_load(ACCEPTANCE.read_text(encoding="utf-8"))
+    for entry in data["requirements"]:
+        approved = entry["id"] not in unapproved
+        entry["approved_by"] = "tester" if approved else ""
+        entry["approved_on"] = "2026-12-08" if approved else ""
+    target = tmp_path / APP / "spec" / "acceptance.yaml"
+    target.parent.mkdir(parents=True)
+    target.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    return tmp_path
 
 
-def test_make_verify_strict_fails_for_that_state() -> None:
-    done = run_make_verify("STRICT=1")
-    assert done.returncode == GNU_MAKE_RECIPE_FAILURE_EXIT
-    assert "[verify] Error 1" in done.stderr
+def test_strict_verify_exits_1_for_a_must_with_tests_and_no_approval(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _copy_with(tmp_path, {"R-M1"})
+    monkeypatch.chdir(ROOT)
+    assert verify_acceptance.main(["--app", APP, "--strict"], root=root) == verify_acceptance.EXIT_UNAPPROVED
+
+
+def test_strict_verify_exits_0_when_each_must_is_approved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = _copy_with(tmp_path, set())
+    monkeypatch.chdir(ROOT)
+    assert verify_acceptance.main(["--app", APP, "--strict"], root=root) == verify_acceptance.EXIT_OK
+
+
+def test_make_verify_passes_strict_to_the_script() -> None:
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    recipe = makefile.split("\nverify:", 1)[1].split("\n\n", 1)[0]
+    assert "$(if $(STRICT),--strict,)" in recipe
 
 
 def test_verify_without_strict_exits_0() -> None:

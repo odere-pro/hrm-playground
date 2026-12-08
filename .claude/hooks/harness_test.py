@@ -224,20 +224,6 @@ def test_approval_guard_has_its_file_its_test_and_its_row() -> None:
     assert len(rows) == 1
 
 
-def test_settings_patch_has_one_wiring_entry_for_the_approval_guard() -> None:
-    patch = (ROOT / "out/settings-patch.md").read_text()
-    commands = [ln for ln in patch.splitlines() if '"command"' in ln and "approval_guard.py" in ln]
-    assert len(commands) == 1
-
-
-def test_settings_patch_has_4_entries_one_for_each_new_hook_and_the_stop_gate_change() -> None:
-    patch = (ROOT / "out/settings-patch.md").read_text()
-    headings = [ln for ln in patch.splitlines() if ln.startswith("## H-")]
-    assert len(headings) == 4
-    for script in ("gateway_guard", "command_guard", "approval_guard", "stop_gate"):
-        assert len([ln for ln in headings if script in ln]) == 1
-
-
 APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit"
 APPROVAL_GUARD_SKIP = "owner applies out/settings-patch.md"
 

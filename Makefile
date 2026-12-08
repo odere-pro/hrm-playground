@@ -24,7 +24,7 @@ help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
 
 setup: ## Install deps (uv, from the lock), link .env to ~/Git/.env when missing, check the machine
-	uv sync --frozen
+	uv sync --frozen --all-packages
 	@[ -e .env ] || [ -L .env ] || [ ! -f "$(ENV_SOURCE)" ] \
 	  || { ln -s "$(ENV_SOURCE)" .env && echo "setup: linked .env to $(ENV_SOURCE)"; }
 	@$(MAKE) -s doctor

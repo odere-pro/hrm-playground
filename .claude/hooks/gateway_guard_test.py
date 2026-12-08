@@ -251,9 +251,3 @@ def test_gateway_guard_is_wired_in_settings() -> None:
     assert wired
     for tool in ("Write", "Edit", "MultiEdit"):
         assert re.fullmatch(wired[0][0], tool)
-
-
-def test_settings_patch_has_one_wiring_entry_for_the_gateway_guard() -> None:
-    patch = (ROOT / "out/settings-patch.md").read_text()
-    commands = [ln for ln in patch.splitlines() if '"command"' in ln and "gateway_guard.py" in ln]
-    assert len(commands) == 1

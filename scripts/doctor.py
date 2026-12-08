@@ -62,7 +62,9 @@ def lines(env: dict[str, str], have: set[str] | None, which: Callable[[str], str
         for m in sorted(needed_local_models()):
             out.append(f"{'ok ' if m in have else 'no '} local model {m}")
     out.append(
-        f"{'ok ' if env.get('ROUTER_API_KEY') else 'no '} ROUTER_API_KEY set (value not shown; OpenRouter route)"
+        "ok  ROUTER_API_KEY set (value not shown; OpenRouter route)"
+        if env.get("ROUTER_API_KEY")
+        else "no  ROUTER_API_KEY missing (OpenRouter route off; the local route still works)"
     )
     out.append(audit_key_line(env))
     out.append(f"{'ok ' if (ROOT / '.env').exists() else 'no '} .env link to ~/Git/.env")

@@ -38,6 +38,7 @@ def test_doctor_reports_names_not_values() -> None:
     assert ok and "secret-value" not in text and "ROUTER_API_KEY set" in text
     out, ok = doctor.lines({}, None, lambda t: None)
     assert not ok and any("not reachable" in line for line in out)
+    assert "no  ROUTER_API_KEY missing (OpenRouter route off; the local route still works)" in out
 
 
 def test_doctor_reports_the_audit_key_without_its_value() -> None:

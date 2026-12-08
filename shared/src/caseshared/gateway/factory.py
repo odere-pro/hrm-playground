@@ -18,7 +18,7 @@ from caseshared.gateway.config import ConfigError, ModelsConfig
 
 def _key(env: Mapping[str, str], name: str | None) -> str:
     if not name or not env.get(name):
-        raise ConfigError(f"missing API key in environment variable {name!r}")
+        raise ConfigError("missing API key in environment variable", variable=name)
     return env[name]
 
 

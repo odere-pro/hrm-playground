@@ -9,11 +9,11 @@ dependencies = [
   "pydantic-evals==2.77.0",
   "opentelemetry-sdk==1.45.3",
   "pyyaml>=6.0",
-  "regkit",
+  "agentic-dev-kit",
 ]
 
 [tool.uv.sources]
-regkit = { git = "https://github.com/odere-pro/regkit-claude-marketplace", rev = "53b65196d26a787e1358f8af2da12ec2cd553625" }
+agentic-dev-kit = { path = "/Users/aleksandrderechei/Git/agentic-dev-kit", editable = true }
 
 [build-system]
 requires = ["uv_build>=0.8,<0.12"]

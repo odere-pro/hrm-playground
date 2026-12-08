@@ -13,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
+from caseshared.errors import DetailedTypeError, DetailedValueError
 from caseshared.evals.calls import CallStat, call_rows, unwrap, write_calls
 from caseshared.evals.cases import Case, Threshold, check_frozen, load_cases, load_thresholds
 from caseshared.evals.files import output_names
@@ -42,15 +43,19 @@ class Count:
     def __post_init__(self) -> None:
         label = f"metric {self.metric!r}" if self.metric else "a Count"
         if not all(isinstance(n, int) and not isinstance(n, bool) for n in (self.hits, self.total)):
-            raise TypeError(f"{label}: hits and total must be int, got {self.hits!r} of {self.total!r}")
+            raise DetailedTypeError(
+                "hits and total must be int", label=label, hits=repr(self.hits), total=repr(self.total)
+            )
         if not 0 <= self.hits <= self.total:
-            raise ValueError(f"{label}: need 0 <= hits <= total, got {self.hits} of {self.total}; check the scorer")
+            raise DetailedValueError(
+                "need 0 <= hits <= total; check the scorer", label=label, hits=self.hits, total=self.total
+            )
 
 
 def f1(tp: int, fp: int, fn: int) -> Count:
     """F1 as a Count: 2·TP hits of 2·TP + FP + FN. The rate equals F1, but it is not a proportion of cases."""
     if min(tp, fp, fn) < 0:
-        raise ValueError(f"metric 'f1': tp, fp and fn must be >= 0, got {tp}, {fp}, {fn}")
+        raise DetailedValueError("metric f1: tp, fp and fn must be >= 0", tp=tp, fp=fp, fn=fn)
     return Count(2 * tp, 2 * tp + fp + fn, metric="f1")
 
 
@@ -189,7 +194,7 @@ async def run_task(
 ) -> TaskResult:
     """Run every case `runs` times in id order, one call at a time, so results do not depend on timing."""
     if runs < 1:
-        raise ValueError(f"runs must be 1 or more, not {runs}")
+        raise DetailedValueError("runs must be 1 or more", runs=runs)
     ordered = sorted(cases, key=lambda c: c.id)
     collected: list[tuple[CaseRun, ...]] = []
     for run in range(1, runs + 1):

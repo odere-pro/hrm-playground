@@ -1,0 +1,49 @@
+schema: red-lines
+version: 1
+app: referral-check
+red_lines:
+  - id: CL-1
+    regulation: GDPR Art 5, 9
+    rule: Text reaches a model only after mask(); the gateway refuses unmasked text.
+    where: [referral-check/src/refcheck/extract, shared/src/caseshared/gateway]
+    proof: make regcheck REG=gdpr APP=referral-check
+  - id: CL-2
+    regulation: GDPR, PDL
+    rule: An audit line holds ids, codes, counts, hashes, versions and timings only; no free text.
+    where: [referral-check/src/refcheck/audit_line.py, shared/src/caseshared/audit]
+    proof: uv run pytest -q -p no:xdist referral-check/src/refcheck/test_audit.py
+  - id: CL-3
+    regulation: GDPR Art 22
+    rule: The GP decides; the tool never blocks sending and never sends by itself.
+    where: [referral-check/src/refcheck/wiring.py, referral-check/src/refcheck/cli.py]
+    proof: uv run pytest -q -p no:xdist referral-check/src/refcheck/test_cli.py
+  - id: CL-4
+    regulation: AI Act Art 50
+    rule: Each finding from the model shows source ai and the versions of the rules, prompt and model.
+    where: [referral-check/src/refcheck/contracts.py, referral-check/src/refcheck/merge]
+    proof: uv run pytest -q -p no:xdist referral-check/src/refcheck/test_output.py
+  - id: CL-5
+    regulation: MDR Rule 11
+    rule: No output, prompt or doc suggests a diagnosis, a test, urgency or a treatment.
+    where: [referral-check/src/refcheck/extract, referral-check/src/refcheck/merge, referral-check/docs]
+    proof: make regcheck REG=mdr APP=referral-check
+  - id: CL-6
+    regulation: NIS2, GDPR
+    rule: The model down or slow gives a rules-only result with degraded true.
+    where: [referral-check/src/refcheck/wiring.py]
+    proof: uv run pytest -q -p no:xdist referral-check/src/refcheck/test_degraded.py
+  - id: CL-7
+    regulation: GDPR
+    rule: Only synthetic data; PII-shaped text only in data/synthetic and tests/fixtures.
+    where: [referral-check/data/synthetic, referral-check/tests/fixtures]
+    proof: make pii-scan
+  - id: CL-8
+    regulation: AI Act Art 15
+    rule: Injected text cannot change a finding or mark a referral complete.
+    where: [referral-check/src/refcheck/validate]
+    proof: uv run pytest -q -p no:xdist referral-check/src/refcheck/validate/test_injection.py
+  - id: CL-9
+    regulation: All
+    rule: A model or route change in models.yaml keeps the data-heritage fields and a new eval run.
+    where: [models.yaml, referral-check/eval/RESULTS.md]
+    proof: make regcheck REG=ai-act APP=referral-check

@@ -4,19 +4,19 @@
 
 | Area | Rule | Why | Evidence in this repo |
 |---|---|---|---|
-| Ownership | Author can explain every line. A reviewer may ask "walk me through this". | AI code is still your code | [`reviewer` agent](../../.claude/agents/reviewer.md) gives a second read; the human still owns the merge |
+| Ownership | Author can explain every line. A reviewer may ask "walk me through this". | AI code is still your code | `reviewer` agent of the `house-rules` plugin gives a second read; the human still owns the merge |
 | PR size | Keep each PR small enough to review. Split it or agree first. The team sets the number. | Reviewable | The slice budget in the table below, measured by `make slice-check` (`out/slice-check.log`). No PRs here: local git only |
-| PR text | What AI did, what is hand-written, what was checked and how | Visible AI use | AI work log [`docs/work-log.jsonl`](../../docs/work-log.jsonl), written by `regkit-claude-marketplace/plugins/work-log/` |
-| Tests first | A human writes or reviews acceptance criteria and key cases **from the requirement**, before code | Tests check intent | [`tester` agent](../../.claude/agents/tester.md); `make verify` traces requirement → test (`regkit-claude-marketplace/plugins/work-log/src/regkit_worklog/trace.py`) |
-| Test quality | Mutation testing on critical modules: plant bugs, tests must catch them | "Who tests the tests?" | `make lint-tests`: no sleep, network or unseeded randomness (`regkit-claude-marketplace/plugins/house-rules/src/regkit_lints/lint_tests.py`). Mutation testing: `make mutate APP=referral-check` kills 243 of 273 mutants (89.0 percent); the 30 survivors are listed in `referral-check/docs/mutation.md` |
-| AI evals | Every AI feature has an eval set in CI with thresholds. Version prompts and models. | Regression gate | [`eval-run` skill](../../.claude/skills/eval-run/SKILL.md), [`caseshared/evals`](../../shared/src/caseshared/evals/metrics.py); regcheck AIA-03 fails until `eval/thresholds.yaml` exists (`out/gate-regcheck.log`) |
-| Approved tools | Company code: approved assistant only. Patient data: Gateway only. Other tools: public or synthetic. | Policy [Brief] | [`models.yaml`](../../models.yaml) routes + allowlist in [`gateway/config.py`](../../shared/src/caseshared/gateway/config.py); regcheck GDPR-06, GDPR-10 (`regkit-claude-marketplace/plugins/reg-check/`) |
-| Secrets and data | No real patient data in prompts, fixtures or demos. Secret scan in CI. | GDPR, PDL | PII hooks (`regkit-claude-marketplace/plugins/pii-guard/scripts/`), `make pii-scan`, `make secrets` (gitleaks) |
+| PR text | What AI did, what is hand-written, what was checked and how | Visible AI use | AI work log [`docs/work-log.jsonl`](../../docs/work-log.jsonl), written by `agentic-dev-kit/plugins/work-log/` |
+| Tests first | A human writes or reviews acceptance criteria and key cases **from the requirement**, before code | Tests check intent | `tester` agent of the `house-rules` plugin; `make verify` traces requirement → test (`agentic-dev-kit/plugins/work-log/src/devkit_worklog/trace.py`) |
+| Test quality | Mutation testing on critical modules: plant bugs, tests must catch them | "Who tests the tests?" | `make lint-tests`: no sleep, network or unseeded randomness (`agentic-dev-kit/plugins/house-rules/src/devkit_lints/lint_tests.py`). Mutation testing: `make mutate APP=referral-check` kills 243 of 273 mutants (89.0 percent); the 30 survivors are listed in `referral-check/docs/mutation.md` |
+| AI evals | Every AI feature has an eval set in CI with thresholds. Version prompts and models. | Regression gate | `eval-run` skill of the `eval-kit` plugin, [`caseshared/evals`](../../shared/src/caseshared/evals/metrics.py); regcheck AIA-03 fails until `eval/thresholds.yaml` exists (`out/gate-regcheck.log`) |
+| Approved tools | Company code: approved assistant only. Patient data: Gateway only. Other tools: public or synthetic. | Policy [Brief] | [`models.yaml`](../../models.yaml) routes + allowlist in [`gateway/config.py`](../../shared/src/caseshared/gateway/config.py); regcheck GDPR-06, GDPR-10 (`agentic-dev-kit/plugins/reg-check/`) |
+| Secrets and data | No real patient data in prompts, fixtures or demos. Secret scan in CI. | GDPR, PDL | PII hooks (`agentic-dev-kit/plugins/pii-guard/scripts/`), `make pii-scan`, `make secrets` (gitleaks) |
 | Prototypes | Label "prototype - synthetic data only". Short check before customers (data, security, claims, intended purpose). Real data or users: product team + QA/RA. | No accidental products | Intended purpose in each `regulations.yaml`, for example [referral-check](../../referral-check/spec/regulations.yaml); regcheck MDR-01 |
 | AI inventory | List each tool that calls a model: owner, data class, route, model | Visibility | [`models.yaml`](../../models.yaml): role, route, model and data heritage per model |
-| Learning | Every two weeks: "where AI was wrong". Turn it into checklists. | No blame | AI work log entries "where AI was wrong" (`regkit-claude-marketplace/plugins/work-log/`) |
+| Learning | Every two weeks: "where AI was wrong". Turn it into checklists. | No blame | AI work log entries "where AI was wrong" (`agentic-dev-kit/plugins/work-log/`) |
 
-The hooks, skills, lints, regcheck and work log move to the plugin marketplace `regkit-claude-marketplace` (plugins `pii-guard`, `reg-check`, `house-rules`, `work-log`). The paths above name the marketplace location.
+The hooks, skills, lints, regcheck and work log move to the plugin marketplace `agentic-dev-kit` (plugins `pii-guard`, `reg-check`, `house-rules`, `work-log`). The paths above name the marketplace location.
 
 Review stays at **at least one reviewer** [Brief]. Automation does not replace that.
 

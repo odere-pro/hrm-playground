@@ -51,7 +51,7 @@ def test_stop_gate_blocks_on_a_red_gate_and_lets_go_when_active() -> None:
     def run(cmd: list[str]) -> tuple[int, str]:
         if cmd[:2] == ["git", "status"]:
             return 0, " M file.py\n"
-        return (1, "FAIL GDPR-02 email outside synthetic data\n") if "regkit_privacy.scan" in " ".join(cmd) else (0, "")
+        return (1, "FAIL GDPR-02 email outside synthetic data\n") if "devkit_privacy.scan" in " ".join(cmd) else (0, "")
 
     out = stop_gate.decide({}, run)
     assert json.loads(out)["decision"] == "block" and "pii-scan" in out
@@ -66,9 +66,9 @@ def _slice_run(slice_code: int, slice_out: str, red_gate: bool = False) -> stop_
     def run(cmd: list[str]) -> tuple[int, str]:
         if cmd[:2] == ["git", "status"]:
             return 0, " M file.py\n"
-        if "scripts.slice_check" in " ".join(cmd):
+        if "devkit_lints.slice_check" in " ".join(cmd):
             return slice_code, slice_out
-        return (1, "FAIL GDPR-02 gate is red\n") if red_gate and "regkit_privacy.scan" in " ".join(cmd) else (0, "")
+        return (1, "FAIL GDPR-02 gate is red\n") if red_gate and "devkit_privacy.scan" in " ".join(cmd) else (0, "")
 
     return run
 

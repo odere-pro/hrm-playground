@@ -1,0 +1,14 @@
+schema: regulation-profile
+version: 1
+app: referral-check
+fields:
+  personal_data: {value: true, evidence: "referral-check/spec/regulations.yaml:15"}
+  health_data: {value: true, evidence: "referral-check/spec/regulations.yaml:15"}
+  sweden: {value: true, evidence: "referral-check/spec/README.md:24"}
+  medical_purpose: {value: false, evidence: "referral-check/spec/regulations.yaml:7"}
+  uses_model: {value: true, evidence: "referral-check/spec/README.md:36"}
+  model_route: {value: cloud_fallback, evidence: "referral-check/spec/README.md:36"}
+  user_type: {value: clinician, evidence: "referral-check/spec/1-users.md:7"}
+  inside_ehr: {value: true, evidence: "referral-check/spec/regulations.yaml:31"}
+  essential_supplier: {value: true, evidence: "referral-check/spec/regulations.yaml:35"}
+  incident_signal: {value: false, evidence: "referral-check/spec/regulations.yaml:34"}

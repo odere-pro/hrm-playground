@@ -58,10 +58,11 @@ def test_structured_output_comes_back() -> None:
 
 
 def test_unmasked_pii_is_refused_before_any_call() -> None:
-    with pytest.raises(PiiRefusedError, match="email"):
+    with pytest.raises(PiiRefusedError, match="unmasked PII kinds") as raised:
         asyncio.run(
             _gateway(_reply({"status": "x"})).run("extract", instructions="x", user_text="mail a@b.se", output_type=Out)
         )
+    assert raised.value.fields == {"kinds": ["email"]}
 
 
 def test_model_error_gives_degraded_result() -> None:

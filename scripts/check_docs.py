@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from regkit_config import apps
+from devkit_config import apps
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 SKIP = {".venv", ".git", "node_modules", "out", "tmp", ".pytest_cache", "vendor"}
@@ -29,7 +29,7 @@ def md_files(root: Path) -> list[Path]:
 
 def check_file(path: Path, root: Path) -> list[str]:
     problems = []
-    present = set(apps(root)) if (root / "regkit.toml").is_file() else set(CANDIDATE_APPS)
+    present = set(apps(root)) if (root / "devkit.toml").is_file() else set(CANDIDATE_APPS)
     text = path.read_text(encoding="utf-8")
     rel = path.relative_to(root)
     if text.count("```") % 2:

@@ -16,6 +16,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from caseshared.errors import DetailedValueError, describe
 from caseshared.evals.calls import CallRow
 from caseshared.evals.cases import Threshold
 from caseshared.evals.compare_table import render
@@ -112,9 +113,9 @@ def write_summary(eval_dir: Path, name: str, data: Mapping[str, Any]) -> None:
 
 def _checked(data: object, where: str) -> dict[str, Any]:
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or data.get("version") != VERSION:
-        raise ValueError(f"{where} is not a summary of version {VERSION}")
+        raise DetailedValueError("not a summary of the supported version", file=where, version=VERSION)
     if not isinstance(data.get("metrics"), dict) or not isinstance(data.get("digests"), dict):
-        raise ValueError(f"{where} is not a summary (metrics or digests)")
+        raise DetailedValueError("not a summary (metrics or digests)", file=where)
     return data
 
 
@@ -122,7 +123,7 @@ def _load(path: Path) -> dict[str, Any]:
     try:
         return _checked(json.loads(path.read_text(encoding="utf-8")), path.name)
     except (OSError, json.JSONDecodeError) as exc:
-        raise ValueError(f"{path.name} is not a summary ({type(exc).__name__})") from exc
+        raise DetailedValueError("not a summary", file=path.name, kind=type(exc).__name__) from exc
 
 
 def read_summaries(eval_dir: Path) -> list[dict[str, Any]]:
@@ -140,7 +141,9 @@ def read_history(eval_dir: Path) -> list[dict[str, Any]]:
         try:
             rows.append(_checked(json.loads(line), f"{HISTORY_FILE} line {number}"))
         except json.JSONDecodeError as exc:
-            raise ValueError(f"{HISTORY_FILE} line {number} is not a summary ({type(exc).__name__})") from exc
+            raise DetailedValueError(
+                "history line is not a summary", file=HISTORY_FILE, line=number, kind=type(exc).__name__
+            ) from exc
     return rows
 
 
@@ -153,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         summaries, history = read_summaries(eval_dir), read_history(eval_dir)
     except ValueError as exc:
-        print(f"compare: {exc}", file=sys.stderr)
+        print(f"compare: {describe(exc)}", file=sys.stderr)
         return 2
     if not summaries:
         print(f"compare: {args.app}: no summary in {eval_dir}; run make eval for each model first", file=sys.stderr)

@@ -1,28 +1,25 @@
 # AI inventory
 
-**Bottom line:** the code uses 5 model roles. It has 1 gateway call site(s). Run `make ai-inventory` to check this page against `models.yaml` and the code.
+**Bottom line:** the code has 6 model chain(s) in 5 role(s) and 1 gateway call site(s).
 
-Source: `models.yaml` and a scan of app code. Refresh with `uv run python -m scripts.ai_inventory --write`.
+Source: the models file and a scan of app code.
+Refresh with `python -m devkit_regcheck.ai_inventory --write`.
 
-## Roles
+## Chains
 
-| Role | Model | Route | Data class | Owner |
-|---|---|---|---|---|
-| extract | local/gemma4:e4b-mlx | local (ollama) | synthetic only; stays on this machine | tech lead [Assumption] |
-| classify | local/gemma4:e4b-mlx | local (ollama) | synthetic only; stays on this machine | tech lead [Assumption] |
-| reason | openrouter/gpt-oss-120b | openrouter (openrouter) | synthetic only; zero data retention route | tech lead [Assumption] |
-| safety_screen | openrouter/gpt-oss-safeguard-20b | openrouter (openrouter) | synthetic only; zero data retention route | tech lead [Assumption] |
-| second_labeller | openrouter/mistral-large-4 | openrouter (openrouter) | synthetic only; zero data retention route | tech lead [Assumption] |
+| Role | Chain | Models | Routes | Weights | Data class | Owner |
+|---|---|---|---|---|---|---|
+| extract | 1 | openrouter/deepseek-v4-flash > openrouter/gemma-4-26b-a4b-parasail > local/gemma4:e4b-mlx | openrouter > openrouter > local | open > open > open | cloud zdr > cloud zdr > local | tech lead |
+| extract | 2 | openrouter/gemma-4-26b-a4b-parasail > openrouter/mistral-small-3.2-24b > local/gemma4:e4b-mlx | openrouter > openrouter > local | open > open > open | cloud zdr > cloud zdr > local | tech lead |
+| classify | - | local/gemma4:e4b-mlx | local | open | local | tech lead |
+| reason | - | openrouter/gpt-oss-120b | openrouter | open | cloud zdr | tech lead |
+| safety_screen | - | openrouter/gpt-oss-safeguard-20b | openrouter | open | cloud zdr | tech lead |
+| second_labeller | - | openrouter/mistral-large-4 | openrouter | open | cloud zdr | tech lead |
 
-Each owner is a role name, not a person. Every owner is an [Assumption] until the owner confirms it (O-4).
+Each owner is a role name, not a person.
 
 ## Gateway call sites
 
 | File | Function | Role |
 |---|---|---|
 | `referral-check/src/refcheck/extract/call.py` | `extract` | extract |
-
-## Regulations
-
-- AI Act: this page lists each AI system part and who owns it.
-- NIS2: this page lists each model supplier and route.

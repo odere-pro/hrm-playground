@@ -21,6 +21,7 @@ from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.instrumented import InstrumentationSettings, instrument_model
 from pydantic_ai.output import NativeOutput, OutputSpec, PromptedOutput
 
+from caseshared.errors import Detailed
 from caseshared.gateway.config import ModelsConfig
 from caseshared.gateway.factory import build_model, model_settings
 from caseshared.privacy.mask import find_pii
@@ -28,7 +29,7 @@ from caseshared.privacy.mask import find_pii
 T = TypeVar("T", bound=BaseModel)
 
 
-class PiiRefusedError(ValueError):
+class PiiRefusedError(Detailed, ValueError):
     """Text still holds PII. Only kinds are named, never values."""
 
 
@@ -94,7 +95,7 @@ class Gateway:
     async def run(self, role: str, *, instructions: str, user_text: str, output_type: type[T]) -> GatewayResult[T]:
         found = find_pii(user_text)
         if found:
-            raise PiiRefusedError(f"unmasked PII kinds: {sorted(found)}")
+            raise PiiRefusedError("unmasked PII kinds", kinds=sorted(found))
         label = self.ref or ("override" if self.override is not None else self.model_ref(role))
         start = time.perf_counter()
         try:

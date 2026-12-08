@@ -11,6 +11,33 @@ members = [
 ]
 
 [[package]]
+name = "agentic-dev-kit"
+version = "0.3.0"
+source = { editable = "/Users/aleksandrderechei/Git/agentic-dev-kit" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pydantic", specifier = ">=2.10" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mutmut", specifier = ">=3.9.0" },
+    { name = "mypy", specifier = ">=2.0" },
+    { name = "pytest", specifier = ">=9.2" },
+    { name = "pytest-cov", specifier = ">=7.1" },
+    { name = "pytest-socket", specifier = ">=0.8" },
+    { name = "pytest-xdist", specifier = ">=3.8" },
+    { name = "ruff", specifier = ">=0.17" },
+    { name = "types-pyyaml", specifier = ">=6.0" },
+]
+
+[[package]]
 name = "annotated-doc"
 version = "0.0.7"
 source = { registry = "https://pypi.org/simple" }
@@ -99,22 +126,22 @@ name = "caseshared"
 version = "0.1.0"
 source = { editable = "shared" }
 dependencies = [
+    { name = "agentic-dev-kit" },
     { name = "opentelemetry-sdk" },
     { name = "pydantic" },
     { name = "pydantic-ai-slim", extra = ["openai"] },
     { name = "pydantic-evals" },
     { name = "pyyaml" },
-    { name = "regkit" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "agentic-dev-kit", editable = "/Users/aleksandrderechei/Git/agentic-dev-kit" },
     { name = "opentelemetry-sdk", specifier = "==1.45.3" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-ai-slim", extras = ["openai"], specifier = "==2.77.0" },
     { name = "pydantic-evals", specifier = "==2.77.0" },
     { name = "pyyaml", specifier = ">=6.0" },
-    { name = "regkit", git = "https://github.com/odere-pro/regkit-claude-marketplace?rev=53b65196d26a787e1358f8af2da12ec2cd553625" },
 ]
 
 [[package]]
@@ -138,6 +165,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "agentic-dev-kit" },
     { name = "httpx" },
     { name = "mutmut" },
     { name = "mypy" },
@@ -145,7 +173,6 @@ dev = [
     { name = "pytest-cov" },
     { name = "pytest-socket" },
     { name = "pytest-xdist" },
-    { name = "regkit" },
     { name = "ruff" },
     { name = "types-pyyaml" },
 ]
@@ -159,6 +186,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "agentic-dev-kit", editable = "/Users/aleksandrderechei/Git/agentic-dev-kit" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "mutmut", specifier = ">=3.10.0" },
     { name = "mypy", specifier = ">=2.0" },
@@ -166,7 +194,6 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1" },
     { name = "pytest-socket", specifier = ">=0.8" },
     { name = "pytest-xdist", specifier = ">=3.8" },
-    { name = "regkit", git = "https://github.com/odere-pro/regkit-claude-marketplace?rev=53b65196d26a787e1358f8af2da12ec2cd553625" },
     { name = "ruff", specifier = ">=0.17" },
     { name = "types-pyyaml", specifier = ">=6.0" },
 ]
@@ -983,15 +1010,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/29/38/e6191359533f502b7e5b9b16845b4640fdc1f3b55e53358af1b14f8cb5df/regex-2026.11.30-cp312-cp312-win32.whl", hash = "sha256:fd57f44a5ac5d2fe6d8c86ea476e2ad0e75de318ef30e27c7b0e470dc81cbdbc", size = 271782, upload-time = "2026-11-30T11:43:11.52Z" },
     { url = "https://files.pythonhosted.org/packages/14/8c/bdcff312165b4ba18c1d0580b941e323dde56a5b74455d8c97ea116d6bb9/regex-2026.11.30-cp312-cp312-win_amd64.whl", hash = "sha256:da52ca36c2378cb3d4f35fc99ddd57a874286d183cad43fb12cb923f6b2e7b41", size = 282641, upload-time = "2026-11-30T11:43:12.502Z" },
     { url = "https://files.pythonhosted.org/packages/9e/eb/e392e20a856aaaed6e8475cfd69dd61675783e315942517b19fc098065a5/regex-2026.11.30-cp312-cp312-win_arm64.whl", hash = "sha256:aada9d3620bca4eaf3e0e7fe89248792f233b79d8162a4f596291659da6f17bf", size = 283019, upload-time = "2026-11-30T11:43:13.663Z" },
-]
-
-[[package]]
-name = "regkit"
-version = "0.1.0"
-source = { git = "https://github.com/odere-pro/regkit-claude-marketplace?rev=53b65196d26a787e1358f8af2da12ec2cd553625#53b65196d26a787e1358f8af2da12ec2cd553625" }
-dependencies = [
-    { name = "pydantic" },
-    { name = "pyyaml" },
 ]
 
 [[package]]

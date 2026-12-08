@@ -42,7 +42,7 @@ def select_model(config: ModelsConfig, role: str, requested: str | None, env: Ma
     if not requested:
         return Selection(primary, config.models[primary].route)
     if requested not in config.models:
-        raise SelectionError(f"unknown model {requested}")
+        raise SelectionError("unknown model", model=requested)
     entry = config.models[requested]
     key_env = config.routes[entry.route].key_env
     if key_env and not env.get(key_env):
@@ -58,13 +58,13 @@ def _key_missing(config: ModelsConfig, ref: str, env: Mapping[str, str]) -> str:
 def select_chain(config: ModelsConfig, role: str, name: str, env: Mapping[str, str]) -> Selection:
     chains = config.role(role).chains
     if name not in chains:
-        raise SelectionError(f"unknown chain {name}")
+        raise SelectionError("unknown chain", chain=name)
     chain = chains[name]
     missing = sorted({k for m in chain.models if (k := _key_missing(config, m, env))})
     steps = [(m, s) for m, s in zip(chain.models, [*chain.switch_after_s, 0.0], strict=True)]
     kept = [(m, s) for m, s in steps if not _key_missing(config, m, env)]
     if not kept:
-        raise SelectionError(f"chain {name}: no model can run; {', '.join(missing)} not set")
+        raise SelectionError("no model can run; keys not set", chain=name, missing=", ".join(missing))
     refs = tuple(m for m, _ in kept)
     switches = tuple(s for _, s in kept[:-1])
     routes = dict.fromkeys(config.models[m].route for m in refs)

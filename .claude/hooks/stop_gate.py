@@ -16,10 +16,10 @@ from hooklib import ROOT, block, read_event
 
 GATES: tuple[tuple[str, list[str]], ...] = (
     ("ruff", [str(ROOT / ".venv/bin/ruff"), "check", "--quiet", "."]),
-    ("pii-scan", [str(ROOT / ".venv/bin/python"), "-m", "regkit_privacy.scan"]),
-    ("regcheck", [str(ROOT / ".venv/bin/python"), "-m", "regkit_regcheck", "--reg", "all", "--app", "all"]),
+    ("pii-scan", [str(ROOT / ".venv/bin/python"), "-m", "devkit_privacy.scan"]),
+    ("regcheck", [str(ROOT / ".venv/bin/python"), "-m", "devkit_regcheck", "--reg", "all", "--app", "all"]),
 )
-SLICE = [str(ROOT / ".venv/bin/python"), "-m", "scripts.slice_check", "--base", "HEAD"]
+SLICE = [str(ROOT / ".venv/bin/python"), "-m", "devkit_lints.slice_check", "--base", "HEAD"]
 SLICE_OVER = 1
 Runner = Callable[[list[str]], tuple[int, str]]
 

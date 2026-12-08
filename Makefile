@@ -60,7 +60,7 @@ test: ## Offline tests with coverage gate; no sockets, no keys
 	[ $$rc -eq 0 ] || exit $$rc; [ $$el -le $(TEST_BUDGET) ] || { echo "FAIL: over budget"; exit 1; }
 
 test-fast: ## Offline tests, no coverage, stop at first failure; RECORD=1 writes out/red-green.jsonl
-	$(UV) pytest -n auto -x --disable-socket --allow-unix-socket -q $(if $(RECORD),-p scripts.red_green) $(ARGS)
+	$(UV) pytest -n auto -x --disable-socket --allow-unix-socket -q $(if $(RECORD),-p devkit_lints.red_green) $(ARGS)
 
 test-model: ## Opt-in: tests that call a real model (local Ollama)
 	$(UV_KEYS) pytest -m model -q $(ARGS)
@@ -72,17 +72,17 @@ test-workflows: ## Node tests of the team-run stop module (offline)
 	node --test .claude/workflows/stop.test.js
 
 lint-style: ## Simplified Technical English checks on Markdown (sentence length, paragraphs, vague words, passive)
-	$(UV) python -m regkit_lints.lint_style
-	@test ! -f out/evidence.md || $(UV) python -c "import sys,pathlib;from regkit_lints.lint_style import check_text;p=sys.argv[1];r=check_text(pathlib.Path(p).read_text(),p);print(*r,sep='\\n');print('lint-style: out/evidence.md',len(r),'problems');sys.exit(1 if r else 0)" out/evidence.md
+	$(UV) python -m devkit_lints.lint_style
+	@test ! -f out/evidence.md || $(UV) python -c "import sys,pathlib;from devkit_lints.lint_style import check_text;p=sys.argv[1];r=check_text(pathlib.Path(p).read_text(),p);print(*r,sep='\\n');print('lint-style: out/evidence.md',len(r),'problems');sys.exit(1 if r else 0)" out/evidence.md
 
 lint-code: ## No comments in Python code (names, types, tests and AGENTS.md explain it)
-	$(UV) python -m regkit_lints.lint_code
+	$(UV) python -m devkit_lints.lint_code
 
 lint-tests: ## Test determinism and outcome rules (sleep, random, network, asserts, requirement ids)
-	$(UV) python -m regkit_lints.lint_tests
+	$(UV) python -m devkit_lints.lint_tests
 
 pii-scan: ## PII-shaped strings outside synthetic data and fixtures (counts only)
-	$(UV) python -m regkit_privacy.scan
+	$(UV) python -m devkit_privacy.scan
 
 secrets: ## gitleaks over the working tree
 	@command -v gitleaks >/dev/null || { echo "secrets: gitleaks not installed, skipped"; exit 0; }; \
@@ -98,7 +98,7 @@ docs: ## Markdown links, code fences, markdownlint
 	else echo "docs: markdownlint-cli2 not usable here, skipped (links and fences still checked)"; fi
 
 regcheck: ## Regulation checks: make regcheck REG=gdpr APP=referral-check (REG=all, APP=all)
-	$(UV) python -m regkit_regcheck --reg $(REG) --app $(APP)
+	$(UV) python -m devkit_regcheck --reg $(REG) --app $(APP)
 
 eval: ## Eval APP: make eval APP=referral-check [TASK=mod:fn BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL=openrouter/<id> | CHAIN=1 PROMPT=]
 	@[ -n "$(TASK)" ] || { echo "eval: set TASK=module:function (the app's eval task)"; exit 2; }
@@ -133,7 +133,7 @@ eval-freeze: ## Owner only: freeze the held-out test split of APP
 	$(UV) python -m caseshared.evals.labels freeze --app $(APP)
 
 skills-lint: ## Skills, agents and their eval cases are consistent (free, static)
-	$(UV) python -m regkit_lints.skill_lint
+	$(UV) python -m devkit_lints.skill_lint
 	@command -v claude >/dev/null || { echo "skills-lint: claude CLI missing, validate skipped"; exit 0; }; \
 	claude plugin validate . >/dev/null && echo "skills-lint: claude plugin validate passed"
 
@@ -144,47 +144,47 @@ eval-skills: ## Opt-in, uses tokens: do skills and agents fire as expected? TAG=
 	  --output-dir out/claude-evals --json out/claude-evals/result.json
 
 worklog-start: ## Start the 3-hour build clock (time before it counts as prep)
-	$(UV) regkit-worklog start
+	$(UV) devkit-worklog start
 
 worklog-status: ## Progress for APP: active time, traced Musts, work-log gaps
-	$(UV) regkit-worklog status --app $(APP)
+	$(UV) devkit-worklog status --app $(APP)
 
 worklog-add: ## Add one AI work log row: APP REF TASK TOOL ASKED GOT DECISION WHY MIN [AI_WRONG NOT_DELEGATED]
-	$(UV) regkit-worklog add --app $(APP) --ref "$(REF)" --task "$(TASK)" --tool "$(TOOL)" \
+	$(UV) devkit-worklog add --app $(APP) --ref "$(REF)" --task "$(TASK)" --tool "$(TOOL)" \
 	  --asked "$(ASKED)" --got "$(GOT)" --decision "$(DECISION)" --why "$(WHY)" $(if $(MIN),--minutes "$(MIN)",) \
 	  --ai-wrong "$(AI_WRONG)" --not-delegated "$(NOT_DELEGATED)"
 
 worklog-prep: ## Measure prep minutes from the Claude session logs (timestamps only); RECORD=1 stores them
-	$(UV) regkit-worklog sessions $(if $(RECORD),--record,)
+	$(UV) devkit-worklog sessions $(if $(RECORD),--record,)
 
 worklog-reflect: ## The brief's reflection: HELPED MISLED NEXT
-	$(UV) regkit-worklog reflect --helped "$(HELPED)" --misled "$(MISLED)" --next "$(NEXT)"
+	$(UV) devkit-worklog reflect --helped "$(HELPED)" --misled "$(MISLED)" --next "$(NEXT)"
 
 worklog: ## Write APP/docs/ai-work-log.md in the brief's template, with reflection and hours
-	$(UV) regkit-worklog render --app $(APP)
+	$(UV) devkit-worklog render --app $(APP)
 
 ai-inventory: ## Roles have owners, gateway call sites listed, no model call outside the gateway, docs/ai-inventory.md current
-	$(UV) python -m scripts.ai_inventory
+	$(UV) python -m devkit_regcheck.ai_inventory
 
 BASE ?= HEAD
 
-slice-check: ## Diff budget from regkit.toml [slice]: make slice-check BASE=<ref> (strict); REPORT=1 prints counts and exits 0
-	$(UV) python -m scripts.slice_check --base "$(BASE)" $(if $(REPORT),--report,)
+slice-check: ## Diff budget from devkit.toml [slice]: make slice-check BASE=<ref> (strict); REPORT=1 prints counts and exits 0
+	$(UV) python -m devkit_lints.slice_check --base "$(BASE)" $(if $(REPORT),--report,)
 
 verify: ## Acceptance trace for APP with intent approval: make verify APP=<app> [STRICT=1] (STRICT is not in check)
-	$(UV) python -m scripts.verify_acceptance --app $(APP) $(if $(STRICT),--strict,)
+	$(UV) python -m devkit_worklog.acceptance --app $(APP) $(if $(STRICT),--strict,)
 
 approve: ## A person approves acceptance intent in a terminal: make approve APP=<app> [ROLE=tester|owner|tech lead] [ALL=1]
-	$(UV) python -m scripts.approve --app $(APP) $(if $(ROLE),--role "$(ROLE)",) $(if $(ALL),--all,)
+	$(UV) python -m devkit_worklog.approve --app $(APP) $(if $(ROLE),--role "$(ROLE)",) $(if $(ALL),--all,)
 
 evidence: ## Evidence page for a slice: make evidence BASE=<ref> APP=<app> writes out/evidence.md; exit 1 when a code file has no test
-	$(UV) python -m scripts.evidence --base "$(BASE)" --app $(APP)
+	$(UV) python -m devkit_lints.evidence --base "$(BASE)" --app $(APP)
 
-mutate: ## Opt-in, not in check: mutation test of decision code, make mutate APP=referral-check; writes <app>/docs/mutation.md, exit 1 below regkit.toml [mutation] threshold
-	$(UV) python -m scripts.mutation --app $(APP)
+mutate: ## Opt-in, not in check: mutation test of decision code, make mutate APP=referral-check; writes <app>/docs/mutation.md, exit 1 below devkit.toml [mutation] threshold
+	$(UV) python -m devkit_lints.mutation --app $(APP)
 
 test-intent: ## Test intent report: make test-intent APP=<app> writes <app>/docs/test-intent.md
-	$(UV) python -m scripts.test_intent --app $(APP)
+	$(UV) python -m devkit_lints.intent --app $(APP)
 
 gates: ## Fast gates for APP: fmt first, regcheck early, then the rest; one line per gate, all run
 	@mkdir -p out; failed=0; \

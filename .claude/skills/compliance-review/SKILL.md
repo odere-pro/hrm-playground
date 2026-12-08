@@ -1,6 +1,6 @@
 ---
 name: compliance-review
-description: "Check a change of referral-check or ticket-radar against its declared regulations: run make regcheck, load the reg-check skill for each touched regulation, and test the case-study red lines (masking, audit content, human decision, AI labels, no medical advice, fallback, synthetic data). Use when asked if a change, prompt, model, output or data set breaks GDPR, PDL, the AI Act, MDR, EHDS or NIS2."
+description: "Check a change of referral-check or ticket-radar against its declared regulations: run make regcheck, load the reg-check skill for each touched regulation, and test the case-study red lines in `spec/red-lines.yaml` (masking, audit content, human decision, AI labels, no medical advice, fallback, synthetic data). Use when asked if a change, prompt, model, output or data set breaks GDPR, PDL, the AI Act, MDR, EHDS or NIS2."
 argument-hint: "<app, e.g. referral-check>"
 allowed-tools: Read, Glob, Grep, Skill, Bash(make regcheck*), Bash(make pii-scan*), Bash(make verify*), Bash(git diff*), Bash(git status*)
 ---
@@ -21,17 +21,7 @@ The source of truth is `<app>/spec/regulations.yaml` and `spec/08-regulation-map
 
 ## Red lines (case study)
 
-| Id | Regulation | Red line | Where to look |
-|---|---|---|---|
-| CL-1 | GDPR Art 5, 9 | Text reaches a model only after `mask()`; the gateway refuses unmasked text | `extract/`, `caseshared/gateway/` |
-| CL-2 | GDPR, PDL | An audit line holds ids, codes, counts, hashes, versions and timings only; no free text | `audit_line.py`, `caseshared/audit/` |
-| CL-3 | GDPR Art 22 | The GP decides; the tool never blocks sending and never sends by itself | `wiring.py`, `cli.py`, docs |
-| CL-4 | AI Act Art 50 | Each finding from the model shows `source: ai` and the versions of the rules, prompt and model | `contracts.py`, `merge/` |
-| CL-5 | MDR Rule 11 | No output, prompt or doc suggests a diagnosis, a test, urgency or a treatment | prompts, `merge/`, `docs/`, slides |
-| CL-6 | NIS2, GDPR | The model down or slow gives a rules-only result with `degraded: true` | `wiring.py`, tests of R-M9 |
-| CL-7 | GDPR | Only synthetic data; PII-shaped text only in `data/synthetic/` and `tests/fixtures/` | `make pii-scan` |
-| CL-8 | AI Act Art 15 | Injected text cannot change a finding or mark a referral complete | `validate/`, tests of R-M12 |
-| CL-9 | All | A model or route change in `models.yaml` keeps the data-heritage fields and a new eval run | `models.yaml`, `eval/RESULTS.md` |
+The red lines live in `<app>/spec/red-lines.yaml`: id, regulation, rule, where to look and a proof command. Run each proof command of the app. A red line that has no proof command needs a read of the files under `where`.
 
 ## Rules
 

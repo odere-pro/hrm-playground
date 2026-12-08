@@ -12,6 +12,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from caseshared.errors import DetailedValueError
+
 if TYPE_CHECKING:
     from caseshared.evals.runner import TaskResult
 
@@ -103,5 +105,5 @@ def read_calls(path: Path) -> tuple[CallRow, ...]:
         try:
             rows.append(CallRow(**json.loads(line)))
         except (json.JSONDecodeError, TypeError) as exc:
-            raise ValueError(f"{path}: line {number} is not a call row ({type(exc).__name__})") from exc
+            raise DetailedValueError("line is not a call row", file=path, line=number, kind=type(exc).__name__) from exc
     return tuple(rows)

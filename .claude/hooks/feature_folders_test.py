@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from regkit_config import apps
+from devkit_config import apps
 
 pytestmark = pytest.mark.req("SH-HARNESS")
 ROOT = Path(__file__).resolve().parents[2]

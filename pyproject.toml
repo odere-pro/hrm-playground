@@ -12,7 +12,7 @@ package = false
 caseshared = { workspace = true }
 refcheck = { workspace = true }
 radar = { workspace = true }
-regkit = { git = "https://github.com/odere-pro/regkit-claude-marketplace", rev = "53b65196d26a787e1358f8af2da12ec2cd553625" }
+agentic-dev-kit = { path = "/Users/aleksandrderechei/Git/agentic-dev-kit", editable = true }
 
 [tool.uv.workspace]
 members = ["shared", "referral-check", "ticket-radar"]
@@ -27,7 +27,7 @@ dev = [
   "ruff>=0.17",
   "mypy>=2.0",
   "types-PyYAML>=6.0",
-  "regkit",
+  "agentic-dev-kit",
   "mutmut>=3.10.0",
 ]
 
@@ -62,7 +62,7 @@ module = ["pydantic_ai.*", "pydantic_evals.*"]
 follow_imports = "skip"
 
 [[tool.mypy.overrides]]
-module = ["regkit_privacy", "regkit_privacy.*", "regkit_config", "regkit_config.*", "regkit_lints", "regkit_lints.*"]
+module = ["devkit_privacy", "devkit_privacy.*", "devkit_config", "devkit_config.*", "devkit_lints", "devkit_lints.*", "devkit_regcheck", "devkit_regcheck.*", "devkit_worklog", "devkit_worklog.*", "devkit_evals", "devkit_evals.*"]
 follow_untyped_imports = true
 
 [tool.pytest.ini_options]
@@ -73,7 +73,7 @@ pythonpath = [".", "shared/src", "referral-check/src", "ticket-radar/src"]
 markers = [
   "model: calls a real model (Ollama or OpenRouter); opt-in with make test-model",
   "claude: runs the real claude CLI; opt-in with make test-claude",
-  "req(id): the requirement id this test verifies, read by regkit-worklog trace",
+  "req(id): the requirement id this test verifies, read by devkit-worklog trace",
 ]
 
 [tool.coverage.run]

@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from caseshared.errors import describe
 from caseshared.evals.cases import Case, CaseFile, EvalError, load_cases, write_digest
 from caseshared.evals.metrics import cohen_kappa
 
@@ -100,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         case_file = load_cases(eval_dir)
     except EvalError as exc:
-        print(f"labels: {exc}", file=sys.stderr)
+        print(f"labels: {describe(exc)}", file=sys.stderr)
         return 1
     if args.command == "freeze":
         digest = write_digest(eval_dir, case_file.cases)

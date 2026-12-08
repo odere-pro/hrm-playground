@@ -1,4 +1,4 @@
-"""Rewrite a staged export so it runs alone: one app, and regkit vendored at `vendor/regkit-claude-marketplace`.
+"""Rewrite a staged export so it runs alone: one app, and the kit vendored at `vendor/agentic-dev-kit`.
 
 Usage: python scripts/export_rewrite.py --dest DIR --app referral-check
 """
@@ -12,10 +12,10 @@ import tomllib
 from pathlib import Path
 
 APPS = {"referral-check": "refcheck", "ticket-radar": "radar"}
-VENDOR = "vendor/regkit-claude-marketplace"
+VENDOR = "vendor/agentic-dev-kit"
 VENDOR_PATHS = {"pyproject.toml": VENDOR, "shared/pyproject.toml": f"../{VENDOR}"}
-REGKIT_SOURCE = re.compile(r"^regkit\s*=\s*\{[^}]*\}$", flags=re.M)
-TOML_FILES = ("pyproject.toml", "shared/pyproject.toml", "regkit.toml")
+KIT_SOURCE = re.compile(r"^agentic-dev-kit\s*=\s*\{[^}]*\}$", flags=re.M)
+TOML_FILES = ("pyproject.toml", "shared/pyproject.toml", "devkit.toml")
 
 
 def _drop_items(text: str, names: list[str]) -> str:
@@ -29,13 +29,13 @@ def _drop_items(text: str, names: list[str]) -> str:
 
 
 def rewrite_toml(rel: str, text: str, app: str) -> str:
-    """Drop the other app from a TOML file and point regkit at the vendored copy."""
+    """Drop the other app from a TOML file and point the kit at the vendored copy."""
     other = next(a for a in APPS if a != app)
     text = _drop_items(text, [other, f"{other}/src", APPS[other]])
     if rel in VENDOR_PATHS:
-        source = f'regkit = {{ path = "{VENDOR_PATHS[rel]}", editable = true }}'
-        text = REGKIT_SOURCE.sub(source, text, count=1)
-    if rel == "regkit.toml":
+        source = f'agentic-dev-kit = {{ path = "{VENDOR_PATHS[rel]}", editable = true }}'
+        text = KIT_SOURCE.sub(source, text, count=1)
+    if rel == "devkit.toml":
         text = re.sub(r"^skip = \[", 'skip = ["vendor", ', text, count=1, flags=re.M)
     tomllib.loads(text)
     return text

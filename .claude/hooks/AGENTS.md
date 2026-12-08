@@ -1,15 +1,13 @@
 # AGENTS.md: hooks
 
-Five local hooks stay here: the format hook, the stop gate, the gateway guard, the command guard and the approval guard. All PII guards, the house rules and the work-log activity hook come from the `regkit` plugins. Wiring: `.claude/settings.json` (owner-only). Decision: `docs/adr/0004`.
+Two local hooks stay here: the format hook and the stop gate. The PII guards, the gateway and command guards, the approval guard, the house rules and the work-log activity hook come from the `agentic-dev-kit` plugins. Wiring: `.claude/settings.json` (owner-only). Decision: `docs/adr/0004`.
 
-Public names: `read_event`, `block`, `decide`, `changed`, `feature_problems`, `problem_kinds`, `load_config`, `off_allowlist`, `error_marker`, `fail_closed_once`. The allowlist reader and the fail-once logic live in `hooklib.py` only.
+Public names: `read_event`, `block`, `decide`, `changed`.
 
 ## Rules
 
-- **Do not add a PII hook here.** Change the `pii-guard` plugin in the marketplace.
+- **Do not add a PII hook here.** Change the `pii-guard` plugin in the kit.
 - **The stop gate fails closed:** an internal error blocks one time, with one reason. It never blocks twice in a row.
-- **The gateway guard fails closed once:** an error blocks one time; the next error does not. Its block message holds kinds and paths, never the matched text.
-- **The command guard fails closed once**, the same way. Its block message holds kinds only: no command text, host or key value. `curl` and `wget` stay in the settings deny rules.
 - **The format hook fails open:** it is silent and never blocks.
 - **Report kinds and counts, never values.**
 - **Each hook has a test** that runs it the way Claude Code does: JSON on stdin.
@@ -20,18 +18,12 @@ Public names: `read_event`, `block`, `decide`, `changed`, `feature_problems`, `p
 |---|---|---|
 | `post_edit_format.py` | PostToolUse Write/Edit/MultiEdit | Runs ruff format and safe fixes on the edited Python file |
 | `stop_gate.py` | Stop | Runs ruff, the PII scan and the regulation checks when files changed; warns, never blocks, when the slice is over the `[slice]` budget |
-| `gateway_guard.py` | PreToolUse Write/Edit/MultiEdit | Blocks a provider import outside the gateway factory, a URL host off `allowed_hosts` and an HTTP client outside the gateway (hard rule 2). Wiring: `out/settings-patch.md` |
-| `command_guard.py` | PreToolUse Bash | Blocks a command that names a host off `allowed_hosts` and a python call that sets a provider key variable (hard rules 2 and 10). Wiring: `out/settings-patch.md` |
-| `approval_guard.py` | PreToolUse Write/Edit/MultiEdit | Blocks an agent edit of `approved_by` or `approved_on` in `acceptance.yaml` (hard rule 6). Wiring: `out/settings-patch.md` |
-| `hooklib.py` | – | Reads the event; builds the block answer; reads `allowed_hosts`; fail-once helper |
+| `hooklib.py` | – | Reads the event; builds the block answer |
 | `hooks_test.py` | – | Tests the format hook and the stop gate |
-| `gateway_guard_test.py` | – | Tests the gateway guard with JSON on stdin |
-| `command_guard_test.py` | – | Tests the command guard with JSON on stdin |
-| `approval_guard_test.py` | – | Tests the approval guard with JSON on stdin |
 | `harness_test.py` | – | Tests the wiring: local hooks, plugins, deny rules, layers, gates |
 | `subtly_wrong_rule_test.py` | – | Tests that the "subtly wrong" rule loads for its paths and that the reviewer cites it |
 
-## Plugins (`<name>@regkit-claude-marketplace`, enabled in `settings.json`)
+## Plugins (`<name>@agentic-dev-kit`, enabled in `settings.json`)
 
 | Plugin | Event | Does |
 |---|---|---|
@@ -41,9 +33,12 @@ Public names: `read_event`, `block`, `decide`, `changed`, `feature_problems`, `p
 | `pii-guard` | PostToolUse | Warns when tool output held PII |
 | `house-rules` | SessionStart | Adds `working.md` and `writing.md` to the context |
 | `work-log` | Stop | Logs a time stamp for the work log |
+| `work-log` | PreToolUse Write/Edit/MultiEdit | Blocks an agent edit of `approved_by` or `approved_on` |
+| `gateway-guard` | PreToolUse Write/Edit/MultiEdit | Blocks a provider import, a host off `allowed_hosts` and an HTTP client outside the gateway |
+| `gateway-guard` | PreToolUse Bash | Blocks a command that names a host off `allowed_hosts` or sets a provider key variable |
 | `reg-check` | – | Gives the regulation skills; no hook |
 
-The marketplace path is in `extraKnownMarketplaces`. Claude Code loads the plugins from that folder, so `harness_test.py` reads them there. It fails if a plugin or a hook script is missing. It skips the plugin checks when the folder is not on this machine, for example in a fresh clone.
+`harness_test.py` reads the plugins in the kit folder that the editable install points to. It fails if a plugin or a hook script is missing. It skips the plugin checks when that folder is not on this machine. It skips the settings checks until the owner runs `out/apply_settings_patch_kit.py`.
 
 ## Check
 

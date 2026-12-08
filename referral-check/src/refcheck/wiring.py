@@ -24,7 +24,7 @@ from caseshared.audit.audit import AuditWriter
 from caseshared.gateway.client import Gateway
 from caseshared.gateway.config import load_config
 from caseshared.gateway.select import Selection, SelectionError, select_chain, select_model
-from refcheck.audit_line import MISSING_KEY, Call, Outcome, audit_event, env_audit_key
+from refcheck.audit_line import CHECK_FAILED, MISSING_KEY, Call, Outcome, audit_event, env_audit_key
 from refcheck.contracts import CheckError, CheckResult
 from refcheck.extract.call import PROMPT_VERSION, ROLE, extract
 from refcheck.extract.schema import ElementStatus
@@ -123,14 +123,17 @@ def check_bundle(bundle_path: Path, deps: Deps | None = None) -> CheckResult | C
     deps = deps or default_deps()
     start = time.perf_counter()
     key = env_audit_key()
-    outcome = _check(bundle_path, deps) if key is not None else Outcome(CheckError(error_code=MISSING_KEY))
-    call = Call(
-        user=deps.user,
-        request_id=deps.new_request_id(),
-        at=deps.clock.now(),
-        latency_ms=int((time.perf_counter() - start) * 1000),
-    )
-    AuditWriter(deps.audit_path).write(audit_event(outcome, call, key))
+    outcome = Outcome(CheckError(error_code=CHECK_FAILED))
+    try:
+        outcome = _check(bundle_path, deps) if key is not None else Outcome(CheckError(error_code=MISSING_KEY))
+    finally:
+        call = Call(
+            user=deps.user,
+            request_id=deps.new_request_id(),
+            at=deps.clock.now(),
+            latency_ms=int((time.perf_counter() - start) * 1000),
+        )
+        AuditWriter(deps.audit_path).write(audit_event(outcome, call, key))
     return outcome.result
 
 

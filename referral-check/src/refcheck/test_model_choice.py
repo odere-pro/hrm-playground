@@ -87,7 +87,7 @@ def test_an_unknown_model_stops_the_check(
     code, line = _run(tmp_path, monkeypatch)
     out = capsys.readouterr()
     assert code == EXIT_USAGE == 2
-    assert out.out == "" and out.err.strip() == "model: unknown model openrouter/nope"
+    assert out.out == "" and out.err.strip() == "model: unknown model (model=openrouter/nope)"
     assert line is None
 
 
@@ -123,7 +123,9 @@ def test_a_chain_runs_openrouter_first_and_the_local_model_last(
     assert built[0]["switch_after_s"] == (4.0, 3.0)
 
 
-@pytest.mark.parametrize(("chain", "model", "message"), [("9", "", "unknown chain 9"), ("1", ROUTER, "not both")])
+@pytest.mark.parametrize(
+    ("chain", "model", "message"), [("9", "", "unknown chain (chain=9)"), ("1", ROUTER, "not both")]
+)
 def test_a_wrong_chain_stops_with_a_usage_error(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], chain: str, model: str, message: str
 ) -> None:

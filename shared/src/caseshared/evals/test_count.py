@@ -12,13 +12,15 @@ pytestmark = pytest.mark.req("SH-EVAL")
 
 @pytest.mark.parametrize(("hits", "total"), [(5, 3), (-1, 3), (1, -1)])
 def test_count_out_of_range_fails_at_creation_naming_the_metric(hits: int, total: int) -> None:
-    with pytest.raises(ValueError, match=r"metric 'recall': need 0 <= hits <= total"):
+    with pytest.raises(ValueError, match=r"need 0 <= hits <= total") as raised:
         Count(hits, total, metric="recall")
+    assert raised.value.fields == {"label": "metric 'recall'", "hits": hits, "total": total}  # type: ignore[attr-defined]
 
 
 def test_count_without_a_name_still_says_what_is_wrong() -> None:
-    with pytest.raises(ValueError, match=r"a Count: need 0 <= hits <= total, got 4 of 2"):
+    with pytest.raises(ValueError, match=r"need 0 <= hits <= total") as raised:
         Count(4, 2)
+    assert raised.value.fields["label"] == "a Count"  # type: ignore[attr-defined]
 
 
 def test_count_refuses_non_integers() -> None:
@@ -46,5 +48,6 @@ def test_f1_with_nothing_found_or_expected_is_zero_of_zero() -> None:
 
 
 def test_f1_refuses_negative_counts() -> None:
-    with pytest.raises(ValueError, match="metric 'f1'"):
+    with pytest.raises(ValueError, match="metric f1") as raised:
         f1(1, -1, 0)
+    assert raised.value.fields == {"tp": 1, "fp": -1, "fn": 0}  # type: ignore[attr-defined]

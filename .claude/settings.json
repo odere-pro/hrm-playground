@@ -27,10 +27,10 @@
       "Bash(git log*)",
       "Bash(git show*)",
       "Bash(make worklog*)",
-      "Bash(uv run python -m regkit_regcheck:*)",
-      "Bash(uv run python -m regkit_privacy.scan:*)",
-      "Bash(uv run regkit-worklog:*)",
-      "Bash(uv run python -m regkit_lints.:*)"
+      "Bash(uv run python -m devkit_regcheck:*)",
+      "Bash(uv run python -m devkit_privacy.scan:*)",
+      "Bash(uv run devkit-worklog:*)",
+      "Bash(uv run python -m devkit_lints.:*)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -58,38 +58,6 @@
     ]
   },
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.venv/bin/python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/gateway_guard.py",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.venv/bin/python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/command_guard.py",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.venv/bin/python \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/approval_guard.py",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",
@@ -115,16 +83,29 @@
     ]
   },
   "enabledPlugins": {
-    "pii-guard@regkit-claude-marketplace": true,
-    "reg-check@regkit-claude-marketplace": true,
-    "house-rules@regkit-claude-marketplace": true,
-    "work-log@regkit-claude-marketplace": true
+    "pii-guard@regkit-claude-marketplace": false,
+    "reg-check@regkit-claude-marketplace": false,
+    "house-rules@regkit-claude-marketplace": false,
+    "work-log@regkit-claude-marketplace": false,
+    "pii-guard@agentic-dev-kit": true,
+    "reg-check@agentic-dev-kit": true,
+    "house-rules@agentic-dev-kit": true,
+    "work-log@agentic-dev-kit": true,
+    "gateway-guard@agentic-dev-kit": true,
+    "eval-kit@agentic-dev-kit": true,
+    "team-build@agentic-dev-kit": true
   },
   "extraKnownMarketplaces": {
     "regkit-claude-marketplace": {
       "source": {
         "source": "directory",
         "path": "/Users/aleksandrderechei/Git/regkit-claude-marketplace"
+      }
+    },
+    "agentic-dev-kit": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/aleksandrderechei/Git/agentic-dev-kit"
       }
     }
   }

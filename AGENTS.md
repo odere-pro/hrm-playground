@@ -47,7 +47,7 @@ One is submitted. Brief: `spec/Case Tech Lead.docx`. Decided context: `spec/05-â
 ```text
 shared/        caseshared: gateway, privacy, audit, evals (tests beside the code)
 referral-check/ ticket-radar/   spec/, eval/, data/synthetic/, docs/adr/
-scripts/       check_docs.py, doctor.py, export.sh (checks, lints, work log: regkit plugins)
+scripts/       check_docs.py, doctor.py, export.sh (checks, lints, work log: agentic-dev-kit plugins)
 prompts/       1 prompt writer, 2 spec extractor, 3 dev environment setup
 models.yaml    role -> model candidates, routes, data-heritage fields
 spec/          shared overview and decided context

@@ -10,7 +10,7 @@ import pytest
 
 from caseshared.evals.benchmark import END, START
 from caseshared.evals.benchmark import main as benchmark_main
-from caseshared.evals.test_compare import BARS, LOCAL, QWEN, ROUTER, _eval
+from caseshared.evals.test_compare import BARS, LOCAL, QWEN, ROUTER, _eval, _summary
 from caseshared.evals.test_runner import APP, _write_app
 
 pytestmark = pytest.mark.req("SH-EVAL")
@@ -88,3 +88,15 @@ def test_a_csv_holds_every_model_in_rank_order(tmp_path: Path, monkeypatch: pyte
     assert [r["model"] for r in rows] == [LOCAL.ref, ROUTER.ref]
     assert (rows[0]["rank"], rows[0]["verdict"], rows[1]["stable_cases"], rows[1]["cases"]) == ("1", "Pass", "2", "3")
     assert rows[1]["p95_ms"] == "2000.0" and rows[0]["calls"] == "6"
+
+
+def test_a_summary_of_another_version_stops_the_benchmark_and_names_the_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    eval_dir = _write_app(tmp_path, BARS, sample=False)
+    _eval(tmp_path, monkeypatch, LOCAL)
+    data = _summary(eval_dir, "metrics.json")
+    (eval_dir / "metrics.json").write_text(json.dumps({**data, "version": 99}), encoding="utf-8")
+    assert _run(tmp_path, _doc(tmp_path)) == 2
+    err = capsys.readouterr().err
+    assert "not a summary of the supported version" in err and "metrics.json" in err

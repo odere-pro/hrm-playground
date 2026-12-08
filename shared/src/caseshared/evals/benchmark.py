@@ -16,6 +16,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from caseshared.errors import describe
 from caseshared.evals.compare import read_summaries
 from caseshared.gateway.config import ConfigError, load_config
 
@@ -163,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         summaries = read_summaries(args.root / args.app / "eval")
     except ValueError as exc:
-        print(f"benchmark: {exc}", file=sys.stderr)
+        print(f"benchmark: {describe(exc)}", file=sys.stderr)
         return 2
     heritage = _heritage(args.root)
     new = _replace(args.doc.read_text(encoding="utf-8"), scoreboard(summaries, heritage))

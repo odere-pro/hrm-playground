@@ -11,6 +11,8 @@ from collections import Counter
 from collections.abc import Sequence
 from math import comb
 
+from caseshared.errors import DetailedValueError
+
 Z95 = 1.959964
 
 
@@ -20,7 +22,7 @@ def pass_at_k_all(results_per_run: Sequence[Sequence[bool]], k: int) -> float:
     if runs == 0:
         raise ValueError("results_per_run is empty")
     if not 1 <= k <= runs:
-        raise ValueError(f"k must be between 1 and {runs}, not {k}")
+        raise DetailedValueError("k must be between 1 and runs", k=k, runs=runs)
     cases = len(results_per_run[0])
     if cases == 0 or any(len(run) != cases for run in results_per_run):
         raise ValueError("every run must score the same, non-empty list of cases")

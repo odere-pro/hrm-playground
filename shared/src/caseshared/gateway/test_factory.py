@@ -17,8 +17,9 @@ def test_local_model_builds_without_network() -> None:
 
 
 def test_openrouter_needs_a_key_from_the_environment() -> None:
-    with pytest.raises(ConfigError, match="ROUTER_API_KEY"):
+    with pytest.raises(ConfigError, match="missing API key") as raised:
         build_model(CFG, "openrouter/granite-4.2-8b", {})
+    assert raised.value.fields == {"variable": "ROUTER_API_KEY"}
     assert build_model(CFG, "openrouter/granite-4.2-8b", {"ROUTER_API_KEY": "k"}).model_name
 
 

@@ -1,4 +1,4 @@
-"""The harness is wired as designed: local hooks, the four regkit plugins, deny rules, layers, gates."""
+"""The harness is wired as designed: local hooks, the agentic-dev-kit plugins, deny rules, layers, gates."""
 
 from __future__ import annotations
 
@@ -9,19 +9,25 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import devkit_config
 import pytest
-from regkit_config import apps
+from devkit_config import apps
 
 pytestmark = pytest.mark.req("SH-HARNESS")
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = json.loads((ROOT / ".claude/settings.json").read_text())
-MARKET = "regkit-claude-marketplace"
-MARKET_DIR = Path(SETTINGS["extraKnownMarketplaces"][MARKET]["source"]["path"])
-needs_market = pytest.mark.skipif(not MARKET_DIR.is_dir(), reason=f"no {MARKET} checkout at the settings path")
+MARKET = "agentic-dev-kit"
+MARKETS = SETTINGS.get("extraKnownMarketplaces", {})
+PATCHED = MARKET in MARKETS
+KIT_DIR = Path(devkit_config.__file__).resolve().parents[4]
+needs_market = pytest.mark.skipif(not (KIT_DIR / "plugins").is_dir(), reason="no agentic-dev-kit checkout")
+needs_patch = pytest.mark.skipif(not PATCHED, reason="owner runs out/apply_settings_patch_kit.py")
 APPS = tuple(apps(ROOT))
-PLUGINS = ("pii-guard", "reg-check", "house-rules", "work-log")
-LOCAL_SKILLS = {"build-step", "verify", "eval-run", "export", "port-step", "dataset", "compliance-review", "slice-plan"}
+PLUGINS = ("pii-guard", "reg-check", "house-rules", "work-log", "gateway-guard", "eval-kit", "team-build")
+LOCAL_SKILLS = {"export", "port-step", "compliance-review"}
+LOCAL_AGENTS = {"compliance-officer.md"}
 LOCAL_RULES = {"evals.md", "privacy.md", "python.md", "regulations.md", "subtly-wrong.md"}
+MOVED_HOOKS = ("gateway_guard.py", "command_guard.py", "approval_guard.py")
 
 
 def _hooks(config: dict[str, Any], event: str) -> list[tuple[str, str]]:
@@ -29,7 +35,7 @@ def _hooks(config: dict[str, Any], event: str) -> list[tuple[str, str]]:
 
 
 def _plugin_dir(plugin: str) -> Path:
-    return MARKET_DIR / "plugins" / plugin
+    return KIT_DIR / "plugins" / plugin
 
 
 def _plugin_config(plugin: str) -> dict[str, Any]:
@@ -42,9 +48,6 @@ def _plugin_config(plugin: str) -> dict[str, Any]:
     [
         ("PostToolUse", "post_edit_format.py", ["Write", "Edit", "MultiEdit"]),
         ("Stop", "stop_gate.py", []),
-        ("PreToolUse", "gateway_guard.py", ["Write", "Edit", "MultiEdit"]),
-        ("PreToolUse", "approval_guard.py", ["Write", "Edit", "MultiEdit"]),
-        ("PreToolUse", "command_guard.py", ["Bash"]),
     ],
 )
 def test_each_local_hook_is_wired_to_its_event_and_tools(event: str, script: str, tools: list[str]) -> None:
@@ -55,31 +58,40 @@ def test_each_local_hook_is_wired_to_its_event_and_tools(event: str, script: str
     assert (ROOT / ".claude/hooks" / script).is_file()
 
 
+@needs_patch
 def test_every_hook_command_points_to_an_existing_script() -> None:
-    assert set(SETTINGS["hooks"]) == {"PreToolUse", "PostToolUse", "Stop"}
     for event in SETTINGS["hooks"]:
         for _, cmd in _hooks(SETTINGS, event):
             script = re.search(r"\.claude/hooks/([\w_]+\.py)", cmd)
             assert script and (ROOT / ".claude/hooks" / script.group(1)).is_file(), cmd
 
 
+@needs_patch
 @pytest.mark.parametrize("plugin", PLUGINS)
-def test_settings_enable_each_regkit_plugin(plugin: str) -> None:
+def test_settings_enable_each_kit_plugin(plugin: str) -> None:
     assert SETTINGS["enabledPlugins"].get(f"{plugin}@{MARKET}") is True
 
 
+@needs_patch
 def test_settings_declare_the_marketplace_as_a_directory() -> None:
-    assert SETTINGS["extraKnownMarketplaces"][MARKET]["source"]["source"] == "directory"
+    assert MARKETS[MARKET]["source"]["source"] == "directory"
+
+
+@needs_patch
+@pytest.mark.parametrize("script", MOVED_HOOKS)
+def test_settings_no_longer_wire_the_hooks_that_moved_to_the_kit(script: str) -> None:
+    commands = [cmd for event in SETTINGS["hooks"] for _, cmd in _hooks(SETTINGS, event)]
+    assert not [c for c in commands if c.endswith(script)]
 
 
 @needs_market
-def test_marketplace_directory_exists_and_lists_the_four_plugins() -> None:
-    listing = json.loads((MARKET_DIR / ".claude-plugin/marketplace.json").read_text())
+def test_marketplace_directory_exists_and_lists_the_seven_plugins() -> None:
+    listing = json.loads((KIT_DIR / ".claude-plugin/marketplace.json").read_text())
     assert listing["name"] == MARKET
     sources = {p["name"]: p["source"] for p in listing["plugins"]}
     assert set(PLUGINS) <= set(sources)
     for plugin in PLUGINS:
-        assert (MARKET_DIR / sources[plugin]).resolve() == _plugin_dir(plugin).resolve()
+        assert (KIT_DIR / sources[plugin]).resolve() == _plugin_dir(plugin).resolve()
         assert (_plugin_dir(plugin) / ".claude-plugin/plugin.json").is_file(), plugin
 
 
@@ -93,6 +105,9 @@ def test_marketplace_directory_exists_and_lists_the_four_plugins() -> None:
         ("pii-guard", "PostToolUse", "output_pii_alert.py", ["Bash", "Grep", "Read", "WebFetch", "mcp__x__y"]),
         ("house-rules", "SessionStart", "session_rules.py", []),
         ("work-log", "Stop", "activity.py", []),
+        ("work-log", "PreToolUse", "approval_guard.py", ["Write", "Edit", "MultiEdit"]),
+        ("gateway-guard", "PreToolUse", "gateway_guard.py", ["Write", "Edit", "MultiEdit"]),
+        ("gateway-guard", "PreToolUse", "command_guard.py", ["Bash"]),
     ],
 )
 def test_each_plugin_hook_is_wired_to_its_event_and_tools(
@@ -105,7 +120,7 @@ def test_each_plugin_hook_is_wired_to_its_event_and_tools(
 
 
 @needs_market
-@pytest.mark.parametrize("plugin", ["pii-guard", "house-rules", "work-log"])
+@pytest.mark.parametrize("plugin", ["pii-guard", "house-rules", "work-log", "gateway-guard"])
 def test_every_plugin_hook_command_points_to_an_existing_script(plugin: str) -> None:
     config = _plugin_config(plugin)
     commands = [cmd for event in config["hooks"] for _, cmd in _hooks(config, event)]
@@ -137,7 +152,7 @@ def test_claude_md_imports_agents_md_and_layers_exist() -> None:
         assert (ROOT / layer).is_file(), layer
 
 
-def test_local_rules_and_skills_are_the_project_ones_and_the_rest_comes_from_plugins() -> None:
+def test_local_rules_skills_and_agents_are_the_project_ones_and_the_rest_comes_from_plugins() -> None:
     rules = {p.name: p.read_text() for p in (ROOT / ".claude/rules").glob("*.md")}
     assert set(rules) == LOCAL_RULES
     for name, text in rules.items():
@@ -145,6 +160,7 @@ def test_local_rules_and_skills_are_the_project_ones_and_the_rest_comes_from_plu
     skills = {p.parent.name for p in (ROOT / ".claude/skills").glob("*/SKILL.md")}
     assert skills == LOCAL_SKILLS
     assert {p.name for p in (ROOT / ".claude/skills").iterdir() if p.is_dir()} == LOCAL_SKILLS
+    assert {p.name for p in (ROOT / ".claude/agents").glob("*.md")} == LOCAL_AGENTS
 
 
 @needs_market
@@ -170,11 +186,19 @@ def test_working_rules_load_always_and_cover_the_four_principles() -> None:
     assert "Code before model" in agents and "house-rules" in agents
 
 
-def test_agents_carry_the_outcome_and_determinism_duties() -> None:
-    tester = (ROOT / ".claude/agents/tester.md").read_text()
-    reviewer = (ROOT / ".claude/agents/reviewer.md").read_text()
-    assert "Outcome first" in tester and "make lint-tests" in tester and "Prove it bites" in tester
-    assert "Code before model" in reviewer and "Determinism" in reviewer and '"evidence"' in reviewer
+@needs_market
+def test_kit_agents_carry_the_outcome_and_determinism_duties() -> None:
+    agents = _plugin_dir("house-rules") / "agents"
+    tester = (agents / "tester.md").read_text()
+    reviewer = (agents / "reviewer.md").read_text()
+    assert "outcome test" in tester and "Code before model" in reviewer and "eterminism" in reviewer
+
+
+def test_the_compliance_officer_reads_the_case_red_lines() -> None:
+    officer = (ROOT / ".claude/agents/compliance-officer.md").read_text()
+    lines = (ROOT / "referral-check/spec/red-lines.yaml").read_text()
+    assert "spec/red-lines.yaml" in officer
+    assert [f"CL-{n}" for n in range(1, 10)] == re.findall(r"id: (CL-\d+)", lines)
 
 
 def test_make_targets_named_in_agents_md_exist() -> None:
@@ -214,41 +238,3 @@ def test_real_claude_cli_never_sends_a_pii_prompt_to_the_model() -> None:
     )
     result = json.loads(p.stdout[p.stdout.index("{") :])
     assert result["num_turns"] == 0 and result["total_cost_usd"] == 0
-
-
-def test_approval_guard_has_its_file_its_test_and_its_row() -> None:
-    hooks = ROOT / ".claude/hooks"
-    assert (hooks / "approval_guard.py").is_file()
-    assert (hooks / "approval_guard_test.py").is_file()
-    rows = [ln for ln in (hooks / "AGENTS.md").read_text().splitlines() if ln.startswith("| `approval_guard.py`")]
-    assert len(rows) == 1
-
-
-APPROVAL_GUARD_MATCHER = "Write|Edit|MultiEdit"
-APPROVAL_GUARD_SKIP = "owner applies out/settings-patch.md"
-
-
-def _guard_matchers(config: dict[str, Any], script: str) -> list[str]:
-    pre = config.get("hooks", {}).get("PreToolUse", [])
-    return [
-        g.get("matcher", "")
-        for g in pre
-        if any(h.get("command", "").endswith(f"/.claude/hooks/{script}") for h in g["hooks"])
-    ]
-
-
-def test_approval_guard_is_wired_in_settings() -> None:
-    matchers = _guard_matchers(SETTINGS, "approval_guard.py")
-    if not matchers:
-        pytest.skip(APPROVAL_GUARD_SKIP)
-    assert matchers == [APPROVAL_GUARD_MATCHER]
-
-
-def test_approval_guard_wiring_check_finds_one_entry_in_a_temporary_settings_file(tmp_path: Path) -> None:
-    command = '"$CLAUDE_PROJECT_DIR"/.venv/bin/python "$CLAUDE_PROJECT_DIR"/.claude/hooks/approval_guard.py'
-    entry = {"matcher": APPROVAL_GUARD_MATCHER, "hooks": [{"type": "command", "command": command}]}
-    settings_file = tmp_path / "settings.json"
-    settings_file.write_text(json.dumps({"hooks": {"PreToolUse": [entry]}}))
-    config = json.loads(settings_file.read_text())
-    assert _guard_matchers(config, "approval_guard.py") == [APPROVAL_GUARD_MATCHER]
-    assert _guard_matchers({"hooks": {}}, "approval_guard.py") == []

@@ -57,8 +57,9 @@ def test_an_openrouter_model_without_its_key_falls_back_to_the_primary() -> None
 
 
 def test_an_unknown_model_is_refused() -> None:
-    with pytest.raises(SelectionError, match="unknown model openrouter/nope"):
+    with pytest.raises(SelectionError, match="unknown model") as raised:
         select_model(CFG, "extract", "openrouter/nope", KEY)
+    assert raised.value.fields == {"model": "openrouter/nope"}
 
 
 def test_the_primary_named_on_purpose_is_the_default() -> None:

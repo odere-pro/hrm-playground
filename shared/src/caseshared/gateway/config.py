@@ -13,6 +13,8 @@ from urllib.parse import urlparse
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from caseshared.errors import Detailed, DetailedValueError
+
 ALLOWED_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "openrouter.ai", "eu.openrouter.ai"})
 HERITAGE_FIELDS = ("open_weights", "maker", "jurisdiction", "licence", "card", "data_retention")
 
@@ -20,7 +22,7 @@ HERITAGE_FIELDS = ("open_weights", "maker", "jurisdiction", "licence", "card", "
 POLICY_KEYS = frozenset({"zdr", "data_collection"})
 
 
-class ConfigError(ValueError):
+class ConfigError(Detailed, ValueError):
     """models.yaml is missing, malformed or breaks a policy."""
 
 
@@ -44,7 +46,7 @@ class Route(_Strict):
     @classmethod
     def _allowed(cls, url: str) -> str:
         if urlparse(url).hostname not in ALLOWED_HOSTS:
-            raise ValueError(f"host of {url!r} is not on the allowlist")
+            raise DetailedValueError("host is not on the allowlist", url=url)
         return url
 
 
@@ -69,7 +71,7 @@ class ModelEntry(_Strict):
     def _heritage(cls, h: dict[str, object]) -> dict[str, object]:
         missing = [f for f in HERITAGE_FIELDS if f not in h]
         if missing:
-            raise ValueError(f"heritage fields missing: {missing}")
+            raise DetailedValueError("heritage fields missing", missing=missing)
         return h
 
 
@@ -96,7 +98,7 @@ class ModelsConfig(_Strict):
 
     def role(self, name: str) -> Role:
         if name not in self.roles:
-            raise ConfigError(f"unknown role {name!r}")
+            raise ConfigError("unknown role", role=name)
         return self.roles[name]
 
 
@@ -104,15 +106,15 @@ def _check_provider(key: str, m: ModelEntry, route: Route) -> None:
     if not m.provider:
         return
     if route.kind != "openrouter":
-        raise ConfigError(f"model {key}: a provider pin needs an OpenRouter route")
+        raise ConfigError("a provider pin needs an OpenRouter route", model=key)
     if POLICY_KEYS & set(m.provider):
-        raise ConfigError(f"model {key}: provider may not change the route policy {sorted(POLICY_KEYS)}")
+        raise ConfigError("provider may not change the route policy", model=key, keys=sorted(POLICY_KEYS))
 
 
 def _check_chains(rname: str, role: Role) -> None:
     for cname, chain in role.chains.items():
         if len(chain.models) < 2 or len(chain.switch_after_s) != len(chain.models) - 1:
-            raise ConfigError(f"role {rname}: chain {cname} needs 2 models or more and one switch time less")
+            raise ConfigError("a chain needs 2 models or more and one switch time less", role=rname, chain=cname)
 
 
 def _check_policy(cfg: ModelsConfig) -> None:
@@ -120,19 +122,19 @@ def _check_policy(cfg: ModelsConfig) -> None:
         if route.kind == "openrouter" and (
             route.provider.get("zdr") is not True or route.provider.get("data_collection") != "deny"
         ):
-            raise ConfigError(f"route {name}: OpenRouter needs zdr: true and data_collection: deny")
+            raise ConfigError("OpenRouter needs zdr: true and data_collection: deny", route=name)
     for key, m in cfg.models.items():
         if m.route not in cfg.routes:
-            raise ConfigError(f"model {key}: unknown route {m.route}")
+            raise ConfigError("unknown route", model=key, route=m.route)
         if cfg.routes[m.route].kind == "ollama" and "cloud" in m.id:
-            raise ConfigError(f"model {key}: cloud model names are refused on a local route")
+            raise ConfigError("cloud model names are refused on a local route", model=key)
         _check_provider(key, m, cfg.routes[m.route])
     for rname, role in cfg.roles.items():
         _check_chains(rname, role)
         chained = [m for chain in role.chains.values() for m in chain.models]
         for ref in [role.primary, *role.fallback, *role.candidates, *chained]:
             if ref not in cfg.models:
-                raise ConfigError(f"role {rname}: unknown model {ref}")
+                raise ConfigError("unknown model", role=rname, model=ref)
 
 
 def load_config(path: Path) -> ModelsConfig:
@@ -141,10 +143,12 @@ def load_config(path: Path) -> ModelsConfig:
         raw["schema_"] = raw.pop("schema", None)
         cfg = ModelsConfig.model_validate(raw)
     except (OSError, AttributeError, yaml.YAMLError) as exc:
-        raise ConfigError(f"cannot read {path.name}: {type(exc).__name__}") from exc
+        raise ConfigError("cannot read the models file", file=path.name, kind=type(exc).__name__) from exc
     except ValidationError as exc:
         first = exc.errors()[0]
         loc = ".".join(str(p) for p in first["loc"])
-        raise ConfigError(f"{loc}: {first['msg']} (heritage/allowlist policy)") from exc
+        raise ConfigError(
+            "models file breaks the heritage or allowlist policy", field=loc, problem=first["msg"]
+        ) from exc
     _check_policy(cfg)
     return cfg

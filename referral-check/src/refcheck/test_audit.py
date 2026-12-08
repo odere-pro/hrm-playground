@@ -79,6 +79,19 @@ def test_bad_bundle_also_writes_one_audit_line(tmp_path: Path) -> None:
     assert line["result"] == "bad_bundle"
 
 
+def test_a_crash_inside_the_check_still_leaves_one_audit_line(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def crash(*_args: object) -> None:
+        raise RuntimeError("check crashed")
+
+    monkeypatch.setattr("refcheck.wiring._check", crash)
+    deps = fake_deps(tmp_path)
+    with pytest.raises(RuntimeError):
+        check_bundle(fixture_path("sr-001"), deps)
+    lines = _lines(deps.audit_path)
+    assert len(lines) == 1
+    assert json.loads(lines[0])["result"] == "check_failed"
+
+
 def test_audit_line_time_comes_from_the_clock(tmp_path: Path) -> None:
     deps = fake_deps(tmp_path)
     check_bundle(fixture_path("sr-001"), deps)

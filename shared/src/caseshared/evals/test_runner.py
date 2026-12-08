@@ -145,7 +145,7 @@ def test_missing_freeze_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture
     eval_dir = _write_app(tmp_path)
     (eval_dir / "test.sha256").unlink()
     assert _run(tmp_path, "--runs", "1") == 2
-    assert "test.sha256: missing" in capsys.readouterr().err
+    assert "frozen split missing" in capsys.readouterr().err
 
 
 def test_dev_edit_keeps_the_freeze(tmp_path: Path) -> None:

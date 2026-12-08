@@ -16,6 +16,7 @@ APP = "refcheck"
 EVENT = "check"
 HASH_CHARS = 16
 MISSING_KEY = "audit_key_missing"
+CHECK_FAILED = "check_failed"
 
 
 @dataclass(frozen=True)
@@ -100,4 +101,4 @@ def audit_event(outcome: Outcome, call: Call, key: bytes | None) -> AuditEvent:
     )
 
 
-__all__ = ["MISSING_KEY", "Call", "Outcome", "audit_event", "env_audit_key"]
+__all__ = ["CHECK_FAILED", "MISSING_KEY", "Call", "Outcome", "audit_event", "env_audit_key"]

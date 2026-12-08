@@ -75,8 +75,8 @@ def test_an_unknown_model_stops_the_eval(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     eval_dir = _write_app(tmp_path, sample=False)
-    assert _run(tmp_path, monkeypatch, SelectionError("unknown model openrouter/nope")) == 2
-    assert "model: unknown model openrouter/nope" in capsys.readouterr().err
+    assert _run(tmp_path, monkeypatch, SelectionError("unknown model", model="openrouter/nope")) == 2
+    assert "model selection failed (reason=unknown model (model=openrouter/nope))" in capsys.readouterr().err
     assert not list(eval_dir.glob("RESULTS*.md"))
 
 

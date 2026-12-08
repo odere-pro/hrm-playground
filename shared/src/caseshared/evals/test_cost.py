@@ -65,4 +65,4 @@ def test_empty_or_bad_calls_file_exits_two(tmp_path: Path, capsys: pytest.Captur
     (tmp_path / APP / "eval" / "calls.jsonl").write_text('{"text": "secret words"}\n', encoding="utf-8")
     assert _cost(tmp_path) == 2
     err = capsys.readouterr().err
-    assert "line 1 is not a call row" in err and "secret words" not in err
+    assert "line is not a call row" in err and "secret words" not in err

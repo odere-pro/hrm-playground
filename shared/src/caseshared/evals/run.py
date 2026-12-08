@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
+from caseshared.errors import describe
 from caseshared.evals.calls import call_rows
 from caseshared.evals.cases import EvalError, load_cases
 from caseshared.evals.compare import summary, write_summary
@@ -34,13 +35,13 @@ def load_callable(ref: str) -> Callable[..., object]:
     """Import `package.module:function` and return the function."""
     module_name, sep, attr = ref.partition(":")
     if not sep or not module_name or not attr:
-        raise EvalError(f"{ref}: use module:function")
+        raise EvalError("use module:function", ref=ref)
     try:
         target = getattr(importlib.import_module(module_name), attr)
     except (ImportError, AttributeError) as exc:
-        raise EvalError(f"{ref}: cannot import ({type(exc).__name__})") from exc
+        raise EvalError("cannot import", ref=ref, kind=type(exc).__name__) from exc
     if not callable(target):
-        raise EvalError(f"{ref}: not callable")
+        raise EvalError("not callable", ref=ref)
     return cast(Callable[..., object], target)
 
 
@@ -54,7 +55,7 @@ def prompt_version(task_ref: str, given: str) -> str:
     if not isinstance(code, str):
         return given
     if given not in (NOT_SET, code):
-        raise EvalError(f"--prompt-version {given} differs from PROMPT_VERSION {code} in the task code")
+        raise EvalError("--prompt-version differs from PROMPT_VERSION in the task code", given=given, code=code)
     return code
 
 
@@ -68,17 +69,17 @@ def model_label(task_ref: str, model: str, route: str) -> tuple[str, str, str]:
     select = getattr(importlib.import_module(task_ref.partition(":")[0]), "model_selection", None)
     if not callable(select):
         if os.environ.get(MODEL_ENV):
-            raise EvalError(f"model: {MODEL_ENV} is set, but the task module has no model_selection()")
+            raise EvalError("model variable is set, but the task module has no model_selection()", variable=MODEL_ENV)
         return model, route, ""
     try:
         choice = select()
     except ConfigError as exc:
-        raise EvalError(f"model: {exc}") from exc
+        raise EvalError("model selection failed", reason=describe(exc)) from exc
     if choice.fell_back:
-        raise EvalError(f"model: {choice.reason}; the eval measures only the model it was asked for")
+        raise EvalError("model fell back; the eval measures only the model it was asked for", reason=choice.reason)
     for flag, given, code in (("--model", model, choice.name), ("--route", route, choice.route)):
         if given not in (NOT_SET, code):
-            raise EvalError(f"{flag} {given} differs from the selected {code}")
+            raise EvalError("flag differs from the selected value", flag=flag, given=given, selected=code)
     return choice.name, choice.route, "" if choice.default else results_slug(choice.name)
 
 
@@ -129,11 +130,11 @@ def main(argv: list[str] | None = None, now: datetime | None = None, timer: Time
     args = _parser().parse_args(raw)
     try:
         if args.runs < 1:
-            raise EvalError(f"--runs must be 1 or more, not {args.runs}")
+            raise EvalError("--runs must be 1 or more", got=args.runs)
         plan = build_plan(args, raw, now or datetime.now(UTC), timer)
         report = asyncio.run(run_eval(plan))
     except EvalError as exc:
-        print(f"eval: {exc}", file=sys.stderr)
+        print(f"eval: {describe(exc)}", file=sys.stderr)
         return 2
     failed = [v.metric for v in report.verdicts if v.status in {"FAIL", "NO DATA"}]
     model = report.model

@@ -1,11 +1,11 @@
-"""Contract: caseshared.privacy is the regkit_privacy implementation, and the gateway refuses unmasked text."""
+"""Contract: caseshared.privacy is the devkit_privacy implementation, and the gateway refuses unmasked text."""
 
 import asyncio
 from importlib import resources
 from pathlib import Path
 
+import devkit_privacy.mask
 import pytest
-import regkit_privacy.mask
 from pydantic import BaseModel
 
 from caseshared import privacy
@@ -23,15 +23,15 @@ class Out(BaseModel):
 
 
 def _synthetic_name() -> str:
-    raw = resources.files("regkit_privacy").joinpath("names.txt").read_text(encoding="utf-8")
+    raw = resources.files("devkit_privacy").joinpath("names.txt").read_text(encoding="utf-8")
     word = next(w.strip() for w in raw.splitlines() if w.strip() and not w.startswith("#"))
     return word[:1].upper() + word[1:]
 
 
 def test_reexport_is_the_marketplace_implementation() -> None:
-    assert mask_module.mask is regkit_privacy.mask.mask
-    assert privacy.MaskResult is regkit_privacy.mask.MaskResult
-    assert mask_module.find_pii is regkit_privacy.mask.find_pii
+    assert mask_module.mask is devkit_privacy.mask.mask
+    assert privacy.MaskResult is devkit_privacy.mask.MaskResult
+    assert mask_module.find_pii is devkit_privacy.mask.find_pii
     assert fence.fenced is privacy.fenced
 
 

@@ -8,11 +8,13 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from caseshared.errors import Detailed
+
 CHECKLIST_PATH = Path(__file__).resolve().parents[3] / "rules" / "cardiology.yaml"
 BAD_CHECKLIST = "bad_checklist"
 
 
-class ChecklistError(ValueError):
+class ChecklistError(Detailed, ValueError):
     """The checklist file cannot be trusted. The message names the cause."""
 
 
@@ -45,6 +47,6 @@ def load_checklist(path: Path = CHECKLIST_PATH) -> Checklist:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         return Checklist.model_validate(data)
     except (OSError, yaml.YAMLError) as exc:
-        raise ChecklistError(f"{path.name}: {type(exc).__name__}") from None
+        raise ChecklistError("checklist unreadable", file=path.name, kind=type(exc).__name__) from None
     except ValidationError as exc:
-        raise ChecklistError(f"{path.name}: {exc.error_count()} schema errors") from None
+        raise ChecklistError("checklist breaks its schema", file=path.name, errors=exc.error_count()) from None

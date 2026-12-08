@@ -7,6 +7,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from caseshared.errors import describe
 from caseshared.gateway.select import SelectionError
 from refcheck.contracts import CheckError
 from refcheck.schema import SCHEMA_PATH, write_schema
@@ -37,7 +38,7 @@ def main(argv: Sequence[str] | None = None, deps: Deps | None = None) -> int:
     try:
         result = check_bundle(args.bundle, deps)
     except SelectionError as exc:
-        print(f"model: {exc}", file=sys.stderr)
+        print(f"model: {describe(exc)}", file=sys.stderr)
         return EXIT_USAGE
     print(result.model_dump_json())
     return EXIT_ERROR if isinstance(result, CheckError) else EXIT_OK

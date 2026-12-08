@@ -25,7 +25,7 @@ def test_check_docs_finds_broken_link_and_fence(tmp_path: Path) -> None:
 
 
 def test_check_docs_skips_links_into_an_app_the_export_leaves_out(tmp_path: Path) -> None:
-    (tmp_path / "regkit.toml").write_text('[project]\napps = ["referral-check"]\n')
+    (tmp_path / "devkit.toml").write_text('[project]\napps = ["referral-check"]\n')
     (tmp_path / "referral-check").mkdir()
     (tmp_path / "a.md").write_text("[gone](ticket-radar/AGENTS.md) [here](referral-check/missing.md)\n")
     problems = check_docs.check_file(tmp_path / "a.md", tmp_path)
@@ -80,32 +80,31 @@ def test_doctor_accepts_a_version_line_with_any_exit_and_rejects_a_missing_inter
     assert doctor.usable("broken-tool") is None
 
 
-def test_export_rewrite_keeps_one_app_and_vendors_regkit(tmp_path: Path) -> None:
+def test_export_rewrite_keeps_one_app_and_vendors_the_kit(tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[1]
-    for rel in ("pyproject.toml", "shared/pyproject.toml", "regkit.toml", "Makefile"):
+    for rel in ("pyproject.toml", "shared/pyproject.toml", "devkit.toml", "Makefile"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text((root / rel).read_text())
     assert export_rewrite.main(["--dest", str(tmp_path), "--app", "referral-check"]) == 0
     top = tomllib.loads((tmp_path / "pyproject.toml").read_text())
     assert top["tool"]["uv"]["workspace"]["members"] == ["shared", "referral-check"]
     assert top["project"]["dependencies"] == ["caseshared", "refcheck"]
-    assert top["tool"]["uv"]["sources"]["regkit"]["path"] == "vendor/regkit-claude-marketplace"
+    assert top["tool"]["uv"]["sources"]["agentic-dev-kit"]["path"] == "vendor/agentic-dev-kit"
     assert "radar" not in top["tool"]["uv"]["sources"]
     assert not any("ticket-radar" in p for p in top["tool"]["mypy"]["files"])
     shared = tomllib.loads((tmp_path / "shared/pyproject.toml").read_text())
-    assert shared["tool"]["uv"]["sources"]["regkit"]["path"] == "../vendor/regkit-claude-marketplace"
-    kit = tomllib.loads((tmp_path / "regkit.toml").read_text())
+    assert shared["tool"]["uv"]["sources"]["agentic-dev-kit"]["path"] == "../vendor/agentic-dev-kit"
+    kit = tomllib.loads((tmp_path / "devkit.toml").read_text())
     assert kit["project"]["apps"] == ["referral-check"] and "vendor" in kit["lints"]["skip"]
     make = (tmp_path / "Makefile").read_text()
     assert "label-check APP=ticket-radar" not in make and "\nexport:" in make
 
 
-def test_regkit_installs_from_a_pinned_git_commit_not_a_sibling_folder() -> None:
+def test_the_kit_installs_from_a_local_editable_path_until_the_tag_is_pushed() -> None:
     root = Path(__file__).resolve().parents[1]
     for rel in ("pyproject.toml", "shared/pyproject.toml"):
-        source = tomllib.loads((root / rel).read_text())["tool"]["uv"]["sources"]["regkit"]
-        assert source["git"].startswith("https://github.com/")
-        assert len(source["rev"]) == 40 and "path" not in source
+        source = tomllib.loads((root / rel).read_text())["tool"]["uv"]["sources"]["agentic-dev-kit"]
+        assert source["editable"] is True and "git" not in source
 
 
 EXTERNAL_RELS = '<Relationship TargetMode="External"/>' * 2
@@ -210,3 +209,17 @@ def test_brief_check_missing_stored_hash_is_a_finding(tmp_path: Path) -> None:
     source.write_text("no hash row here\n")
     assert brief_check.stored_hash(source) is None
     assert _run(docx, source) == 1
+
+
+MOVED_TO_THE_KIT = ("changed_files", "import_rules")
+
+
+@pytest.mark.parametrize("name", MOVED_TO_THE_KIT)
+def test_a_script_the_kit_now_gives_is_gone_from_scripts(name: str) -> None:
+    assert not (Path(__file__).resolve().parent / f"{name}.py").exists()
+
+
+def test_changed_files_comes_from_the_kit() -> None:
+    from devkit_lints import changed_files
+
+    assert callable(changed_files.changed_files)

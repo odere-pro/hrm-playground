@@ -20,6 +20,7 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.models.instrumented import InstrumentationSettings
 
+from caseshared.errors import DetailedValueError
 from caseshared.gateway.client import Gateway
 from caseshared.gateway.config import load_config
 from refcheck.wiring import Deps, read_bundle
@@ -129,7 +130,7 @@ def planted_pii(name: str) -> list[str]:
     """The PII values planted in fixture ``name``, read from `tests/fixtures/<name>.planted.yaml`."""
     values = yaml.safe_load((FIXTURES / f"{name}.planted.yaml").read_text(encoding="utf-8"))
     if not isinstance(values, list) or not all(isinstance(v, str) and v for v in values):
-        raise ValueError(f"{name}.planted.yaml must be a list of non-empty strings")
+        raise DetailedValueError("planted file must be a list of non-empty strings", name=name)
     return values
 
 

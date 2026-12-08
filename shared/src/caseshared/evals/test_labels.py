@@ -84,7 +84,7 @@ def test_duplicate_id_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     doc["cases"][1]["id"] = "a"  # type: ignore[index]
     _write(tmp_path, doc)
     assert _check(tmp_path) == 1
-    assert "duplicate case ids: a" in capsys.readouterr().err
+    assert "duplicate case ids" in capsys.readouterr().err
 
 
 def test_missing_file_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

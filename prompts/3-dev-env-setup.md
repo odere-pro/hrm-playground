@@ -78,13 +78,13 @@ Each step: **Do**, then **Check** (the command and what it must print).
 
 Steps 17 to 22 move the reusable parts into plugins and prepare the build. Steps 9, 10, 11, 13 and 15 then live in the marketplace, not here.
 
-17. **Marketplace.** Make `~/Git/regkit-claude-marketplace` with four plugins. Hooks use the standard library only. Every path comes from `regkit.toml`. Check: `make check` in the marketplace, including `claude plugin validate`.
+17. **Marketplace.** Make `~/Git/regkit-claude-marketplace` with four plugins. Hooks use the standard library only. Every path comes from `devkit.toml`. Check: `make check` in the marketplace, including `claude plugin validate`.
     - `pii-guard`: PII hooks, policy, scan, the `check-privacy` skill.
     - `reg-check`: the rule registry and one skill per regulation, generated from the registry.
     - `house-rules`: working and writing rules through a SessionStart hook, and the four lints.
     - `work-log`: the Stop hook, the work log and the requirement trace.
 18. **Switch.**
-    - Add `regkit.toml` here, and add the package as a git dependency pinned to one commit: `uv add --dev "regkit @ git+https://github.com/odere-pro/regkit-claude-marketplace@<sha>"`. Point the `make` targets at the package modules.
+    - Add `devkit.toml` here, and add the package as a git dependency pinned to one commit: `uv add --dev "regkit @ git+https://github.com/odere-pro/regkit-claude-marketplace@<sha>"`. Point the `make` targets at the package modules.
     - Register the marketplace: `claude plugin marketplace add <path to regkit-claude-marketplace>`. Claude Code registers a project directory marketplace only on folder trust in an interactive session.
     - Install the four plugins: `claude plugin install <name>@regkit-claude-marketplace --scope project` for `pii-guard`, `reg-check`, `house-rules` and `work-log`.
     - The owner enables the four plugins in `.claude/settings.json`. Then remove the local copies of skills, rules, PII and work-log hooks, scripts and eval cases. Keep the two project hooks: the format hook and the stop gate.

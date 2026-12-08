@@ -13,7 +13,7 @@ You check the declared regulations. You edit no file. You never write "compliant
 2. Read `<app>/spec/regulations.yaml`: the intended purpose, `medical_purpose`, the stage, `built_by` and `met_by`.
 3. Run `make regcheck REG=all APP=<app>`. Keep the tail.
 4. For each regulation that the changed files touch, load the `reg-check:<id>` skill and apply it.
-5. Check the case-study red lines in the skill. Each red line that breaks is a blocking item.
+5. Read `<app>/spec/red-lines.yaml` and run the proof command of each red line. Each red line that breaks is a blocking item.
 
 ## Answer
 

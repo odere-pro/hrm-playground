@@ -16,13 +16,15 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError, field_validator, model_validator
 
+from caseshared.errors import Detailed, DetailedValueError
+
 CASES_FILE = "cases.yaml"
 THRESHOLDS_FILE = "thresholds.yaml"
 DIGEST_FILE = "test.sha256"
 REQ_ID = r"^[A-Z]+-[A-Z]*\d*$"
 
 
-class EvalError(Exception):
+class EvalError(Detailed, Exception):
     """A case, threshold or digest file the runner cannot trust. The message names the file and the cause."""
 
 
@@ -60,7 +62,7 @@ class CaseFile(_Strict):
         ids = [c.id for c in cases]
         dupes = sorted({i for i in ids if ids.count(i) > 1})
         if dupes:
-            raise ValueError(f"duplicate case ids: {', '.join(dupes)}")
+            raise DetailedValueError("duplicate case ids", ids=", ".join(dupes))
         return tuple(sorted(cases, key=lambda c: c.id))
 
 
@@ -76,7 +78,7 @@ class Threshold(_Strict):
         ids = (req,) if isinstance(req, str) else req
         bad = [i for i in ids if not re.match(REQ_ID, i)]
         if not ids or bad:
-            raise ValueError(f"req must be requirement ids like R-M5, not {bad or 'empty'}")
+            raise DetailedValueError("req must be requirement ids like R-M5", got=bad or "empty")
         return req
 
     @model_validator(mode="after")
@@ -102,11 +104,11 @@ class ThresholdFile(_Strict):
 
 def _read_yaml(path: Path) -> object:
     if not path.is_file():
-        raise EvalError(f"{path}: file not found")
+        raise EvalError("file not found", file=path)
     try:
         return yaml.safe_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
-        raise EvalError(f"{path}: not valid YAML ({type(exc).__name__})") from exc
+        raise EvalError("not valid YAML", file=path, kind=type(exc).__name__) from exc
 
 
 def _validation_message(path: Path, exc: ValidationError) -> str:
@@ -147,6 +149,6 @@ def check_frozen(eval_dir: Path, cases: Sequence[Case]) -> None:
     """Raise EvalError when the held-out cases differ from `eval/test.sha256`, or it is missing."""
     path = eval_dir / DIGEST_FILE
     if not path.is_file():
-        raise EvalError(f"{path}: missing; the owner freezes the test split with `labels freeze` first")
+        raise EvalError("frozen split missing; the owner freezes the test split with `labels freeze` first", file=path)
     if path.read_text(encoding="utf-8").strip() != held_out_digest(cases):
-        raise EvalError(f"{path}: held-out test cases changed since freeze; the runner refuses to run")
+        raise EvalError("held-out test cases changed since freeze; the runner refuses to run", file=path)

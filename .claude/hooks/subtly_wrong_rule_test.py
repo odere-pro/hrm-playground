@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[2]
 
 SUBTLY_WRONG = ROOT / ".claude/rules/subtly-wrong.md"
 SUBTLY_WRONG_GLOBS = ("*/src/**/fhir/**", "shared/src/caseshared/gateway/**")
-SUBTLY_WRONG_EVAL = ROOT / "claude-evals/agent-reviewer-subtly-wrong"
 
 
 def _rule_globs(rule: Path) -> list[str]:
@@ -80,20 +79,3 @@ def test_subtly_wrong_rule_loads_for_a_path_inside_the_globs(path: str) -> None:
 )
 def test_subtly_wrong_rule_does_not_load_for_a_path_outside_the_globs(path: str) -> None:
     assert not rule_loads(SUBTLY_WRONG, path)
-
-
-def test_reviewer_cites_the_subtly_wrong_rule_by_number() -> None:
-    reviewer = (ROOT / ".claude/agents/reviewer.md").read_text()
-    assert ".claude/rules/subtly-wrong.md" in reviewer and "subtly-wrong #N" in reviewer
-
-
-def test_subtly_wrong_eval_case_expects_the_time_zone_rule_number() -> None:
-    assert (SUBTLY_WRONG_EVAL / "case.yaml").is_file()
-    zone_number = next(
-        int(n)
-        for n, line in re.findall(r"^(\d+)\. (.*)$", SUBTLY_WRONG.read_text(), re.MULTILINE)
-        if "time zone" in line
-    )
-    grader = (SUBTLY_WRONG_EVAL / "graders/cites-rule-number.md").read_text()
-    assert f"#{zone_number}" in grader
-    assert "tzinfo=None" in (SUBTLY_WRONG_EVAL / "change.py").read_text()

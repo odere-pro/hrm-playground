@@ -16,7 +16,7 @@ One requirement per run. The rehearsal backup is in `~/Git/cgm-rehearsal-backup/
 | 1 Find | Read the port-map rows for the ID: copy, merge or skip for each file | You can name each file and its test |
 | 2 Red | Copy the test file first. Run `make test-fast ARGS="-k <name>"` | The test fails because the module is missing |
 | 3 Copy | Copy the module. For a `merge` row, keep the current `HEAD` code and add only the rehearsal part for this ID | The file is in place |
-| 4 Reconcile | Fit the module to the current `testkit.py`, `contracts.py`, `wiring.py` and `regkit_privacy` | `make test-fast ARGS="-k <name>"` passes |
+| 4 Reconcile | Fit the module to the current `testkit.py`, `contracts.py`, `wiring.py` and `devkit_privacy` | `make test-fast ARGS="-k <name>"` passes |
 | 5 Gates | `make gates APP=<app>`. Break the code once, see the test fail, then restore it | Each gate is `ok` |
 | 6 Trace | `make verify APP=<app>` | The ID shows `traced` |
 | 7 Log | `make worklog-add APP=<app> REF=<ID> TASK="port <ID>" TOOL="claude-code developer" ASKED="port from rehearsal" GOT=... DECISION=changed WHY="ported from rehearsal; <what changed>" MIN=<n>` | One row in `docs/work-log.jsonl` |

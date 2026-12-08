@@ -38,8 +38,9 @@ def test_a_chain_runs_openrouter_first_and_the_local_model_last(name: str, chain
 
 
 def test_an_unknown_chain_is_refused() -> None:
-    with pytest.raises(SelectionError, match="unknown chain 9"):
+    with pytest.raises(SelectionError, match="unknown chain") as raised:
         select_chain(CFG, "extract", "9", KEY)
+    assert raised.value.fields == {"chain": "9"}
 
 
 def test_a_chain_without_the_router_key_runs_the_local_model_alone() -> None:

@@ -1,6 +1,6 @@
 # Marketplace map: harness parts by plugin
 
-**Bottom line:** this page is the migration plan for the AI harness. It moves 15 files and their tests from this repo to `regkit-claude-marketplace`, in 4 steps. One step is a new plugin, `gateway-guard`. The owner decides 4 open questions first (last section). Status on 2026-12-08: the team built every part here; no part has moved.
+**Bottom line:** this page is the migration plan for the AI harness. It moves 15 files and their tests from this repo to `regkit-claude-marketplace`, in 4 steps. One step is a new plugin, `gateway-guard`. The owner decided the 4 open questions on 2026-12-08 (last section). Status on 2026-12-08: the team built every part here; no part has moved.
 
 Source: `out/harness-spec.md` (tasks H-A1 to H-F1). Owner decision on 2026-12-07: "do not change the marketplace yet; map the parts first".
 
@@ -96,11 +96,13 @@ Before this move, remove the import of `caseshared.gateway.config`. The plugin m
 7. Update `.claude/hooks/harness_test.py`: it reads the moved hooks from the plugin folder, as it does now for `pii-guard`.
 8. Run `make check` here. Update this page: set the step to "moved" with the date.
 
-## Decide before the move (owner)
+## Owner decisions (2026-12-08)
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
-| 1 | Make the new plugin `gateway-guard`, or put the two guards into `pii-guard`? | New plugin: the guards protect the model door, not personal data |
-| 2 | Put the approval guard and the approve tool into `work-log`, or into `gateway-guard`? | `work-log`: it owns the requirement trace that the approval changes |
-| 3 | Copy `hooklib.py` into each plugin, or make one shared package? | Copy for now (72 lines); a shared package adds a plugin dependency |
-| 4 | Move the mutation gate to `house-rules`, or keep the marketplace `make mutate` and this one apart? | Move: one tool, one threshold key |
+| 1 | Where do the gateway guard and the command guard go? | New plugin `gateway-guard`: the guards protect the model door, not personal data |
+| 2 | Where do the approval guard, `make approve` and `make verify` go? | `work-log`: it owns the requirement trace that the approval changes |
+| 3 | How do plugins get `hooklib.py` (72 lines)? | Copy it into each plugin; no plugin depends on another |
+| 4 | Where does the mutation gate go? | `house-rules`: one tool and one threshold key; the marketplace `make mutate` uses it too |
+
+The plan is ready. Each step starts when the owner says "move the parts of `<plugin>`".

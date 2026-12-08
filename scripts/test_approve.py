@@ -114,10 +114,35 @@ def test_nothing_pending_says_so_and_exits_ok(root: Path, capsys: pytest.Capture
     assert "0 pending" in capsys.readouterr().out
 
 
-def test_all_option_asks_each_entry_and_skip_clears_an_earlier_approval(root: Path) -> None:
-    assert run(root, answers("a", "s", "s"), extra=["--all"]) == approve.EXIT_OK
+def test_all_option_asks_each_entry_and_not_approved_clears_an_earlier_approval(root: Path) -> None:
+    assert run(root, answers("a", "s", "n"), extra=["--all"]) == approve.EXIT_OK
     assert load_approved_ids(root / APP / "spec" / "acceptance.yaml") == {"R-M1"}
     assert {e["id"]: e["approved_by"] for e in entries(root)}["R-M3"] == ""
+
+
+def test_all_option_skip_keeps_an_earlier_approval(root: Path) -> None:
+    run(root, answers("s", "s", "s"), extra=["--all"])
+    assert load_approved_ids(root / APP / "spec" / "acceptance.yaml") == {"R-M3"}
+
+
+def test_not_approved_ids_are_listed_at_the_end(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert run(root, answers("n", "a")) == approve.EXIT_OK
+    out = capsys.readouterr().out
+    assert "1 not approved" in out
+    assert "not approved: R-M1" in out
+    assert load_approved_ids(root / APP / "spec" / "acceptance.yaml") == {"R-M2", "R-M3"}
+
+
+def test_prompt_names_the_not_approved_key(root: Path) -> None:
+    prompts: list[str] = []
+    keys = answers("q")
+
+    def record(prompt: str) -> str:
+        prompts.append(prompt)
+        return next(keys)
+
+    approve.main(["--app", APP], root=root, is_tty=lambda: True, ask=record, today=lambda: DAY)
+    assert "[n] not approved" in prompts[0]
 
 
 def test_all_option_shows_the_current_approval(root: Path, capsys: pytest.CaptureFixture[str]) -> None:

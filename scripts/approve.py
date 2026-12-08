@@ -1,8 +1,9 @@
 """Approve acceptance intent one requirement at a time: make approve APP=<app> [ROLE=tester] [ALL=1].
 
 A person runs it in a terminal. It shows the Given, When and Then lines of each requirement that has no approval,
-and asks: a = approve, s = skip, q = quit.
-ALL=1 asks about each requirement; there s clears an approval.
+and asks: a = approve, n = not approved, s = skip (decide later), q = quit.
+ALL=1 asks about each requirement; there n clears an approval and s keeps it.
+At the end it lists each ID that the person did not approve, so the intent can be changed.
 An approval sets approved_by to the role and approved_on to today.
 With no terminal (an agent, a pipe, a script), it refuses and changes nothing (hard rule 6).
 """
@@ -21,8 +22,8 @@ import yaml
 EXIT_OK, EXIT_NO_PERSON, EXIT_ERROR = 0, 3, 2
 ROLES = ("tester", "owner", "tech lead")
 HEADER = "# Acceptance intent per requirement. A person fills approved_by and approved_on; no agent does.\n"
-APPROVE, SKIP, QUIT = "a", "s", "q"
-PROMPT = "[a] approve  [s] skip  [q] quit > "
+APPROVE, REJECT, SKIP, QUIT = "a", "n", "s", "q"
+PROMPT = "[a] approve  [n] not approved  [s] skip  [q] quit > "
 
 Entry = dict[str, Any]
 
@@ -53,16 +54,16 @@ def show(entry: Entry, index: int, total: int) -> str:
 def read_key(ask: Callable[[str], str]) -> str:
     while True:
         key = ask(PROMPT).strip().lower()
-        if key in (APPROVE, SKIP, QUIT):
+        if key in (APPROVE, REJECT, SKIP, QUIT):
             return key
 
 
 def decide(
     entries: list[Entry], ask: Callable[[str], str], role: str, day: str, ask_all: bool = False
-) -> tuple[list[Entry], int, int]:
+) -> tuple[list[Entry], int, list[str]]:
     asked = entries if ask_all else [e for e in entries if is_pending(e)]
     chosen: set[str] = set()
-    cleared: set[str] = set()
+    rejected: list[str] = []
     for index, entry in enumerate(asked, start=1):
         print(show(entry, index, len(asked)))
         key = read_key(ask)
@@ -70,17 +71,17 @@ def decide(
             break
         if key == APPROVE:
             chosen.add(str(entry["id"]))
-        elif ask_all and not is_pending(entry):
-            cleared.add(str(entry["id"]))
+        elif key == REJECT:
+            rejected.append(str(entry["id"]))
     updated = [
         {**e, "approved_by": role, "approved_on": day}
         if e["id"] in chosen
         else {**e, "approved_by": "", "approved_on": ""}
-        if e["id"] in cleared
+        if e["id"] in rejected
         else dict(e)
         for e in entries
     ]
-    return updated, len(chosen), len(cleared)
+    return updated, len(chosen), rejected
 
 
 def write(path: Path, entries: list[Entry]) -> None:
@@ -119,11 +120,13 @@ def main(
     if not args.all and not any(is_pending(e) for e in entries):
         print("approve: 0 pending; each requirement is approved. Use ALL=1 to review them again")
         return EXIT_OK
-    updated, count, cleared = decide(entries, ask, args.role, today(), args.all)
-    if count or cleared:
+    updated, count, rejected = decide(entries, ask, args.role, today(), args.all)
+    if updated != entries:
         write(path, updated)
     pending = sum(1 for e in updated if is_pending(e))
-    print(f"approve: {count} approved, {cleared} cleared, {pending} pending. Run make verify APP={args.app}")
+    print(f"approve: {count} approved, {len(rejected)} not approved, {pending} pending. Run make verify APP={args.app}")
+    if rejected:
+        print(f"not approved: {', '.join(rejected)}. Say what to change in each intent.")
     return EXIT_OK
 
 

@@ -1,55 +1,65 @@
 # Rebuild pack: outline
 
-**Bottom line:** the pack has 10 specs. Run them in order in a new repo. Each spec takes the output file of the spec before it. After spec 10, the new repo holds the product of `referral-check` in this repo. It has a working check, an eval, an architecture, slides and a work log.
+**Bottom line:** the run has 10 stages after a 5-min preflight. Stages 1 to 5 prepare. Stages 6 to 10 are the timed build of 180 min. Pods run in parallel where their files differ. Stage 11 compares the new build with this repo.
 
-The pack starts from the brief (a Word file, DOCX) and ends with a zip for submission. It tells one story: brief, requirements, frame, data, core, eval, architecture, guardrails, slides, log.
+## The stages and the parallel map
 
-## The story in one table
-
-| Spec | Name | Takes | Gives | Time box (expected) |
+| # | Stage | Parallel work | Output in the new repo | Box (expected) |
 |---|---|---|---|---|
-| 01 | Repo and kit | A repo name | New repo, kit plugins, gate that exits 0 | 20 min, prep |
-| 02 | Brief to requirements | The DOCX path, `AGENTS.md` | `02-requirements.md` with IDs, `02-source-check.md` | 25 min, prep |
-| 03 | Frame | `02-requirements.md` | `03-frame.md`, `03-decisions.md`, regulations, thresholds draft | 10 min on the clock; decisions 15 min, prep |
-| 04 | Data and labels | `03-frame.md` | 20 synthetic cases, labels, frozen test split | 35 min |
-| 05 | Core | `04-data-and-labels.md` | The check, test first: R-M1 to R-M10 | 40 min |
-| 06 | Eval and fix | `05-core-trace.md` | `RESULTS.md` before and after, one analysed failure | 25 min |
-| 07 | Architecture | `06-evidence.md` | Architecture, one ADR, NFRs, regulation result | 20 min |
-| 08 | Guardrails and team | `07-architecture.md` | Part 5 answers with measured baselines | 10 min |
-| 09 | Slides and backup | `08-guardrails.md` | 12 slides, demo script, demo check | 20 min |
-| 10 | Log and export | `09-slides.md` | Work log, one honest hours total, zip, commit script | 10 min |
+| 0 | Preflight | Owner | 1Password unlocked, `gh` signed in, Ollama up, input pack built, run started | 5 min |
+| 1 | Brief to requirements | 1 pod | `spec/01-requirements.md`, `spec/01-source-check.md`, `scripts/spec_lint.py` | prep 15 |
+| 2 | Compiled spec | 1 pod, PM check | `spec/02-compiled-spec.md`: both use cases scored, the referral check chosen | prep 10 |
+| 3 | Regulations, models, timetable | 3 pods | `spec/03-regulations.md`, `spec/04-models.md`, `docs/timetable.md` | prep 15 |
+| 4 | Repo, harness, CI | 1 pod, then 2 pods | GitHub repo, uv with the kit, Makefile gate, 7 plugins at project scope, time logger, CI, PR template, branch rule | prep 20 |
+| 5 | Team DX, design, test plan | 3 pods, PM and EM check | `CONTRIBUTING.md`, `AGENTS.md`, `docs/plan.md`, `docs/system-design.md` and ADRs, `docs/test-plan.md` | prep 20 |
+| 6 | Data and foundations | up to 4 pods | Data and labels from the pack, gateway, masking, audit, config. The clock starts | 35 |
+| 7 | Core checks | up to 4 pods | Rules, extraction, quote check, merge, fallback, CLI: R-M1 to R-M10 | 45 |
+| 8 | Eval and one fix | 1 eval pod, 1 doc pod | `eval/RESULTS.before.md`, `eval/RESULTS.md`, one analysed failure | 30 |
+| 9 | Architecture, guardrails, slides, demo | 3 doc pods | Architecture and NFRs, Part 5 answers, 12 slides, demo script, `make demo-check` | 30 |
+| 10 | Log, hours, release | 1 pod | Work log, one honest hours total, measured timetable, tag `v1.0.0` | 15 |
+| 11 | Compare | Owner | `docs/compare.md` in this repo: function, quality and time of both builds | 30, after |
 
-The 8 timed specs (03 to 10) add up to 170 min. The box is 180 min. The last 10 min are a buffer. The buffer replaces the page block of the first plan, which is first in the cut order (source: `referral-check/spec/5-delivery-plan.md`).
+## The time table
 
-All time boxes are **expected**, not measured. The first run of the pack gives the measured values. Spec 10 records them.
+| Part | Stages | Minutes (expected) |
+|---|---|---:|
+| Preflight | 0 | 5 |
+| Preparation | 1 to 5 | 80 |
+| Timed build | 6 to 10 | 155 |
+| Buffer | | 25 |
+| **Box** | 6 to 10 plus buffer | **180** |
+
+All minutes are expected, not measured. Without parallel pods, stages 6 to 10 take about 300 min (expected). The time logger measures each stage. Stage 10 writes the measured values next to the expected ones.
 
 ## Why this order
 
-1. **Requirements before design.** Spec 02 turns the brief into IDs. Each later spec points to an ID.
-2. **Decisions before the clock.** Spec 03 holds the values that only the owner decides. In the first build, each undecided value cost a pause and a guess (source: `referral-check/spec/10-decide-before-build.md`).
-3. **Data before code.** The eval set exists before the core. The code then meets its test at once.
-4. **Eval before polish.** Spec 06 runs the eval once, reads the misses and fixes one. The brief asks for at least one failure (source: `spec/00-brief/5-five-parts.md`).
-5. **Design after proof.** Spec 07 uses the measured numbers of spec 06. No number on a slide is a guess.
-6. **Log last, and at each step.** Each spec adds one work-log row. Spec 10 renders the log and the hours.
+1. **Requirements before design.** Stage 1 turns the brief into IDs. Each later card points to an ID.
+2. **Values before the run.** The input pack holds every owner value. The first build lost time on 17 undecided values.
+3. **Rules and models before code.** Stage 3 fixes the regulations and the model chain. Stage 4 then wires them into the gate.
+4. **Harness before product.** The gate, CI and the time logger exist before the first product PR.
+5. **Plan and tests before code.** Stage 5 writes the system design and one outcome test per Must.
+6. **Data before code.** The eval set comes from the pack in stage 6. Each core card meets its test at once.
+7. **Eval before polish.** Stage 8 runs the eval, reads the misses and fixes one.
+8. **Log at each card and at the end.** Each pod adds one work-log row. Stage 10 renders the log.
 
 ## Stop points
 
-Source: `referral-check/spec/5-delivery-plan.md`.
+The workflow checks them in code from the time logger. The clock starts at stage 6.
 
 | At minute | Check | If not met |
 |---:|---|---|
-| 45 | Cases are labelled (end of spec 04) | Cut to 15 cases |
-| 85 | The core runs (end of spec 05) | Drop the page and the model ladder |
-| 110 | The eval ran (end of spec 06) | Stop building. Run the eval |
+| 45 | Data and foundations merged (end of stage 6) | Cut the next item of the cut order |
+| 85 | The CLI runs on one bundle (end of stage 7) | Cut the next item of the cut order |
+| 120 | The eval ran (end of stage 8) | Cut the next item of the cut order |
 
-Cut order: page, model ladder, second specialty, HL7. **Never cut:** eval, one failure, fallback, work log.
+Cut order: page, model ladder, second specialty, HL7. **Never cut:** eval, one failure, fallback, work log. A card that can be cut carries a `cut` tag.
 
-## What the pack does not do
+## Scale
 
-- It does not hold the kit. The kit installs as plugins from `agentic-dev-kit` (source: `/Users/aleksandrderechei/Git/agentic-dev-kit/README.md`).
-- It does not push. The new repo stays local. The owner decides on a remote.
-- It does not decide for the owner. Labels, thresholds, the intended purpose and the decision values stay with the owner.
+- A pod is 1 builder (`developer` or `document-author`) and 1 `qa`. The orchestrator plans cards. Code packs them into waves.
+- Two cards that share a file never go in the same wave. `cleanroom.js` checks this, and its tests prove it.
+- The orchestrator hands over to a fresh one at 40 % of its window. Code counts the characters. The state lives in `PROGRESS.md` and `TASKS.md`.
 
 ## Files
 
-[README](README.md) · [01](01-repo-and-kit.md) · [02](02-brief-to-requirements.md) · [03](03-frame.md) · [04](04-data-and-labels.md) · [05](05-core.md) · [06](06-eval-and-fix.md) · [07](07-architecture.md) · [08](08-guardrails-and-team.md) · [09](09-slides-and-backup.md) · [10](10-log-and-export.md) · [Retrospective](retrospective.md)
+[README](README.md) · [01](01-brief-to-requirements.md) · [02](02-compiled-spec.md) · [03](03-regulations-models-timetable.md) · [04](04-repo-harness-ci.md) · [05](05-team-design-test-plan.md) · [06](06-data-and-foundations.md) · [07](07-core-checks.md) · [08](08-eval-and-fix.md) · [09](09-architecture-slides-demo.md) · [10](10-log-hours-release.md) · [11](11-compare.md) · [Inputs](inputs.md) · [GitHub](github.md) · [Roles](workflow/roles.md) · [Retrospective](retrospective.md)

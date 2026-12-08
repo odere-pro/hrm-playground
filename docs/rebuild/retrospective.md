@@ -2,6 +2,8 @@
 
 **Bottom line:** the first build delivered `referral-check` and its gates are green. It took far more time than the plan. The plan was 180 min. The build took 988 clock min and 711 work min. The causes were loops, repeated evals and undecided values. The rebuild pack removes each cause with a rule.
 
+**The new order answers these causes:** the input pack removes the undecided values (cause 6). Code-packed waves and a 2-round limit replace the loops (causes 1, 2, 9). Stage 8 allows 2 eval runs (cause 3). `PROGRESS.md` and the 40 % handover replace chat memory (causes 4, 8).
+
 The 988 clock min come from the time line in `docs/build-report.md`, section 3. The 711 work min are 988 min minus the waits and the eval runs. The waits are a usage-limit pause of 99 min and an idle gap of 108 min. The eval runs took about 70 min: about 7 runs at about 10 min. The harness build took about 340 min, from its final record.
 
 ## 1. What the first build delivered
@@ -30,18 +32,18 @@ Source: `docs/build-report.md`, section 4. The pack answers each cause.
 
 | # | Cause in the first build | Size | What the pack does |
 |---|---|---|---|
-| 1 | Follow-up churn: reviews proposed many follow-ups | About 60 cut, most as duplicates | One spec per step. A follow-up exists only for a failed gate |
+| 1 | Follow-up churn: reviews proposed many follow-ups | About 60 cut, most as duplicates | One card per PR. Follow-up cards exist only after a PM or EM rejection, one round per stage |
 | 2 | QA send-backs | 166 of 217 checks failed | The code is the QA: `make check`, `verify`, `regcheck`. No QA agent re-checks them |
-| 3 | Repeated eval runs | About 7 runs, about 10 min each | Spec 06 allows 2 runs. No eval inside a loop |
+| 3 | Repeated eval runs | About 7 runs, about 10 min each | Stage 8 allows 2 runs. No eval inside a loop |
 | 4 | Handovers: agents read more than 15 files | 63 handovers | Each prompt names its input file and its rules. One slice is 300 lines and 1 requirement ID |
-| 5 | Agent types did not load | 7 roles failed once | Spec 01 installs the plugins and checks `claude plugin list` |
-| 6 | Owner-only tasks blocked the finish | Tasks stayed open | Each spec lists the owner steps. Spec 03 puts the decisions before the clock |
-| 7 | Usage limit | 1 h 39 min pause | Solo mode runs fewer agents. Check the usage window before spec 05 |
-| 8 | Resume cache misses | Every agent ran again | State lives in files. Any spec starts in a fresh session |
+| 5 | Agent types did not load | 7 roles failed once | Stage 0 enables the 7 plugins at project scope. `cleanroom.js` falls back to `general-purpose` with the role card |
+| 6 | Owner-only tasks blocked the finish | Tasks stayed open | The input pack holds every owner value. Stage 0 is the only owner step |
+| 7 | Usage limit | 1 h 39 min pause | Code stops at 96 % of the budget and writes the resume step in `PROGRESS.md` |
+| 8 | Resume cache misses | Every agent ran again | State lives in `PROGRESS.md`. A new run skips done cards |
 | 9 | Round limit of 30 | 3 small tasks open | No round loop. At most 2 fix rounds per failure |
-| 10 | An agent cut `TODO.md` by about 250 lines | Task 31 failed 8 times in QA | A spec writes only its own output files |
+| 10 | An agent cut `TODO.md` by about 250 lines | Task 31 failed 8 times in QA | QA lists the changed files. A file outside the card fails the card |
 | 11 | An unmeasured fix | Removed by the lead | A fix stays only after one eval run measured it |
-| 12 | Model limit of 4 s too low | Every warm call fell back | The limit is 10 s from spec 05 (source: `referral-check/docs/adr/0003-model-time-limit-10s.md`) |
+| 12 | Model limit of 4 s too low | Every warm call fell back | The limit is 10 s from stage 5 (ADR 0002) (source: `referral-check/docs/adr/0003-model-time-limit-10s.md`) |
 
 The delivery rules in the kit plan name the same lessons. Code is the QA. A task gets at most 2 fix rounds. A follow-up needs a failed acceptance check. No eval runs in the loop. State lives in files (source: plan Part B, table "Rules that keep time and context low").
 
@@ -51,7 +53,7 @@ The delivery rules in the kit plan name the same lessons. Code is the QA. A task
 - `make worklog-start` never ran. The build clock stayed at 0 (source: `docs/build-report.md`, task 13).
 - The preparation and the harness build were larger than the 3 hours. The harness build alone took about 340 min (time analysis given with this task).
 
-The pack fixes this. Spec 03 starts the clock. Spec 10 stores the preparation minutes and prints one total. It also holds the table "Expected against measured" below.
+The pack fixes this. The workflow starts the clock in code at stage 6. The time logger measures each stage. Stage 10 prints one total. It also holds the table "Expected against measured" below.
 
 ## 4. What worked
 
@@ -67,45 +69,45 @@ Source: `docs/build-report.md`, section 5.
 
 | Item | State | Where it goes in the pack |
 |---|---|---|
-| case-13 is missed by almost every model. The ECG label is `unclear` | The label or the case needs the owner's review | Spec 06, "Open items" |
-| `pass_k` moves by 0.050 between runs of the same code. 0.950 passes, 0.900 fails | One more run does not settle it. More cases would | Spec 06 reports the spread |
-| 20 synthetic cases from one author. No second label set, so no kappa | A limit, not a bug | Spec 06 lists it |
-| Each model had 1 eval run. A 1-case difference is inside the noise | Run a model twice or more before a choice | Spec 06, optional comparison |
+| case-13 is missed by almost every model. The ECG label is `unclear` | The label or the case needs the owner's review | Stage 8, evidence page |
+| `pass_k` moves by 0.050 between runs of the same code. 0.950 passes, 0.900 fails | One more run does not settle it. More cases would | Stage 8 reports the spread |
+| 20 synthetic cases from one author. No second label set, so no kappa | A limit, not a bug | Stage 8 lists it |
+| Each model had 1 eval run. A 1-case difference is inside the noise | Run a model twice or more before a choice | Stage 3, model choice |
 | 4 open-model licences are marked `verify:` | Open | Not in the pack |
-| The 2.4 s latency holds for the local route on one machine | Production latency is not measured | Spec 07 marks it `expected` |
+| The 2.4 s latency holds for the local route on one machine | Production latency is not measured | Stage 9 marks it `expected` |
 
 Sources: `docs/model-comparison.md` (findings and limits) and `referral-check/spec/8-evidence.md` (limits).
 
 ## 6. The rebuild: expected against measured
 
-The owner fills the last column after the first run of the pack. All "expected" values are estimates. They come from the block sizes of the first delivery plan (`referral-check/spec/5-delivery-plan.md`) and from the rehearsal (`docs/rehearsal.md`). No pack run has measured them.
+Stage 11 fills the last column after the first run of the pack. All "expected" values are estimates. They come from the block sizes of the first delivery plan (`referral-check/spec/5-delivery-plan.md`) and from the rehearsal (`docs/rehearsal.md`). No pack run has measured them.
 
-| Spec | Expected (min) | Measured (min) |
+| Stage | Expected (min) | Measured (min) |
 |---|---:|---:|
-| 01 Repo and kit | 20, prep | |
-| 02 Brief to requirements | 25, prep | |
-| 03 Decisions (Part A) | 15, prep | |
-| 03 Frame (Part B) | 10 | |
-| 04 Data and labels | 35 | |
-| 05 Core | 40 | |
-| 06 Eval and fix | 25 | |
-| 07 Architecture | 20 | |
-| 08 Guardrails and team | 10 | |
-| 09 Slides and backup | 20 | |
-| 10 Log and export | 10 | |
-| **Preparation** | **60** | |
-| **Clock** | **170, plus a 10-min buffer = 180** | |
+| 0 Preflight | 5 | |
+| 1 Brief to requirements | 15, prep | |
+| 2 Compiled spec | 10, prep | |
+| 3 Regulations, models, timetable | 15, prep | |
+| 4 Repo, harness, CI | 20, prep | |
+| 5 Team DX, design, test plan | 20, prep | |
+| 6 Data and foundations | 35 | |
+| 7 Core checks | 45 | |
+| 8 Eval and one fix | 30 | |
+| 9 Architecture, slides, demo | 30 | |
+| 10 Log, hours, release | 15 | |
+| **Preparation** | **80** | |
+| **Clock** | **155, plus a 25-min buffer = 180** | |
 
 Questions that the measured column answers:
 
 1. Does the clock part fit in 180 min? If not, which spec went over, and was it a gate loop?
-2. How many labels did the owner change in spec 04?
+2. How many cards did code block after 3 failures?
 3. How many gate failures needed a second fix round?
 4. Is the preparation total below the first build's 627 active minutes?
 
 ## 7. Decisions for the next run of the pack
 
 - Keep the order. Requirements before design, data before code, eval before slides.
-- Keep solo mode. Use the delivery team of the kit (`team-build`) only if a spec runs over its box twice.
+- Run pods in waves. Keep one card per PR and 300 changed lines at most.
 - Move any stop-point failure to the cut order. Never cut the eval, the failure, the fallback or the work log.
 - After the first run, replace each "expected" in the outline with the measured value.

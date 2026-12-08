@@ -68,8 +68,8 @@ test-model: ## Opt-in: tests that call a real model (local Ollama)
 test-claude: ## Opt-in: the real claude CLI blocks a PII prompt before the model (costs nothing)
 	$(UV) pytest -m claude -q -p no:xdist $(ARGS)
 
-test-workflows: ## Node tests of the team-run stop module (offline)
-	node --test .claude/workflows/stop.test.js
+test-workflows: ## Node tests of the team-run stop module and the clean-room workflow (offline)
+	node --test .claude/workflows/stop.test.js docs/rebuild/workflow/cleanroom.test.mjs
 
 lint-style: ## Simplified Technical English checks on Markdown (sentence length, paragraphs, vague words, passive)
 	$(UV) python -m devkit_lints.lint_style

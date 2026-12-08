@@ -19,7 +19,7 @@
 | [08-evidence.md](08-evidence.md) | Gate output, eval runs, the shown failure |
 | [09-open-items.md](09-open-items.md) | What stays open |
 
-Related: [../rebuild/00-outline.md](../rebuild/00-outline.md) (the 10-spec rebuild plan).
+Related: [../rebuild/00-outline.md](../rebuild/00-outline.md) (the clean-room rebuild plan: 10 stages and a compare stage).
 
 ## Rules of this report
 

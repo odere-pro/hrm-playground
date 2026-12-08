@@ -1,93 +1,125 @@
 # Rebuild pack: how to run it
 
-**Bottom line:** run specs 01 to 10 in order, each in a fresh Claude Code session in the new repo. Paste the prompt of the spec. Run its gate. Stop when the gate exits 0 and the "done when" list is true. Then go to the next spec.
+**Bottom line:** the owner does stage 0 (preflight) and starts the Workflow `cleanroom.js`. The workflow then runs stages 1 to 10 with no owner stop. It builds `referral-check` again as the public GitHub repo `odere-pro/referral-gap-check`, through small PRs. After the run, the owner runs stage 11 and compares the two builds.
 
-The pack rebuilds `referral-check` from the brief (a Word file, DOCX) in a new local repo. It uses the plugins of `agentic-dev-kit`. The pack holds no code. The kit holds no copy of the pack.
+The pack holds no product code. The sealed input pack holds every value that the first build left to the owner. Thus no stage stops for a decision.
 
-Read [00-outline.md](00-outline.md) first. It shows the story in one table.
+Read [00-outline.md](00-outline.md) first. It shows the 11 stages, the parallel map and the time table.
+
+## The no-stop rule
+
+1. Every owner value comes from the input pack ([inputs.md](inputs.md)): the 17 decisions, the intended purpose, the labels, the frozen test split and the thresholds.
+2. An agent never asks the owner during the run. If a value is not in the pack, the agent writes `[Assumption]`, uses the default of the stage spec and goes on.
+3. The run stops only for 3 causes. Each cause writes the next action in `PROGRESS.md` and prints the command.
+   - A preflight check fails (stage 0).
+   - A commit signature fails. The fix is to unlock 1Password.
+   - The usage window reaches 96 %.
+4. A card that fails 3 times goes to `BLOCKED.md`. The wave goes on without it.
 
 ## What you need
 
 | Item | Use |
 |---|---|
-| Claude Code, with the plugin command `claude plugin` | All specs |
-| `uv` and Python 3.12 | Setup and tests |
-| `gitleaks` | `make secrets` |
-| Ollama with the model `gemma4:e4b-mlx` | The model calls of specs 05, 06 and 09 |
-| The brief DOCX | Spec 02 |
-| The kit at `/Users/aleksandrderechei/Git/agentic-dev-kit` | Spec 01 |
-| The old repo at `/Users/aleksandrderechei/Git/cgm-case-study` (read-only reference) | Values and table shapes. The agent copies no code from it |
-| `~/Git/.env` with `ROUTER_API_KEY` | Only for the optional model comparison in spec 06 |
+| Claude Code with the Workflow tool | Runs `workflow/cleanroom.js` |
+| `gh`, signed in as `odere-pro` | Repo, PRs, CI, merge |
+| 1Password, unlocked, with the SSH signing key | Signed commits |
+| `uv`, Python 3.12, `gitleaks` | Setup and gate |
+| Ollama with `gemma4:e4b-mlx` | The model calls of stages 7 to 9 |
+| The brief DOCX | Copied into the input pack. It never goes into the new repo |
+| The kit `agentic-dev-kit`, tag `v0.3.0` | Every harness part, at project scope |
 
-Never open `.env`. Never print a key. The repo links to `~/Git/.env`, and the gate checks the link only.
+Do not read `.env` or `~/Git/.env`. The run uses only the fake model in CI. The local model needs no key.
 
-## Variables
+## Stage 0: preflight (the only owner step)
 
-| Name | Value | Used in |
-|---|---|---|
-| `DOCX` | Full path of the brief DOCX. Keep the file outside git | Spec 02 |
-| Repo name | `lab-referral-check` (default) | Spec 01 |
-| App folder | `referral-check` | All specs |
+1. Unlock 1Password. Check that a signed commit works in any repo: `git commit --allow-empty --dry-run -S -m test`.
+2. Run `gh auth status`. It must show `odere-pro`.
+3. Run `ollama list`. It must show `gemma4:e4b-mlx`.
+4. Build the input pack: `docs/rebuild/make-input-pack.sh`. It must end with `brief: ok`.
+5. Store the hash of the user settings: `shasum -a 256 ~/.claude/settings.json > ~/Git/cleanroom-inputs/user-scope.sha256`.
+6. Make the empty repo: `mkdir ~/Git/referral-gap-check && git -C ~/Git/referral-gap-check init -b main`.
+7. Write `~/Git/referral-gap-check/.claude/settings.json` with the block below. It adds the kit and its 7 plugins at project scope, and the clean-room deny rules.
+8. Open Claude Code in `~/Git/referral-gap-check`. Run `claude plugin list`. It must show the 7 plugins.
+9. Start the run: give the Workflow tool the `scriptPath` `~/Git/cgm-case-study/docs/rebuild/workflow/cleanroom.js`.
+10. If the run stops, fix the cause that `PROGRESS.md` names. Then start the same script again. It reads `PROGRESS.md` and goes on.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "agentic-dev-kit": { "source": { "source": "github", "repo": "odere-pro/agentic-dev-kit", "ref": "v0.3.0" } }
+  },
+  "enabledPlugins": {
+    "pii-guard@agentic-dev-kit": true,
+    "reg-check@agentic-dev-kit": true,
+    "house-rules@agentic-dev-kit": true,
+    "eval-kit@agentic-dev-kit": true,
+    "work-log@agentic-dev-kit": true,
+    "gateway-guard@agentic-dev-kit": true,
+    "team-build@agentic-dev-kit": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(~/Git/cgm-case-study/**)",
+      "Edit(~/Git/cgm-case-study/**)",
+      "Bash(*cgm-case-study*)",
+      "Read(./.env)",
+      "Read(~/Git/.env)"
+    ]
+  }
+}
+```
+
+The role agents come from `team-build`. Thus the plugins must be active before stage 1, not only from stage 4. The `Read` deny rules also cover `Grep` and `Glob`. The run itself starts from the script path in this repo. No agent reads that path.
 
 ## Run order
 
-| Spec | File | Takes | Gives | Time box (expected) | Owner-only steps |
-|---|---|---|---|---|---|
-| 01 | [01-repo-and-kit.md](01-repo-and-kit.md) | Repo name | Repo, kit, gate | 20 min, prep | Create the repo. Install the plugins |
-| 02 | [02-brief-to-requirements.md](02-brief-to-requirements.md) | `DOCX` | Requirements with IDs | 25 min, prep | Set `DOCX` |
-| 03 | [03-frame.md](03-frame.md) | `02-requirements.md` | Frame, decisions, regulations | 15 min prep + 10 min | Fill 17 decisions. Approve thresholds. Start the clock |
-| 04 | [04-data-and-labels.md](04-data-and-labels.md) | `03-frame.md` | 20 cases, frozen test split | 35 min | Check each label. Freeze |
-| 05 | [05-core.md](05-core.md) | `04-data-and-labels.md` | The check, R-M1 to R-M10 | 40 min | Warm the model |
-| 06 | [06-eval-and-fix.md](06-eval-and-fix.md) | `05-core-trace.md` | Two eval runs, one fix | 25 min | Choose to run other models (optional) |
-| 07 | [07-architecture.md](07-architecture.md) | `06-evidence.md` | Architecture, ADR, regulations | 20 min | Decide the ADR. Confirm the integration assumptions |
-| 08 | [08-guardrails-and-team.md](08-guardrails-and-team.md) | `07-architecture.md` | Part 5 with baselines | 10 min | Read the team advice |
-| 09 | [09-slides-and-backup.md](09-slides-and-backup.md) | `08-guardrails.md` | Slides, demo script | 20 min | Record the demo. Make the PPTX or PDF |
-| 10 | [10-log-and-export.md](10-log-and-export.md) | `09-slides.md` | Log, hours, zip | 10 min | Run `out/commit.sh` |
+| Stage | File | Pods | Box (expected) |
+|---|---|---|---|
+| 0 | This README, "Stage 0" | Owner | 5 min |
+| 1 | [01-brief-to-requirements.md](01-brief-to-requirements.md) | 1 | 15 min, prep |
+| 2 | [02-compiled-spec.md](02-compiled-spec.md) | 1 | 10 min, prep |
+| 3 | [03-regulations-models-timetable.md](03-regulations-models-timetable.md) | 3 | 15 min, prep |
+| 4 | [04-repo-harness-ci.md](04-repo-harness-ci.md) | 1, then 2 | 20 min, prep |
+| 5 | [05-team-design-test-plan.md](05-team-design-test-plan.md) | 3 | 20 min, prep |
+| 6 | [06-data-and-foundations.md](06-data-and-foundations.md) | up to 4 | 35 min |
+| 7 | [07-core-checks.md](07-core-checks.md) | up to 4 | 45 min |
+| 8 | [08-eval-and-fix.md](08-eval-and-fix.md) | 2 | 30 min |
+| 9 | [09-architecture-slides-demo.md](09-architecture-slides-demo.md) | 3 | 30 min |
+| 10 | [10-log-hours-release.md](10-log-hours-release.md) | 1 | 15 min |
+| 11 | [11-compare.md](11-compare.md) | Owner | 30 min, after the run |
 
-The timed part is specs 03 to 10: 170 min plus a 10-min buffer, 180 min in all. Specs 01, 02 and Part A of 03 are preparation. Report them apart, as one honest total (spec 10). All times are expected, not measured.
+## Files of the pack
 
-## How to run one spec
+| File | Holds |
+|---|---|
+| [run-on-another-machine.md](run-on-another-machine.md) | How to copy the pack and the script to a test machine and run there |
+| [inputs.md](inputs.md), `make-input-pack.sh` | The sealed input pack and the script that builds it |
+| [github.md](github.md) | Repo setup, CI, branch rule, PR template, merge rules |
+| [workflow/roles.md](workflow/roles.md) | The role cards: model, job, input, output |
+| [workflow/PROGRESS.template.md](workflow/PROGRESS.template.md) | The state file that a new orchestrator reads |
+| `workflow/cleanroom.js` | The Workflow script |
+| `workflow/dryrun.mjs`, `workflow/cleanroom.test.mjs` | The dry run with stub stages and its tests (`make test-workflows`) |
+| [retrospective.md](retrospective.md) | Why the first build took 711 work min, and what the pack changes |
 
-1. Open a new Claude Code session in the new repo. State lives in files. The session needs no memory of the earlier specs.
-2. Do the owner steps that come before the prompt.
-3. Copy the text of the block "Prompt to paste". Replace `$DOCX` or angle-bracket values. Paste it.
-4. Read the agent output. Do not accept "passed" without the pasted command and its last lines.
-5. Run the gate commands of the spec yourself. Check each line of "Done when".
-6. Run the "Log step" with the real minutes. Check that the row is in the work log.
-7. Go to the next spec. Commit only at the end (spec 10), or earlier when you decide it.
+## Rules that hold in every stage
 
-## When a gate fails
-
-- Allow at most 2 fix rounds for one failure. After that, write the failure in the work log and go on. The first build lost many rounds in loops (source: [retrospective](retrospective.md)).
-- Never lower a threshold to get a pass. The owner owns `eval/thresholds.yaml`.
-- A failed eval threshold is an honest result. Write it in the evidence file (decision S22).
-- If a stop point fails, apply the cut order of the outline.
-
-## Rules that hold in every spec
-
-- Synthetic or public data only. Never real patient data.
+- Synthetic or public data only. Personal-data-shaped text lives only in `data/synthetic/` and `tests/fixtures/`.
 - Every model call goes through the gateway. Code decides. The model only reads language.
 - No content in logs, traces or audit lines.
-- Local git only. No push. No remote. No AI attribution line in a commit.
-- Write documents in Simplified Technical English (STE): bottom line first, sentences of 25 words or less, active voice. Give exact numbers with a source file. Mark a number that no tool measured as `expected`.
-- The gate command of each spec must exit 0 before the next spec starts.
-
-## Models for the work
-
-The kit plan gives each role a model (source: plan Part B). Sonnet builds and writes. Opus writes the design card and decides. Haiku only collects facts.
-
-This pack uses Sonnet for all specs. It suggests Opus for the ADR in spec 07. The choice is the owner's.
+- Write every doc and PR body in Simplified Technical English (STE). Give exact numbers with a source file. Mark a number that no tool measured as `expected`.
+- Brief quotes stay short: 15 words or less each. The DOCX never goes into the repo.
+- No AI attribution line in a commit or a PR body.
 
 ## Word list
 
 | Term | Meaning |
 |---|---|
 | ADR | Architecture decision record: context, options, decision, consequences |
-| EHR | Electronic health record: the doctor's patient system |
-| FHIR, HL7 | Standards to exchange health data |
+| Card | One task: 1 requirement ID or 1 doc, 300 changed lines at most, its files listed |
+| Pod | 1 builder plus 1 QA agent on one card, one branch, one PR |
+| Wave | The pods that run at the same time. No 2 cards of a wave share a file |
+| Gate | The command that must exit 0 before work goes on |
 | GP | General practitioner: the doctor who writes the referral |
 | NFR | Non-functional requirement: speed, security, cost, availability |
 | PDL | Patientdatalagen: the Swedish patient data act |
-| QA/RA | Quality and regulatory affairs: the people who confirm regulation questions |
-| Gate | The command that must exit 0 before work goes on |
 | `degraded` | The check ran without the model. The result says so |

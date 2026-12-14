@@ -72,12 +72,12 @@ def lines(env: dict[str, str], have: set[str] | None, which: Callable[[str], str
 
 
 def audit_key_line(env: dict[str, str]) -> str:
-    """refcheck refuses to check without the audit key (exit 3), so say how to set it. Never print the value."""
+    """Audit lines need the audit key, so say how to set it. Never print the value."""
     if env.get(AUDIT_KEY):
         return f"ok  {AUDIT_KEY} set (value not shown; keys the patient hash in audit lines)"
     return (
-        f"no  {AUDIT_KEY} not set; `make run` sets a throwaway key. "
-        f'Other commands exit 3 without it: export {AUDIT_KEY}="$(openssl rand -hex 32)"'
+        f"no  {AUDIT_KEY} not set; commands that write audit lines exit 3 without it. "
+        f'Set it: export {AUDIT_KEY}="$(openssl rand -hex 32)"'
     )
 
 

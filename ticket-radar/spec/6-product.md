@@ -23,7 +23,7 @@
 | Area | Requirement | Source | Question for the owner |
 |---|---|---|---|
 | Data protection | Scrub first; gateway only; no raw text stored | target | – |
-| Latency | Signature < 1 min after ticket; alert < 5 min after threshold | measured in the dress rehearsal, local `gemma4:e4b-mlx`, n = 25 calls: p50 0.47 s, p95 0.64 s; first cold call 1.65 s ([rehearsal](../../docs/rehearsal.md)) | Gateway owner: what is the p95 latency for a 430-token call? |
+| Latency | Signature < 1 min after ticket; alert < 5 min after threshold | measured in the dress rehearsal, local `gemma4:e4b-mlx`, n = 25 calls: p50 0.47 s, p95 0.64 s; first cold call 1.65 s | Gateway owner: what is the p95 latency for a 430-token call? |
 | Throughput | 1,000 tickets/hour peak | assumption | Gateway owner: what rate limit per tenant? Support lead: what is the real peak per hour? |
 | Availability | Keyword mode; queue with replay; no ticket lost | target | – |
 | Cost | One small call per ticket, about $0.000029 (below) | measured tokens, list price | Gateway owner: what is the price per 1M tokens, and who pays? |

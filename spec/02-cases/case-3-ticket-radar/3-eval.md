@@ -10,7 +10,7 @@ Use a second, held-out stream with other incidents if time allows. Three inciden
 
 ## Part B. Labelled cases
 
-| Case type | Full | 3 h | Tests |
+| Case type | Full | Prototype | Tests |
 |---|---:|---:|---|
 | Pairs: same incident, other words | 6 | 4 | Grouping recall |
 | Pairs: same module, different bug (lab display vs lab printing) | 6 | 4 | Over-merging |

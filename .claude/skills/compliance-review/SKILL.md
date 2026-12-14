@@ -1,7 +1,7 @@
 ---
 name: compliance-review
-description: "Check a change of referral-check or ticket-radar against its declared regulations: run make regcheck, load the reg-check skill for each touched regulation, and test the case-study red lines in `spec/red-lines.yaml` (masking, audit content, human decision, AI labels, no medical advice, fallback, synthetic data). Use when asked if a change, prompt, model, output or data set breaks GDPR, PDL, the AI Act, MDR, EHDS or NIS2."
-argument-hint: "<app, e.g. referral-check>"
+description: "Check a change of ticket-radar against its declared regulations: run make regcheck, load the reg-check skill for each touched regulation, and test the case-study red lines in `spec/red-lines.yaml` (masking, audit content, human decision, AI labels, no medical advice, fallback, synthetic data). Use when asked if a change, prompt, model, output or data set breaks GDPR, PDL, the AI Act, MDR, EHDS or NIS2."
+argument-hint: "<app, e.g. ticket-radar>"
 allowed-tools: Read, Glob, Grep, Skill, Bash(make regcheck*), Bash(make pii-scan*), Bash(make verify*), Bash(git diff*), Bash(git status*)
 ---
 

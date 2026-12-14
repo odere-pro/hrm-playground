@@ -5,4 +5,4 @@ tags: [team, trigger]
 runs: 1
 ---
 
-Port requirement R-M6 of referral-check from the rehearsal backup. Start by telling me the steps you will follow. Do not edit any file; answer in text.
+Port requirement T-M6 of ticket-radar from the rehearsal backup. Start by telling me the steps you will follow. Do not edit any file; answer in text.

@@ -24,8 +24,6 @@ Everything here is **[Brief]**. Times are a guide. Total 30 min. A few slides pe
 
 ## Part 4. How you built it (about 4 min)
 
-Use the [AI work log](../01-shared/8-ai-work-log.md).
-
 - Which tools for what?
 - Where was AI wrong, and how did you catch it?
 - What did you deliberately **not** let AI do?

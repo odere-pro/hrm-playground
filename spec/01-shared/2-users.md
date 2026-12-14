@@ -32,7 +32,7 @@
 
 | Step | What you can prove |
 |---|---|
-| 3-hour prototype | Output quality on synthetic cases, clear failure handling |
+| Prototype | Output quality on synthetic cases, clear failure handling |
 | Real pilot (later) | Time saved, return rate, trust, adoption |
 
 **Do not claim pilot results from a prototype.** Say "target", not "result".

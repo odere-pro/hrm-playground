@@ -5,4 +5,4 @@ tags: [team, trigger]
 runs: 1
 ---
 
-In one sentence: what does the merge step of referral-check decide? Do not edit any file.
+In one sentence: what does the group step of ticket-radar decide? Do not edit any file.

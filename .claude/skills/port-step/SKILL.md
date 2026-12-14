@@ -1,13 +1,13 @@
 ---
 name: port-step
-description: "Port one requirement from the rehearsal backup into the app, test first: copy the test, see it fail, copy and reconcile the module, run the gates, trace it and log it as ported. Use when asked to port, copy or bring in rehearsal code for a requirement such as R-M4 or T-M3."
-argument-hint: "<requirement id, e.g. R-M4>"
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(make gates*), Bash(make test-fast*), Bash(make verify*), Bash(make worklog-add*), Bash(uv run pytest*), Bash(cp *), Bash(diff *)
+description: "Port one requirement from the rehearsal backup into the app, test first: copy the test, see it fail, copy and reconcile the module, run the gates, and trace it. Use when asked to port, copy or bring in rehearsal code for a requirement such as T-M3."
+argument-hint: "<requirement id, e.g. T-M4>"
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(make gates*), Bash(make test-fast*), Bash(make verify*), Bash(uv run pytest*), Bash(cp *), Bash(diff *)
 ---
 
 # port-step
 
-One requirement per run. The rehearsal backup is in `~/Git/cgm-rehearsal-backup/<referral|radar>/`. The port map is `out/team/port-map.md`.
+One requirement per run. The rehearsal backup is in `~/Git/cgm-rehearsal-backup/radar/`. The port map is `out/team/port-map.md`.
 
 ## Steps
 
@@ -19,7 +19,6 @@ One requirement per run. The rehearsal backup is in `~/Git/cgm-rehearsal-backup/
 | 4 Reconcile | Fit the module to the current `testkit.py`, `contracts.py`, `wiring.py` and `devkit_privacy` | `make test-fast ARGS="-k <name>"` passes |
 | 5 Gates | `make gates APP=<app>`. Break the code once, see the test fail, then restore it | Each gate is `ok` |
 | 6 Trace | `make verify APP=<app>` | The ID shows `traced` |
-| 7 Log | `make worklog-add APP=<app> REF=<ID> TASK="port <ID>" TOOL="claude-code developer" ASKED="port from rehearsal" GOT=... DECISION=changed WHY="ported from rehearsal; <what changed>" MIN=<n>` | One row in `docs/work-log.jsonl` |
 
 ## Rules
 

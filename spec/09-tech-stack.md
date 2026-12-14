@@ -48,7 +48,7 @@
 
 | Option | Why not |
 |---|---|
-| LangGraph / LangChain (your template) | Graphs and agents not needed; heavy; 3 h |
+| LangGraph / LangChain (your template) | Graphs and agents not needed; heavy |
 | LiteLLM | PydanticAI already switches models; one less layer |
 | Instructor, Outlines | Structured output only; PydanticAI covers it plus fallback and traces |
 | Guardrails AI, NeMo Guardrails | Heavy; our guards are plain code and testable |

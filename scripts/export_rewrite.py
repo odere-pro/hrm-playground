@@ -1,6 +1,6 @@
 """Rewrite a staged export so it runs alone: one app, and the kit vendored at `vendor/agentic-dev-kit`.
 
-Usage: python scripts/export_rewrite.py --dest DIR --app referral-check
+Usage: python scripts/export_rewrite.py --dest DIR --app ticket-radar
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-APPS = {"referral-check": "refcheck", "ticket-radar": "radar"}
+APPS = {"ticket-radar": "radar"}
 VENDOR = "vendor/agentic-dev-kit"
 VENDOR_PATHS = {"pyproject.toml": VENDOR, "shared/pyproject.toml": f"../{VENDOR}"}
 KIT_SOURCE = re.compile(r"^agentic-dev-kit\s*=\s*\{[^}]*\}$", flags=re.M)
@@ -29,9 +29,9 @@ def _drop_items(text: str, names: list[str]) -> str:
 
 
 def rewrite_toml(rel: str, text: str, app: str) -> str:
-    """Drop the other app from a TOML file and point the kit at the vendored copy."""
-    other = next(a for a in APPS if a != app)
-    text = _drop_items(text, [other, f"{other}/src", APPS[other]])
+    """Drop any other app from a TOML file and point the kit at the vendored copy."""
+    for other in (a for a in APPS if a != app):
+        text = _drop_items(text, [other, f"{other}/src", APPS[other]])
     if rel in VENDOR_PATHS:
         source = f'agentic-dev-kit = {{ path = "{VENDOR_PATHS[rel]}", editable = true }}'
         text = KIT_SOURCE.sub(source, text, count=1)
@@ -42,10 +42,10 @@ def rewrite_toml(rel: str, text: str, app: str) -> str:
 
 
 def rewrite_makefile(text: str, app: str) -> str:
-    """Drop Makefile recipe lines that run a target for the other app only. Help text stays."""
-    other = next(a for a in APPS if a != app)
+    """Drop Makefile recipe lines that run a target for another app only. Help text stays."""
+    others = [a for a in APPS if a != app]
     lines = text.splitlines(keepends=True)
-    return "".join(line for line in lines if not (line.startswith("\t") and f"APP={other}" in line))
+    return "".join(line for line in lines if not (line.startswith("\t") and any(f"APP={o}" in line for o in others)))
 
 
 def rewrite(dest: Path, app: str) -> list[str]:

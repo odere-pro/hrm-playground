@@ -1,6 +1,6 @@
 # 9. Decide before build
 
-**Bottom line:** the owner decides the values below before the 180 min clock starts. The spec does not fix them yet. The rehearsal agent had to guess each one. The guesses are not decisions. Do not build from a row with an empty "Decision" cell.
+**Bottom line:** the owner decides the values below before the build starts. The spec does not fix them yet. The rehearsal agent had to guess each one. The guesses are not decisions. Do not build from a row with an empty "Decision" cell.
 
 | # | Requirement | Question | Rehearsal guess (not decided) | Decision |
 |---|---|---|---|---|

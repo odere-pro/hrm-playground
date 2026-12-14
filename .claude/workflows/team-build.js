@@ -26,15 +26,15 @@ function stopDecision(stop, approvals) {
   return { proceed: false, status: `waiting for owner: ${stop}`, approval: null }
 }
 
-async function passStop(stop, approvals, worklogAdd) {
+async function passStop(stop, approvals, record) {
   const decision = stopDecision(stop, approvals)
-  if (decision.proceed) await worklogAdd(decision.approval)
+  if (decision.proceed) await record(decision.approval)
   return decision
 }
 
 const A = args || {}
 const MODE = A.mode || 'build'
-const APP = A.app || 'referral-check'
+const APP = A.app || 'ticket-radar'
 const TASKS = A.tasks || 'TODO.md'
 const MAX_ROUNDS = A.maxRounds || 30
 const SMOKE = MODE === 'smoke'
@@ -42,7 +42,7 @@ const APPROVALS = A.approvals || []
 const RESUMED = !!A.resumed
 const CLOSE_OUT = !!A.closeOut
 const EVAL_RULE = CLOSE_OUT
-  ? 'Owner decision 2026-12-07 (close-out): every task in the task file must close, the eval lane too. Cut each new follow-up unless it fixes a failed AC or a broken command; other new work goes to FUTURE-PLANS.md.'
+  ? 'Owner decision 2026-12-07 (close-out): every task in the task file must close, the eval lane too. Cut each new follow-up unless it fixes a failed AC or a broken command; other new work goes to TODO.md.'
   : 'Owner decision 2026-12-07: evals are optional. They run async and never block a task. Cut each new eval follow-up unless it fixes a broken command.'
 const isOptional = t => !CLOSE_OUT && (t.lane === 'eval' || /optional/i.test(t.title || ''))
 const stats = { runs: 0, handovers: 0, sendbacks: 0, rounds: 0, blocked: 0, followups_added: 0, sync_rounds: 0, unresolved: 0 }
@@ -59,7 +59,7 @@ const FOLLOW = { type: 'array', items: { type: 'object', properties: { title: { 
 const TASK = { type: 'object', properties: { id: { type: 'string' }, lane: { type: 'string', enum: ['code', 'docs', 'qa', 'eval'] }, phase: { type: 'string' }, title: { type: 'string' }, spec: { type: 'string' }, ac: STRS }, required: ['id', 'lane', 'phase', 'title', 'spec', 'ac'] }
 const BUILD = S({ done: { type: 'boolean' }, summary: { type: 'string' }, files: STRS, follow_ups: FOLLOW }, ['done', 'summary', 'files', 'follow_ups'])
 const QA = S({ pass: { type: 'boolean' }, failures: { type: 'array', items: { type: 'object', properties: { ac: { type: 'string' }, command: { type: 'string' }, tail: { type: 'string' }, fix: { type: 'string' } }, required: ['ac', 'fix'] } }, needs_tester: { type: 'boolean' } }, ['pass', 'failures'])
-const ORCH = S({ finished: { type: 'boolean' }, blocked_on_owner: { type: 'string' }, next: { type: 'array', items: TASK }, closed_phases: STRS, open_count: { type: 'number' }, clock_minutes: { type: 'number' } }, ['finished', 'next', 'open_count'])
+const ORCH = S({ finished: { type: 'boolean' }, blocked_on_owner: { type: 'string' }, next: { type: 'array', items: TASK }, closed_phases: STRS, open_count: { type: 'number' } }, ['finished', 'next', 'open_count'])
 const REVIEW = S({ ok: { type: 'boolean' }, issues: STRS, follow_ups: FOLLOW, checked: STRS }, ['ok', 'issues', 'follow_ups'])
 const TRIAGE = S({ decisions: { type: 'array', items: { type: 'object', properties: { item: { type: 'string' }, action: { type: 'string', enum: ['add', 'cut', 'split', 'keep'] }, reason: { type: 'string' }, lane: { type: 'string' }, ac: STRS }, required: ['item', 'action', 'reason'] } } }, ['decisions'])
 const SYNC = S({ agree: { type: 'boolean' }, objections: { type: 'array', items: { type: 'object', properties: { item: { type: 'string' }, issue: { type: 'string' }, fix: { type: 'string' } }, required: ['item', 'issue', 'fix'] } } }, ['agree', 'objections'])
@@ -144,13 +144,10 @@ async function triage(itemsIn, why) {
   return out
 }
 
-const WORKLOG_ROW = S({ done: { type: 'boolean' } }, ['done'])
-const worklogAdd = approval => run('orchestrator',
-  `Run make worklog-add APP=${APP} REF=CORE TASK="owner approval: ${approval.stop}" TOOL="team-build" ASKED="stop" GOT="approved by ${approval.person}" DECISION=kept WHY="owner stop passed" MIN=0. Return done: true.`,
-  WORKLOG_ROW, `worklog:${approval.stop}`, 'Plan')
+const recordApproval = async approval => log(`owner approval: ${approval.stop}`)
 const atStop = async stop => {
   if (SMOKE) return null
-  const d = await passStop(stop, APPROVALS, worklogAdd)
+  const d = await passStop(stop, APPROVALS, recordApproval)
   return d.proceed ? null : { status: d.status, stats }
 }
 
@@ -177,31 +174,29 @@ if (planStop) return planStop
 
 let results = []
 let accepted = []
-let cutNote = ''
-const fired = new Set()
 let status = 'stopped'
 for (let round = 0; round < MAX_ROUNDS; round++) {
   stats.rounds++
   phase('Build')
   const o = await run('orchestrator',
     `Update ${TASKS} and pick the next tasks.\n` +
-    (planNote ? planNote + '\n' : '') + (cutNote ? cutNote + '\n' : '') +
+    (planNote ? planNote + '\n' : '') +
     `Results of the last round: ${JSON.stringify(results.map(r => ({ id: r.id, done: r.done, blocked: r.blocked || null })))}\n` +
     `Accepted follow-ups (add each as a new task): ${JSON.stringify(accepted)}\n` +
     `Steps: remove each done task; keep a blocked task and write its failures under it; add the accepted follow-ups; pick at most one ready task per lane (code, docs, qa, eval). ${EVAL_RULE} ${CLOSE_OUT ? 'open_count counts every open task. Set finished: true only when the task file holds no open task. Lane eval runs only when no other lane has a ready task. ' : 'Tasks in lane eval and owner tasks are optional: open_count counts only the other tasks, and set finished: true when only optional or owner tasks remain. '}A task is ready when each task it waits on is gone from the file. ` +
-    (SMOKE ? 'Do not run make. Set clock_minutes to 0. ' : `Run make time-mark NOTE="<id> start" for each picked task. Run make worklog-status APP=${APP} and set clock_minutes (0 if the clock is not started). `) +
+    (SMOKE ? 'Do not run make. ' : '') +
     `Return closed_phases: each phase that had tasks before this update and has none now. If a ready task waits on an owner step, say so in blocked_on_owner.`,
     ORCH, 'orchestrator', 'Build')
-  planNote = ''; cutNote = ''; accepted = []
+  planNote = ''; accepted = []
   if (!o) { status = 'orchestrator failed'; break }
   let reviewFollow = []
   if (o.closed_phases && o.closed_phases.length) {
-    const done = results.filter(r => r.done).map(r => `${r.id}: ${r.summary}`).join('\n') || '(see the work log)'
+    const done = results.filter(r => r.done).map(r => `${r.id}: ${r.summary}`).join('\n') || '(none)'
     const ask = `Review the closed phase(s) ${o.closed_phases.join(', ')}. Done tasks of the last round:\n${done}`
     const [pm, em, co] = await parallel([
-      () => run('product-manager', `${ask}\nCheck product fit for the GP, the clinic and the assessors, and that each AC was met.` + (SMOKE ? ' SMOKE: propose exactly one follow-up: delete out/team/smoke/hello.txt (lane docs, AC: the file does not exist).' : ''), REVIEW, 'pm:review', 'Review'),
+      () => run('product-manager', `${ask}\nCheck product fit for support, engineering, QA/RA and the assessors, and that each AC was met.` + (SMOKE ? ' SMOKE: propose exactly one follow-up: delete out/team/smoke/hello.txt (lane docs, AC: the file does not exist).' : ''), REVIEW, 'pm:review', 'Review'),
       () => run('engineering-manager', `${ask}\nCheck design drift against the architecture, the ADRs and the hard rules.` + (SMOKE ? ' SMOKE: propose no follow-up.' : ''), REVIEW, 'em:review', 'Review'),
-      () => run('compliance-officer', `${ask}\nUse the compliance-review skill. Check the declared regulations and the red lines CL-1 to CL-9. Give each broken red line as a follow-up with its fix as the AC.` + (SMOKE ? ' SMOKE: do not run make; propose no follow-up.' : ''), REVIEW, 'compliance:review', 'Review'),
+      () => run('compliance-officer', `${ask}\nUse the compliance-review skill. Check the declared regulations and the red lines in ${APP}/spec/red-lines.yaml when the file exists. Give each broken red line as a follow-up with its fix as the AC.` + (SMOKE ? ' SMOKE: do not run make; propose no follow-up.' : ''), REVIEW, 'compliance:review', 'Review'),
     ])
     reviewFollow = [].concat(pm ? pm.follow_ups : [], em ? em.follow_ups : [], co ? co.follow_ups : [])
   }
@@ -218,14 +213,6 @@ for (let round = 0; round < MAX_ROUNDS; round++) {
     stats.followups_added += accepted.length
     if (accepted.length) { results = []; log(`review added ${accepted.length} follow-ups; loop goes on`); continue }
     status = 'finished'; break
-  }
-  for (const m of [110, 85, 45]) {
-    if (o.clock_minutes >= m && !fired.has(m)) {
-      [45, 85, 110].filter(x => x <= m).forEach(x => fired.add(x))
-      fired.add(m)
-      const d = await triage([{ item: `Stop point at ${m} of 180 minutes; ${o.open_count} tasks open`, open_tasks: o.next.map(t => t.id) }], `time box: use the cut order in ${APP}/spec/5-delivery-plan.md`)
-      cutNote = `PM cut decisions at ${m} min: ${JSON.stringify(d)}`
-    }
   }
   if (!o.next.length) {
     if (reviewFollow.length) {

@@ -13,8 +13,8 @@ export function stopDecision(stop, approvals) {
   return { proceed: false, status: `waiting for owner: ${stop}`, approval: null }
 }
 
-export async function passStop(stop, approvals, worklogAdd) {
+export async function passStop(stop, approvals, record) {
   const decision = stopDecision(stop, approvals)
-  if (decision.proceed) await worklogAdd(decision.approval)
+  if (decision.proceed) await record(decision.approval)
   return decision
 }

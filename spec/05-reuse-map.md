@@ -1,6 +1,6 @@
 # Reuse map: what to take from `~/Git`
 
-**[Design]** Scanned 2026-12-02, read-only, ~20 projects. All are your own code (personal remotes, personal commit emails, no employer names). Say in the AI work log that you reused your own earlier code, and roughly how much.
+**[Design]** Scanned 2026-12-02, read-only, ~20 projects. All are your own code (personal remotes, personal commit emails, no employer names). Say in the presentation that you reused your own earlier code, and roughly how much.
 
 ## Verdict per project
 
@@ -12,7 +12,7 @@
 | `weekly-engineering-digest-agent` (TS) | Port data + rules | 32 injection attacks with held-out split; injection regex rules |
 | Labs (`sectioning-voting`, `judge-kappa`, `ollama-fallback`, `cost-gate`, `prompt-versioning`) | Copy small helpers | Plain Python, 26–135 lines each |
 | `agent-orchestration` | Skip | Older copy of `agent-playground` |
-| `template-langgraph`, other labs | Ideas only | LangChain stack too heavy for 3 h |
+| `template-langgraph`, other labs | Ideas only | LangChain stack too heavy for a small prototype |
 
 ## Shared building blocks
 
@@ -86,5 +86,5 @@ Lab results come mostly from **scripted fakes** (injection 1.00 → 0.00, kappa 
 - Lab model results used gemma3, which is **no longer installed**. Use today's measured numbers (`gemma4:e4b-mlx`, `qwen3.5:4b`), which go into each app's `spec/8-evidence.md`.
 - `budget-buddy` holds real encrypted finance data. Copy only `scripts/eval_metrics.py` and docs; never its `inbox/`, `out/`, `.enc` files. Separately: 2 files under its git-ignored `inbox/` or `out/` are tracked. Check them.
 - Trust order: `ocr-reader` and `budget-buddy` (well tested, your call) → labs (small, mostly tested with fakes) → `agent-playground` (wild card, ideas only).
-- `agent-playground` and `budget-buddy` have no licence file. Fine for your own use; say "own earlier work" in the work log.
+- `agent-playground` and `budget-buddy` have no licence file. Fine for your own use; say "own earlier work" in the presentation.
 - Copying saves ~60–90 min of building, but each copied file still needs its tests copied and run here.

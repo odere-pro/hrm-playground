@@ -2,7 +2,7 @@
 
 All **[Design]**, inside the brief's 15–30 cases.
 
-| Case type | Full | 3 h | Tests |
+| Case type | Full | Prototype | Tests |
 |---|---:|---:|---|
 | Complete | 4 | 4 | False alarms |
 | One element missing | 6 | 4 | Basic recall |
@@ -15,7 +15,7 @@ All **[Design]**, inside the brief's 15–30 cases.
 | Swedish/English mix, abbreviations | 2 | 1 | Language |
 | **Total** | **24** | **20** | |
 
-Full = 3 specialties. 3 h = cardiology only. Hold out 5 of the 20. Label **every required element** in every case.
+Full = 3 specialties. Prototype = cardiology only. Hold out 5 of the 20. Label **every required element** in every case.
 
 ## Metrics
 

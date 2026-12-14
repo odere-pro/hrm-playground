@@ -1,24 +1,6 @@
 # Aspect × case alignment
 
-**[Design]** How each of the 13 aspects ([07-aspects](07-aspects.md)) shows up in the two picked cases. IDs point to each app's `spec/2-requirements.md`. "Proof" is how the prototype shows it in 3 h. "Gap" is what stays a claim.
-
-## Referral check
-
-| # | Aspect | How it shows up | Prototype does | Proof | Gap |
-|---|---|---|---|---|---|
-| 1 | Security | Free text from a GP is untrusted; patient data in flow | Gateway allowlist; model has no tools; injection case | R-M6, R-M12; eval tag `adversarial` | No login, no TLS (local) |
-| 2 | Compliance | GDPR, PDL, AI Act, MDR scope, EHDS | `regulations.yaml`; intended purpose in README; audit line per check | `make regcheck APP=referral-check` | DPIA and QA/RA sign-off are paper |
-| 3 | PII | Name, personnummer, address in referral | Mask before model; gateway refuses unmasked text | R-M4; planted PII test | Names only from a list |
-| 4 | Frictionless | GP must not lose time | One command; never blocks send | R-M9; demo step 4 | Real EHR launch not built; `make demo` is planned, not built |
-| 5 | Great UX | Evidence beside each finding; few findings | Web page: finding, quote, dismiss, send anyway | R-S1; demo | No real users tested |
-| 6 | Simple use | One input, one list out | CLI + page; stable error codes | R-M8 | – |
-| 7 | Evals | Per-element labels are objective | 20 cases × 5 runs, held out 5, rules-only baseline | R-M11; `eval/RESULTS.md`; kappa with a second label set | Synthetic text, one labeller |
-| 8 | Observability | Latency, degraded rate, model + prompt version | Audit JSONL + OTel spans, no content | R-M10; `make cost` (tokens, cost, p50/p95) | No dashboard |
-| 9 | Fallbacks | Gateway down must not block the GP | FallbackModel → rules-only card, labelled | R-M9; AI-off test | – |
-| 10 | Model switch | Local now, Gateway later | `models.yaml` route switch | Run eval on 2 routes | Gateway is simulated |
-| 11 | Model per use case | Extraction only | Ladder: local e4b → Mistral Small → gpt-oss-120b | Eval per model, cost per success | Small samples |
-| 12 | Agents | None in the app (by design) | One bounded call per referral | ADR-001 | – |
-| 13 | Prompts + guardrails | Negation, implied meaning, injection | `extract@v1.md`; fence; schema; quote check; rules decide | Quote validity before/after validator | – |
+**[Design]** How each of the 13 aspects ([07-aspects](07-aspects.md)) shows up in the picked case. IDs point to each app's `spec/2-requirements.md`. "Proof" is how the prototype shows it. "Gap" is what stays a claim.
 
 ## Ticket radar
 

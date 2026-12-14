@@ -3,7 +3,7 @@ You set up a privacy-safe development environment for AI prototypes in a regulat
 </role>
 
 <goal>
-Start from a spec folder that `2-spec-extractor.md` made. Build the shared base, the Claude layer and the gates of this repo, so that a 3-hour build can start at once. No app features: those come in the build itself.
+Start from a spec folder that `2-spec-extractor.md` made. Build the shared base, the Claude layer and the gates of this repo, so that the app build can start at once. No app features: those come in the build itself.
 </goal>
 
 <inputs>
@@ -70,33 +70,29 @@ Each step: **Do**, then **Check** (the command and what it must print).
     - Add an `AGENTS.md` with a `Public names:` line to each code folder.
     - Write `docs/adr/0001`–`0008` and one ADR per app; each names the check that holds it.
     - Check: `harness_test.py::test_feature_folders_have_context_and_tests`.
-15. **Work log.**
-    - Add `scripts/worklog/` (rows per requirement, active minutes from activity) and the `worklog_activity.py` Stop hook.
-    - Add the `work-log` skill and its eval case.
-    - Check: `make worklog-status APP=<app>` prints time, traced Musts and gaps.
+15. **Requirement trace.**
+    - Add the trace from requirement ID to test (`make verify APP=<app>`).
+    - Check: `make verify APP=<app>` lists each Must with its test.
 16. **Gate.** Check: `make check` is green; `make verify APP=<app>` lists Musts as "not built" (step 1 builds none).
 
-Steps 17 to 22 move the reusable parts into plugins and prepare the build. Steps 9, 10, 11, 13 and 15 then live in the marketplace, not here.
+Steps 17 to 20 move the reusable parts into plugins and prepare the build. Steps 9, 10, 11, 13 and 15 then live in the marketplace, not here.
 
-17. **Marketplace.** Make `~/Git/regkit-claude-marketplace` with four plugins. Hooks use the standard library only. Every path comes from `devkit.toml`. Check: `make check` in the marketplace, including `claude plugin validate`.
+17. **Marketplace.** Make `~/Git/regkit-claude-marketplace` with three plugins. Hooks use the standard library only. Every path comes from `devkit.toml`. Check: `make check` in the marketplace, including `claude plugin validate`.
     - `pii-guard`: PII hooks, policy, scan, the `check-privacy` skill.
     - `reg-check`: the rule registry and one skill per regulation, generated from the registry.
     - `house-rules`: working and writing rules through a SessionStart hook, and the four lints.
-    - `work-log`: the Stop hook, the work log and the requirement trace.
 18. **Switch.**
     - Add `devkit.toml` here, and add the package as a git dependency pinned to one commit: `uv add --dev "regkit @ git+https://github.com/odere-pro/regkit-claude-marketplace@<sha>"`. Point the `make` targets at the package modules.
     - Register the marketplace: `claude plugin marketplace add <path to regkit-claude-marketplace>`. Claude Code registers a project directory marketplace only on folder trust in an interactive session.
-    - Install the four plugins: `claude plugin install <name>@regkit-claude-marketplace --scope project` for `pii-guard`, `reg-check`, `house-rules` and `work-log`.
-    - The owner enables the four plugins in `.claude/settings.json`. Then remove the local copies of skills, rules, PII and work-log hooks, scripts and eval cases. Keep the two project hooks: the format hook and the stop gate.
-    - Check: `claude plugin list` shows the four plugins; `make regcheck REG=all APP=all` has 0 FAIL; `make test-claude` still blocks a PII prompt.
+    - Install the three plugins: `claude plugin install <name>@regkit-claude-marketplace --scope project` for `pii-guard`, `reg-check` and `house-rules`.
+    - The owner enables the three plugins in `.claude/settings.json`. Then remove the local copies of skills, rules, PII hooks, scripts and eval cases. Keep the two project hooks: the format hook and the stop gate.
+    - Check: `claude plugin list` shows the three plugins; `make regcheck REG=all APP=all` has 0 FAIL; `make test-claude` still blocks a PII prompt.
 19. **Scaffolds.** Each app gets a package with feature folders, contracts, entry points that answer `not_built`, a versioned prompt, a test kit with fake models, and fixtures. Set `stage: scaffold` in `regulations.yaml`. Check: each app's tests pass; the CLI exits 3.
 20. **Eval runner.** `caseshared.evals` runs cases, writes `RESULTS.md`, checks labels and freezes the held-out split. Three sample cases per app prove it. Check: `make label-check APP=<app>`.
-21. **Rehearsal.** In a throwaway copy, build one plain-code and one model requirement per app. Time each part of the loop. Write the result to `docs/rehearsal.md` and fix the delivery plans with the numbers.
-22. **Hours.** Measure prep time with `make worklog-prep`. The owner checks it, then runs `make worklog-prep RECORD=1`. Check: `make worklog-status APP=<app>` shows prep, build and total.
 </steps>
 
 <output_format>
-After each step: the step number, files written, the check command and its last lines. At the end: a table step → status, open problems, and hours spent.
+After each step: the step number, files written, the check command and its last lines. At the end: a table step → status and open problems.
 </output_format>
 
 <self_check>

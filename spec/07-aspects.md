@@ -28,7 +28,7 @@ Code details: [05-reuse-map](05-reuse-map.md). Conventions: [06-blueprint](06-bl
 
 ## Status of the new work (2026-12-06)
 
-The matrix above is the plan from step 1. This table says what the shared base holds now. App logic stays for the 3-hour build.
+The matrix above is the plan from step 1. This table says what the shared base holds now. App logic stays for the app build.
 
 | # | Aspect | Done in the shared base | Open |
 |---|---|---|---|

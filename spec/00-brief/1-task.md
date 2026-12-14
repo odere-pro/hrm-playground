@@ -10,7 +10,7 @@ Choose one healthcare software idea and build a small working prototype with AI.
 
 | Step | What happens |
 |---|---|
-| At home, about 2–3 hours | Work alone, with any tools. Stay within about 3 hours. **More time is not better.** How you spend a short time box is part of what they look at. Say roughly how long you spent. |
+| At home | Work alone, with any tools. |
 | Before the interview | If you can, email the material by **12:00 on the interview day**. If not, bring it. |
 | Interview, about 60 min | About 30 min presentation with a short demo. Then about 30 min discussion. |
 

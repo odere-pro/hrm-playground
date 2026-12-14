@@ -2,7 +2,7 @@
 
 All **[Design]**. Synthetic patient-shifts, each with 4–15 notes, a gold list of **critical items** and **forbidden claims**.
 
-| Case type | Full | 3 h | Tests |
+| Case type | Full | Prototype | Tests |
 |---|---:|---:|---|
 | Routine, stable | 4 | 2 | Short, no invented worry |
 | Abnormal vitals hidden mid-shift | 3 | 3 | Critical recall |

@@ -2,12 +2,11 @@
 
 ## Goal
 
-Prepare a 3-hour tech-lead case study for a regulated health-software company. Two candidate prototypes share one base:
+Prepare a tech-lead case study for a regulated health-software company. The app is built on a shared base:
 
-- **`referral-check/`:** lists what a GP referral misses, with evidence. The GP decides.
 - **`ticket-radar/`:** groups support tickets after a release and raises an alert a person confirms.
 
-One is submitted. Brief: `spec/Case Tech Lead.docx`. Decided context: `spec/05-…` to `spec/10-…`.
+The first candidate, the referral check, is done and lives in its own repo, `odere-pro/acme-reference-check` on GitHub. Brief: `spec/Case Tech Lead.docx`. Decided context: `spec/05-…` to `spec/10-…`.
 
 ## Context layers (read only what the task needs)
 
@@ -17,7 +16,7 @@ One is submitted. Brief: `spec/Case Tech Lead.docx`. Decided context: `spec/05-�
 | L1 | `house-rules` plugin rules `working.md` and `writing.md` (added at session start); `.claude/rules/*.md` | always; when you edit files their `paths` match |
 | L2 | `shared/AGENTS.md`, `<app>/AGENTS.md` | you work in that folder |
 | L3 | `<app>/spec/*.md`, `spec/0x-*.md` | you need a requirement, a decision or a number |
-| L4 | `.claude/skills/*`; plugin skills `reg-check:*`, `pii-guard:check-privacy`, `work-log:work-log` | the task matches a skill description |
+| L4 | `.claude/skills/*`; plugin skills `reg-check:*`, `pii-guard:check-privacy` | the task matches a skill description |
 
 ## Hard rules
 
@@ -36,18 +35,17 @@ One is submitted. Brief: `spec/Case Tech Lead.docx`. Decided context: `spec/05-�
 
 - `make setup`: install with uv, then `make doctor`.
 - `make test-fast ARGS="-k word"`: while working. `make check`: the gate. `make lint-tests`: test determinism.
-- `make regcheck REG=gdpr APP=referral-check`: one regulation. `REG=all APP=all`: everything.
+- `make regcheck REG=gdpr APP=ticket-radar`: one regulation. `REG=all APP=all`: everything.
 - `make verify APP=…`: requirement → test or eval → status.
 - `make test-model`: real local model, opt-in.
-- `make worklog-status APP=…`: progress and hours; the `work-log:work-log` skill keeps the AI work log.
 - `make export APP=…`: zip for submission.
 
 ## Map
 
 ```text
 shared/        caseshared: gateway, privacy, audit, evals (tests beside the code)
-referral-check/ ticket-radar/   spec/, eval/, data/synthetic/, docs/adr/
-scripts/       check_docs.py, doctor.py, export.sh (checks, lints, work log: agentic-dev-kit plugins)
+ticket-radar/   spec/, eval/, data/synthetic/, docs/adr/
+scripts/       check_docs.py, doctor.py, export.sh (checks and lints: agentic-dev-kit plugins)
 prompts/       1 prompt writer, 2 spec extractor, 3 dev environment setup
 models.yaml    role -> model candidates, routes, data-heritage fields
 spec/          shared overview and decided context

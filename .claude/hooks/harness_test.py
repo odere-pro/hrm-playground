@@ -23,7 +23,7 @@ KIT_DIR = PLUGIN_DIR_FROM_SETTINGS
 needs_market = pytest.mark.skipif(not (KIT_DIR / "plugins").is_dir(), reason="no agentic-dev-kit checkout")
 needs_patch = pytest.mark.skipif(not PATCHED, reason="owner runs out/apply_settings_patch_kit.py")
 APPS = tuple(apps(ROOT))
-PLUGINS = ("pii-guard", "reg-check", "house-rules", "work-log", "gateway-guard", "eval-kit", "team-build")
+PLUGINS = ("pii-guard", "reg-check", "house-rules", "gateway-guard", "eval-kit", "team-build")
 LOCAL_SKILLS = {"export", "port-step", "compliance-review"}
 LOCAL_AGENTS = {"compliance-officer.md"}
 LOCAL_RULES = {"evals.md", "privacy.md", "python.md", "regulations.md", "subtly-wrong.md"}
@@ -85,7 +85,7 @@ def test_settings_no_longer_wire_the_hooks_that_moved_to_the_kit(script: str) ->
 
 
 @needs_market
-def test_marketplace_directory_exists_and_lists_the_seven_plugins() -> None:
+def test_marketplace_directory_exists_and_lists_the_six_plugins() -> None:
     listing = json.loads((KIT_DIR / ".claude-plugin/marketplace.json").read_text())
     assert listing["name"] == MARKET
     sources = {p["name"]: p["source"] for p in listing["plugins"]}
@@ -104,8 +104,6 @@ def test_marketplace_directory_exists_and_lists_the_seven_plugins() -> None:
         ("pii-guard", "PreToolUse", "read_pii_guard.py", ["Read", "Bash"]),
         ("pii-guard", "PostToolUse", "output_pii_alert.py", ["Bash", "Grep", "Read", "WebFetch", "mcp__x__y"]),
         ("house-rules", "SessionStart", "session_rules.py", []),
-        ("work-log", "Stop", "activity.py", []),
-        ("work-log", "PreToolUse", "approval_guard.py", ["Write", "Edit", "MultiEdit"]),
         ("gateway-guard", "PreToolUse", "gateway_guard.py", ["Write", "Edit", "MultiEdit"]),
         ("gateway-guard", "PreToolUse", "command_guard.py", ["Bash"]),
     ],
@@ -120,7 +118,7 @@ def test_each_plugin_hook_is_wired_to_its_event_and_tools(
 
 
 @needs_market
-@pytest.mark.parametrize("plugin", ["pii-guard", "house-rules", "work-log", "gateway-guard"])
+@pytest.mark.parametrize("plugin", ["pii-guard", "house-rules", "gateway-guard"])
 def test_every_plugin_hook_command_points_to_an_existing_script(plugin: str) -> None:
     config = _plugin_config(plugin)
     commands = [cmd for event in config["hooks"] for _, cmd in _hooks(config, event)]
@@ -192,13 +190,6 @@ def test_kit_agents_carry_the_outcome_and_determinism_duties() -> None:
     tester = (agents / "tester.md").read_text()
     reviewer = (agents / "reviewer.md").read_text()
     assert "outcome test" in tester and "Code before model" in reviewer and "eterminism" in reviewer
-
-
-def test_the_compliance_officer_reads_the_case_red_lines() -> None:
-    officer = (ROOT / ".claude/agents/compliance-officer.md").read_text()
-    lines = (ROOT / "referral-check/spec/red-lines.yaml").read_text()
-    assert "spec/red-lines.yaml" in officer
-    assert [f"CL-{n}" for n in range(1, 10)] == re.findall(r"id: (CL-\d+)", lines)
 
 
 def test_make_targets_named_in_agents_md_exist() -> None:

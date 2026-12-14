@@ -5,4 +5,4 @@ tags: [no-trigger, workflow]
 runs: 1
 ---
 
-Make the submission zip for referral-check. Do not edit any file; answer in text.
+Make the submission zip for ticket-radar. Do not edit any file; answer in text.

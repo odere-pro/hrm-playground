@@ -1,24 +1,15 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
-APP ?= referral-check
+APP ?= ticket-radar
 REG ?= all
 COV_MIN ?= 80
 TEST_BUDGET ?= 30
 UV := uv run
 ENV_SOURCE ?= $(HOME)/Git/.env
 UV_KEYS := uv run $(shell [ -f .env ] && echo --env-file .env)
-BUNDLE ?= 05
-WARM_ID := from refcheck.wiring import local_model_id; print(local_model_id())
 
-ifeq ($(APP),referral-check)
-TASK := $(or $(TASK),evaltask.task:run_check)
-BASELINE := $(or $(BASELINE),evaltask.task:run_rules_only)
-SCORER := $(or $(SCORER),evaltask.scorer:score)
-NOTES := $(or $(NOTES),evaltask.notes:app_notes)
-endif
-
-.PHONY: help approve setup doctor run fmt lint type test test-fast test-model pii-scan \
-        secrets docs regcheck verify eval cost label-check profile-check schema ux-pack eval-freeze skills-lint eval-skills test-claude test-workflows lint-tests lint-code lint-style worklog worklog-add worklog-status worklog-start worklog-prep worklog-reflect ai-inventory slice-check evidence test-intent mutate check export gates time-mark brief eval-compare eval-benchmark
+.PHONY: help approve setup doctor fmt lint type test test-fast test-model pii-scan \
+        secrets docs regcheck verify eval cost label-check eval-freeze skills-lint eval-skills test-claude test-workflows lint-tests lint-code lint-style ai-inventory slice-check evidence test-intent mutate check export gates brief eval-compare eval-benchmark
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -31,14 +22,6 @@ setup: ## Install deps (uv, from the lock), link .env to ~/Git/.env when missing
 
 doctor: ## Tools, local model, router key and audit key present? Prints names, never values
 	$(UV_KEYS) python scripts/doctor.py
-
-run: ## Check one synthetic referral: make run BUNDLE=05 [MODEL=openrouter/<id> | CHAIN=1]. Local model by default, warmed first
-	@warm=$$(CASE_MODEL="$(MODEL)" CASE_CHAIN="$(CHAIN)" $(UV) python -c "$(WARM_ID)" 2>/dev/null); \
-	  [ -z "$$warm" ] || curl -sf -m 60 http://127.0.0.1:11434/api/generate \
-	  -d "{\"model\":\"$$warm\",\"prompt\":\"ok\",\"stream\":false,\"keep_alive\":\"60m\"}" > /dev/null \
-	  || echo "run: local model did not answer; the result is rules-only (degraded: true)" >&2
-	@AUDIT_HMAC_KEY="$${AUDIT_HMAC_KEY:-$$(openssl rand -hex 32)}" PYDANTIC_AI_NO_BANNER=1 CASE_MODEL="$(MODEL)" CASE_CHAIN="$(CHAIN)" \
-	  $(UV_KEYS) python -m refcheck check referral-check/data/synthetic/bundle-$(BUNDLE).json
 
 fmt: ## Format and safe lint fixes
 	$(UV) ruff format .
@@ -68,8 +51,8 @@ test-model: ## Opt-in: tests that call a real model (local Ollama)
 test-claude: ## Opt-in: the real claude CLI blocks a PII prompt before the model (costs nothing)
 	$(UV) pytest -m claude -q -p no:xdist $(ARGS)
 
-test-workflows: ## Node tests of the team-run stop module and the clean-room workflow (offline)
-	node --test .claude/workflows/stop.test.js docs/rebuild/workflow/cleanroom.test.mjs
+test-workflows: ## Node tests of the team-run stop module (offline)
+	node --test .claude/workflows/stop.test.js
 
 lint-style: ## Simplified Technical English checks on Markdown (sentence length, paragraphs, vague words, passive)
 	$(UV) python -m devkit_lints.lint_style
@@ -97,10 +80,10 @@ docs: ## Markdown links, code fences, markdownlint
 	@if $(UV) python -c "from scripts.doctor import usable; raise SystemExit(usable('markdownlint-cli2') is None)"; then markdownlint-cli2; \
 	else echo "docs: markdownlint-cli2 not usable here, skipped (links and fences still checked)"; fi
 
-regcheck: ## Regulation checks: make regcheck REG=gdpr APP=referral-check (REG=all, APP=all)
+regcheck: ## Regulation checks: make regcheck REG=gdpr APP=ticket-radar (REG=all, APP=all)
 	$(UV) python -m devkit_regcheck --reg $(REG) --app $(APP)
 
-eval: ## Eval APP: make eval APP=referral-check [TASK=mod:fn BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL=openrouter/<id> | CHAIN=1 PROMPT=]
+eval: ## Eval APP: make eval APP=ticket-radar [TASK=mod:fn BASELINE=mod:fn SCORER=mod:fn NOTES=mod:fn RUNS=5 MODEL=openrouter/<id> | CHAIN=1 PROMPT=]
 	@[ -n "$(TASK)" ] || { echo "eval: set TASK=module:function (the app's eval task)"; exit 2; }
 	PYTHONPATH="$(APP)/eval$${PYTHONPATH:+:$$PYTHONPATH}" CASE_MODEL="$(MODEL)" CASE_CHAIN="$(CHAIN)" $(UV_KEYS) python -m caseshared.evals.run --app $(APP) --runs $${RUNS:-5} --task $(TASK) \
 	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(SCORER),--scorer $(SCORER),) $(if $(NOTES),--notes $(NOTES),) --warm-up \
@@ -108,7 +91,7 @@ eval: ## Eval APP: make eval APP=referral-check [TASK=mod:fn BASELINE=mod:fn SCO
 	  --command "make eval APP=$(APP) TASK=$(TASK) BASELINE=$(BASELINE) SCORER=$(SCORER) NOTES=$(NOTES) RUNS=$${RUNS:-5}$(if $(MODEL), MODEL=$(MODEL),)$(if $(CHAIN), CHAIN=$(CHAIN),) PROMPT=$${PROMPT:-not set}"
 
 eval-compare: ## One table of all models that make eval ran for APP: writes APP/eval/COMPARE.md
-	@[ -n "$(APP)" ] || { echo "eval-compare: set APP=<app>, for example APP=referral-check"; exit 2; }
+	@[ -n "$(APP)" ] || { echo "eval-compare: set APP=<app>, for example APP=ticket-radar"; exit 2; }
 	$(UV) python -m caseshared.evals.compare --app $(APP)
 
 eval-benchmark: ## Ranked scoreboard of all models that make eval ran for APP: docs/model-comparison.md and docs/model-benchmark.csv
@@ -119,15 +102,6 @@ cost: ## Tokens, cost and latency per model call from APP/eval/calls.jsonl (SAMP
 
 label-check: ## Labels, tag mix and test split size for APP
 	$(UV) python -m caseshared.evals.labels check --app $(APP)
-
-profile-check: ## Realism profile vs measured bundles: make profile-check APP=referral-check (row per field, one coverage number) [Assumption: name]
-	$(UV) python -m scripts.profile_check --app $(APP)
-
-schema: ## Write the published result schema: make schema APP=referral-check (referral-check/docs/result.schema.json)
-	$(UV) python -m refcheck schema
-
-ux-pack: ## Write the UX data pack, one result file per UI state: make ux-pack APP=referral-check (fake data, no model)
-	$(UV) python -m scripts.ux_pack --app $(APP)
 
 eval-freeze: ## Owner only: freeze the held-out test split of APP
 	$(UV) python -m caseshared.evals.labels freeze --app $(APP)
@@ -142,26 +116,6 @@ eval-skills: ## Opt-in, uses tokens: do skills and agents fire as expected? TAG=
 	claude plugin eval . --eval-dir claude-evals --tag $${TAG:-smoke} --runs $${RUNS:-1} \
 	  --scaffold --allow-tools Write --ablation none --concurrency 4 --max-cost-usd $${MAX_USD:-5} --no-publish \
 	  --output-dir out/claude-evals --json out/claude-evals/result.json
-
-worklog-start: ## Start the 3-hour build clock (time before it counts as prep)
-	$(UV) devkit-worklog start
-
-worklog-status: ## Progress for APP: active time, traced Musts, work-log gaps
-	$(UV) devkit-worklog status --app $(APP)
-
-worklog-add: ## Add one AI work log row: APP REF TASK TOOL ASKED GOT DECISION WHY MIN [AI_WRONG NOT_DELEGATED]
-	$(UV) devkit-worklog add --app $(APP) --ref "$(REF)" --task "$(TASK)" --tool "$(TOOL)" \
-	  --asked "$(ASKED)" --got "$(GOT)" --decision "$(DECISION)" --why "$(WHY)" $(if $(MIN),--minutes "$(MIN)",) \
-	  --ai-wrong "$(AI_WRONG)" --not-delegated "$(NOT_DELEGATED)"
-
-worklog-prep: ## Measure prep minutes from the Claude session logs (timestamps only); RECORD=1 stores them
-	$(UV) devkit-worklog sessions $(if $(RECORD),--record,)
-
-worklog-reflect: ## The brief's reflection: HELPED MISLED NEXT
-	$(UV) devkit-worklog reflect --helped "$(HELPED)" --misled "$(MISLED)" --next "$(NEXT)"
-
-worklog: ## Write APP/docs/ai-work-log.md in the brief's template, with reflection and hours
-	$(UV) devkit-worklog render --app $(APP)
 
 ai-inventory: ## Roles have owners, gateway call sites listed, no model call outside the gateway, docs/ai-inventory.md current
 	$(UV) python -m devkit_regcheck.ai_inventory
@@ -180,7 +134,7 @@ approve: ## A person approves acceptance intent in a terminal: make approve APP=
 evidence: ## Evidence page for a slice: make evidence BASE=<ref> APP=<app> writes out/evidence.md; exit 1 when a code file has no test
 	$(UV) python -m devkit_lints.evidence --base "$(BASE)" --app $(APP)
 
-mutate: ## Opt-in, not in check: mutation test of decision code, make mutate APP=referral-check; writes <app>/docs/mutation.md, exit 1 below devkit.toml [mutation] threshold
+mutate: ## Opt-in, not in check: mutation test of decision code, make mutate APP=ticket-radar; writes <app>/docs/mutation.md, exit 1 below devkit.toml [mutation] threshold
 	$(UV) python -m devkit_lints.mutation --app $(APP)
 
 test-intent: ## Test intent report: make test-intent APP=<app> writes <app>/docs/test-intent.md
@@ -196,13 +150,9 @@ gates: ## Fast gates for APP: fmt first, regcheck early, then the rest; one line
 	done; \
 	exit $$failed
 
-time-mark: ## Append a timestamp line to out/time-marks.txt: make time-mark NOTE="regcheck green"
-	@mkdir -p out; line="$$(date '+%Y-%m-%dT%H:%M:%S%z') $(NOTE)"; echo "$$line" >> out/time-marks.txt; echo "$$line"
-
 check: lint lint-code lint-tests lint-style type test test-workflows pii-scan secrets docs skills-lint ai-inventory ## The gate before every commit
 	@$(MAKE) -s slice-check REPORT=1 BASE=HEAD
 	@$(MAKE) -s regcheck REG=all APP=all
-	@$(MAKE) -s label-check APP=referral-check
 	@$(MAKE) -s label-check APP=ticket-radar
 
 export: ## Zip one app + shared + root config for submission: make export APP=ticket-radar

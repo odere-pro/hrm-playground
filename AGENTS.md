@@ -6,7 +6,7 @@ Prepare a tech-lead case study for a regulated health-software company. The app 
 
 - **`ticket-radar/`:** groups support tickets after a release and raises an alert a person confirms.
 
-The first candidate, the referral check, is done and lives in its own repo, `odere-pro/acme-reference-check` on GitHub. Brief: `spec/Case Tech Lead.docx`. Decided context: `spec/05-…` to `spec/10-…`.
+Brief: `spec/Case Tech Lead.docx`. Decided context: `spec/05-…` to `spec/10-…`.
 
 ## Context layers (read only what the task needs)
 

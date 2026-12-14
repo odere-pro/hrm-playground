@@ -2,7 +2,7 @@
 
 **Task in one line:** build **one** small AI prototype for healthcare. **Prove how well it works**, and present it as Lead Developer.
 
-**Next candidate:** [ticket-radar](../ticket-radar/spec/README.md). The referral check is done and lives in its own repo, `acme-reference-check`. [Why](03-recommendation.md).
+**Next candidate:** [ticket-radar](../ticket-radar/spec/README.md). [Why](03-recommendation.md).
 
 ## Read in this order (about 15 min)
 

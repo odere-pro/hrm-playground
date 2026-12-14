@@ -60,4 +60,4 @@ The JSON below matches `radar.contracts.Alert`. Code fills every field. No field
 
 ## Stack
 
-Same base as referral check. Burst test in plain Python (Poisson tail). Embeddings: local `embeddinggemma-2`, hints only.
+Shared base in `shared/`. Burst test in plain Python (Poisson tail). Embeddings: local `embeddinggemma-2`, hints only.

@@ -40,13 +40,11 @@ Limit: this finds hidden content in the file. It cannot rule out every technique
 
 | # | Problem | Fix here |
 |---|---|---|
-| 1 | Left out "what we look for", idea 5, deadline, team names | Restored |
+| 1 | Left out "what we look for", deadline, team names | Restored |
 | 2 | Planned no slides or recording | Each app delivery plan has them |
-| 3 | Uses CDS Hooks, SMART on FHIR, MedicationStatement and more. The brief names only patients, referrals, observations, notes | Marked **[Assumption]** |
 | 4 | Case 2: says ~90 calls per ward per day. 30 patients × 2 calls × 3 shifts = **180** | Corrected |
 | 5 | Case 3: says 25 pairs. The table has **20 pairs + 5 single tickets** | Corrected |
 | 6 | "100% valid" is true by design after the validator removes bad output | Report **before and after** |
-| 7 | Case 1: is "ECG not done" complete? Not defined | [Open question](../04-open-questions.md) |
 | 8 | Same small set used to tune and to score | Keep held-out cases |
 | 9 | Gave genders to people | Names or "they" |
 | 10 | Architecture picture lost | [Redrawn](../01-shared/3-architecture.md) |

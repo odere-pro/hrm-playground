@@ -16,14 +16,10 @@ Everything here is **[Brief]**.
 
 ## The idea
 
-Choose **one** of these, or bring your own:
+Choose **one** of these:
 
 | # | Idea | Folder |
 |---|---|---|
-| 1 | Referral completeness check | Done: repo `acme-reference-check` |
 | 2 | Shift handover summary | [case 2](../02-cases/case-2-shift-handover/README.md) |
 | 3 | Support ticket radar | [case 3](../02-cases/case-3-ticket-radar/README.md) |
 | 4 | Legacy code companion (use a public open-source codebase as stand-in) | [case 4](../02-cases/case-4-legacy-companion/README.md) |
-| 5 | Your own healthcare software idea | [note](../03-recommendation.md) |
-
-Own idea: explain where it comes from and why it matters. It must be worth exploring and have a **real integration and data side**.

@@ -1,18 +1,16 @@
 # Recommendation
 
-**Bottom line:** build **Case 3, ticket radar**, next. Its spec and scaffold are ready in [ticket-radar](../ticket-radar/spec/README.md). Case 1, the referral check, is done and lives in its own repo, `acme-reference-check`. It is not on this list.
+**Bottom line:** build **Case 3, ticket radar**, next. Its spec and scaffold are ready in [ticket-radar](../ticket-radar/spec/README.md).
 
 Opinion, **[Design]**. The scores are judgement, not measurement.
 
 ## Priority list
 
-| Priority | Candidate | Score of 25 | Why this place | State |
-|---:|---|:-:|---|---|
-| 1 | Case 3, ticket radar | 18 | Good engineering and statistics story; no medical-device risk; safe keyword fallback | Spec and scaffold ready; 9 values to decide |
-| 2 | Case 2, shift handover | 19 | Strongest patient-safety story and best EHR fit, but hard to grade and close to a medical device | Spec only |
-| 3 | Case 4, legacy code companion | 15 | Best for developer practices, but almost no FHIR/HL7 and needs a repo that already builds | Spec only |
-
-Case 3 is first with one point less than Case 2, because it is the only candidate with a spec and a working scaffold.
+| Priority | Candidate | Score of 25 | State |
+|---:|---|:-:|---|
+| 1 | Ticket radar (case 3) | 18 | Spec and scaffold ready; 9 values to decide |
+| 2 | Shift handover (case 2) | 19 | Spec only |
+| 3 | Legacy code companion (case 4) | 15 | Spec only |
 
 ## Why Case 3: ticket radar
 
@@ -61,7 +59,6 @@ Case 3 is first with one point less than Case 2, because it is the only candidat
 ## Change the choice if
 
 - If no model runs, Case 3 still works in keyword mode. Say that AI is **not proven**, and fix the model first.
-- You have strong real knowledge of another user → passion and honest detail can win.
 
 ## Demo (inside the 10 min of Part 2)
 

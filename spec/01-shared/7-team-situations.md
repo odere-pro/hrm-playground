@@ -39,12 +39,11 @@ Not in the brief's list of four, but important. Scepticism is an **asset**.
 
 ## Tool, command and number for each person
 
-The numbers come from the files in `out/` and from `referral-check/docs/mutation.md`. The owner answered O-4 on 2026-12-07.
+The numbers come from the files in `out/`.
 
 | Person | Tool | Command | Number |
 |---|---|---|---|
 | Jesper | Slice budget | `make slice-check` | budget 300 production lines, 1 requirement id; measured 2462 lines, 5 ids (`regkit.toml`, `out/slice-check.log`) |
-| Fatima | Mutation test | `make mutate APP=referral-check` | 90.5 percent (`referral-check/docs/mutation.md`) |
-| Oskar | UX data pack of fake results | `make ux-pack APP=referral-check` | 15 files (`out/ux-pack.log`) |
+| Fatima | Mutation test | `make mutate APP=ticket-radar` | Not measured yet for ticket-radar |
 | Li | AI inventory and gateway check | `make ai-inventory` | 1 gateway call site, 0 problems (`out/ai-inventory.log`) |
 | Anna | Subtly wrong checklist for the `reviewer` agent | `reviewer` agent, rule `.claude/rules/subtly-wrong.md` | 10 checks (`out/subtly-wrong-count.log`) |

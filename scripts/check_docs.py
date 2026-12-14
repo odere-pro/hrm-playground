@@ -7,20 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-from devkit_config import apps
-
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 SKIP = {".venv", ".git", "node_modules", "out", "tmp", ".pytest_cache", "vendor"}
-CANDIDATE_APPS = ("referral-check", "ticket-radar")
-
-
-def _absent_app(target: Path, root: Path, present: set[str]) -> bool:
-    """True when a link points into a candidate app that this copy leaves out, as in a one-app export."""
-    try:
-        top = target.resolve().relative_to(root.resolve()).parts[0]
-    except (ValueError, IndexError):
-        return False
-    return top in CANDIDATE_APPS and top not in present
 
 
 def md_files(root: Path) -> list[Path]:
@@ -29,7 +17,6 @@ def md_files(root: Path) -> list[Path]:
 
 def check_file(path: Path, root: Path) -> list[str]:
     problems = []
-    present = set(apps(root)) if (root / "devkit.toml").is_file() else set(CANDIDATE_APPS)
     text = path.read_text(encoding="utf-8")
     rel = path.relative_to(root)
     if text.count("```") % 2:
@@ -46,7 +33,7 @@ def check_file(path: Path, root: Path) -> list[str]:
                 continue
             file_part = target.split("#")[0]
             linked = path.parent / file_part
-            if file_part and not linked.exists() and not _absent_app(linked, root, present):
+            if file_part and not linked.exists():
                 problems.append(f"{rel}:{n}: broken link {target}")
     return problems
 

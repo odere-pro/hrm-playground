@@ -1,21 +1,20 @@
 [project]
 name = "cgm-case-study"
 version = "0.1.0"
-description = "Two candidate prototypes (referral check, ticket radar) on one shared, privacy-safe base."
+description = "Ticket radar prototype on a shared, privacy-safe base."
 requires-python = ">=3.12,<3.13"
-dependencies = ["caseshared", "refcheck", "radar"]
+dependencies = ["caseshared", "radar"]
 
 [tool.uv]
 package = false
 
 [tool.uv.sources]
 caseshared = { workspace = true }
-refcheck = { workspace = true }
 radar = { workspace = true }
 agentic-dev-kit = { git = "https://github.com/odere-pro/agentic-dev-kit", tag = "v0.3.0" }
 
 [tool.uv.workspace]
-members = ["shared", "referral-check", "ticket-radar"]
+members = ["shared", "ticket-radar"]
 
 [dependency-groups]
 dev = [
@@ -39,7 +38,7 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF", "C901", "BLE001"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["caseshared", "refcheck", "radar", "scripts"]
+known-first-party = ["caseshared", "radar", "scripts"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
@@ -53,9 +52,9 @@ max-complexity = 10
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["shared/src", "referral-check/src", "ticket-radar/src", "scripts", ".claude/hooks"]
+files = ["shared/src", "ticket-radar/src", "scripts", ".claude/hooks"]
 explicit_package_bases = true
-mypy_path = ["shared/src", "referral-check/src", "ticket-radar/src", "."]
+mypy_path = ["shared/src", "ticket-radar/src", "."]
 
 [[tool.mypy.overrides]]
 module = ["pydantic_ai.*", "pydantic_evals.*"]
@@ -66,18 +65,18 @@ module = ["devkit_privacy", "devkit_privacy.*", "devkit_config", "devkit_config.
 follow_untyped_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["shared", "referral-check", "ticket-radar", "scripts", ".claude/hooks"]
+testpaths = ["shared", "ticket-radar", "scripts", ".claude/hooks"]
 python_files = ["test_*.py", "*_test.py"]
 addopts = "--strict-markers -m 'not model and not claude' -p no:cacheprovider"
-pythonpath = [".", "shared/src", "referral-check/src", "ticket-radar/src"]
+pythonpath = [".", "shared/src", "ticket-radar/src"]
 markers = [
   "model: calls a real model (Ollama or OpenRouter); opt-in with make test-model",
   "claude: runs the real claude CLI; opt-in with make test-claude",
-  "req(id): the requirement id this test verifies, read by devkit-worklog trace",
+  "req(id): the requirement id this test verifies, read by make verify",
 ]
 
 [tool.coverage.run]
-source = ["shared/src", "referral-check/src", "ticket-radar/src", "scripts"]
+source = ["shared/src", "ticket-radar/src", "scripts"]
 branch = true
 omit = ["*/test_*.py", "*/*_test.py"]
 

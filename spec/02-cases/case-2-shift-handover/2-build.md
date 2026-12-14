@@ -47,8 +47,6 @@ Risk scores, ranking, advice, saving to the record, voice.
 - A hand-made draft with a wrong dose is caught.
 - AI off still gives a useful view.
 
-## 180 min
-
-Frame 10 · data + eval 40 · prototype 45 · run + fix 20 · architecture 20 · Part 5 10 · slides + backup 25 · log 5 · buffer 5
+## Cut order
 
 **Cut first:** UI, ward batch (one patient only), MedicationAdministration (notes only).

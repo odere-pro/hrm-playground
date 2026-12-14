@@ -12,7 +12,7 @@ KEY = b"test-key-not-secret"
 
 def _event(**over: object) -> AuditEvent:
     base: dict[str, object] = {
-        "app": "referral-check",
+        "app": "ticket-radar",
         "event": "check",
         "result": "ok",
         "request_id": "r-1",

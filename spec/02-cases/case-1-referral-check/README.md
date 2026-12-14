@@ -1,5 +1,7 @@
 # Case 1. Referral completeness check
 
+**Bottom line:** this case is done. It lives in its own repo, `acme-reference-check`, and is not built here.
+
 ## Problem [Brief]
 
 GPs send referrals to specialist clinics. About **one in five** is sent back because information is missing: for example current medication, relevant test results, or the actual question for the specialist. The return delays care by **weeks**.

@@ -1,12 +1,12 @@
 # Case files: superseded
 
-**Bottom line:** the case files in this folder are superseded. The app folders [referral-check](../../referral-check/spec/README.md) and [ticket-radar](../../ticket-radar/spec/README.md) hold the current requirements. Keep these files as the record of how we chose. Do not add requirements here.
+**Bottom line:** the case files in this folder are superseded. The app folder [ticket-radar](../../ticket-radar/spec/README.md) holds the current requirements. Keep these files as the record of how we chose. Do not add requirements here.
 
-- Case 1 became `referral-check/` with IDs `R-…`.
+- Case 1 became the referral check, now in its own repo `acme-reference-check`, with IDs `R-…`.
 - Case 3 became `ticket-radar/` with IDs `T-…`.
 - Case 2 and Case 4 were not picked. Their IDs (`C2-…`, `C4-…`) have no new ID.
 
-## Case 1 to referral-check
+## Case 1 to the referral check
 
 | Old ID | New ID | Change |
 |---|---|---|

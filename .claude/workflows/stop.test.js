@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { STOPS, stopDecision, passStop } from './stop.js'
 
-const fakeWorklog = () => {
+const fakeRecorder = () => {
   const rows = []
   return { rows, add: async approval => { rows.push(approval) } }
 }
@@ -19,14 +19,14 @@ for (const stop of STOPS) {
   })
 
   test(`approval with stop and person continues (${stop})`, async () => {
-    const log = fakeWorklog()
+    const log = fakeRecorder()
     const decision = await passStop(stop, [{ stop, person: 'owner' }], log.add)
     assert.equal(decision.proceed, true)
     assert.equal(log.rows.length, 1)
   })
 
   test(`approval with stop but no person does not continue (${stop})`, async () => {
-    const log = fakeWorklog()
+    const log = fakeRecorder()
     for (const approvals of [[{ stop }], [{ stop, person: '  ' }]]) {
       const decision = await passStop(stop, approvals, log.add)
       assert.equal(decision.proceed, false)
@@ -41,8 +41,8 @@ test('approval for another stop does not continue', () => {
   assert.equal(decision.proceed, false)
 })
 
-test('one work-log row for each accepted approval', async () => {
-  const log = fakeWorklog()
+test('one record for each accepted approval', async () => {
+  const log = fakeRecorder()
   const approvals = STOPS.map(stop => ({ stop, person: 'owner' }))
   for (const stop of STOPS) await passStop(stop, approvals, log.add)
   assert.equal(log.rows.length, 2)

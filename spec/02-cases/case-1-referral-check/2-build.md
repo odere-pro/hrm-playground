@@ -46,8 +46,6 @@ Real EHR, CDS Hooks, HL7 parsing, automatic add, any advice on tests or diagnosi
 - Pulling the AI plug still gives a labelled result.
 - Eval prints all metrics and lists every miss.
 
-## 180 min
-
-Frame 10 · data + eval 35 · prototype 45 · run + fix 20 · architecture 20 · Part 5 10 · slides + backup 25 · log 5 · buffer 10
+## Cut order
 
 **Cut first:** UI, HL7 lab parsing, third specialty (then second).

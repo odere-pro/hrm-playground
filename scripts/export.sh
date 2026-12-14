@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Zip one app with shared code, root config and the vendored kit for submission. The zip runs alone:
-# the other app is dropped from the config, the kit points at vendor/agentic-dev-kit and uv.lock is
-# rebuilt. Leaves out .env, outputs and caches, then scans the copy for PII. Usage: scripts/export.sh referral-check
+# Zip the app with shared code, root config and the vendored kit for submission. The zip runs alone:
+# the kit points at vendor/agentic-dev-kit and uv.lock is
+# rebuilt. Leaves out .env, outputs and caches, then scans the copy for PII. Usage: scripts/export.sh ticket-radar
 set -euo pipefail
-app="${1:?usage: export.sh <referral-check|ticket-radar>}"
-case "$app" in referral-check|ticket-radar) ;; *) echo "unknown app: $app" >&2; exit 2;; esac
+app="${1:?usage: export.sh <ticket-radar>}"
+case "$app" in ticket-radar) ;; *) echo "unknown app: $app" >&2; exit 2;; esac
 root="$(cd "$(dirname "$0")/.." && pwd)"
 kit="${KIT_DIR:-$root/../agentic-dev-kit}"
 [ -f "$kit/pyproject.toml" ] || { echo "export: agentic-dev-kit not found at $kit" >&2; exit 1; }

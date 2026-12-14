@@ -2,7 +2,7 @@
 
 All **[Design]**. Reference answers checked in the code **by you**.
 
-| Case type | Full | 3 h | Tests |
+| Case type | Full | Prototype | Tests |
 |---|---:|---:|---|
 | Where is X? | 5 | 4 | Search |
 | What happens when...? (several hops) | 6 | 4 | Call graph reasoning |

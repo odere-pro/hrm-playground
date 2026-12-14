@@ -1,8 +1,8 @@
 # AGENTS.md: scripts
 
-Repo tooling that is specific to this case. The `agentic-dev-kit` plugins hold the shared checks, lints, the evidence tools and the work log.
+Repo tooling that is specific to this case. The `agentic-dev-kit` plugins hold the shared checks, lints, and the evidence tools.
 
-Public names: `check_docs`, `doctor`, `brief_check`, `ux_pack`, `profile_check`, `profile_measure`.
+Public names: `check_docs`, `doctor`, `brief_check`.
 
 ## Rules
 
@@ -30,6 +30,4 @@ Public names: `check_docs`, `doctor`, `brief_check`, `ux_pack`, `profile_check`,
 | `devkit_lints.lint_tests`, `lint_code`, `lint_style`, `skill_lint` | `house-rules` | `lint-tests`, `lint-code`, `lint-style`, `skills-lint` |
 | `devkit_lints.slice_check`, `evidence`, `intent`, `mutation`, `red_green` | `house-rules` | `slice-check`, `evidence`, `test-intent`, `mutate`, `test-fast RECORD=1` |
 | `devkit_regcheck.ai_inventory` | `reg-check` | `ai-inventory` |
-| `devkit_worklog` (`devkit-worklog`, `acceptance`, `approve`) | `work-log` | `worklog*`, `verify`, `approve` |
-| `ux_pack.py` | `ux-pack` | writes `<app>/data/synthetic/ux/`: one result file per UI state plus `index.md`; built from the output contract, no model; refuses a folder outside `data/synthetic`; same seed, same bytes |
-| `profile_check.py` | `profile-check` | `<app>/data/profile.yaml`: 6 production-data limits; code measures the bundles with `<app>/data/text_rules.yaml` (via `profile_measure.py`), a row per field (covered or not), one coverage number; exits 1 on a field not covered, or a field with no source, no owner, or no `[Assumption]` mark while O-4 is open |
+| `devkit_worklog` (`acceptance`, `approve`) | kit package | `verify`, `approve` |

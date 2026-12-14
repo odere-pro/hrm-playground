@@ -1,6 +1,6 @@
 # AI inventory
 
-**Bottom line:** the code has 6 model chain(s) in 5 role(s) and 1 gateway call site(s).
+**Bottom line:** the code has 6 model chain(s) in 5 role(s) and 0 gateway call site(s).
 
 Source: the models file and a scan of app code.
 Refresh with `python -m devkit_regcheck.ai_inventory --write`.
@@ -22,4 +22,3 @@ Each owner is a role name, not a person.
 
 | File | Function | Role |
 |---|---|---|
-| `referral-check/src/refcheck/extract/call.py` | `extract` | extract |

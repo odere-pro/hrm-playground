@@ -45,8 +45,6 @@ HL7 error signal, auto-created bugs, customer messages, real tickets.
 - A planted incident makes one alert.
 - Planted identifiers never reach the model call.
 
-## 180 min
-
-Frame 10 · stream + labels 40 · prototype 40 · run + fix 20 · architecture 20 · Part 5 10 · slides + backup 25 · log 5 · buffer 10
+## Cut order
 
 **Cut first:** HL7 signal, nightly re-clustering, routing (keep detection).

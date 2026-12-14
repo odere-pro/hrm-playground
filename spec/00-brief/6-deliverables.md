@@ -3,9 +3,7 @@
 **[Brief]** Email to `karin.bogren@partner.cgm.com` by **12:00 on the day of the interview**, if you can. Otherwise bring it.
 
 - [ ] Presentation (PowerPoint, PDF or link), **including the architecture sketch and the ADR**
-- [ ] AI work log (their template or your own format)
 - [ ] Access to prototype and evaluation: repository or zip, **including the evaluation set and the results**
-- [ ] Roughly how many hours you spent
 
 On the day:
 
@@ -23,7 +21,6 @@ eval/results.md      metrics, failure table, one deep-dive
 src/                 adapter, minimiser, rules, gateway client, validator, audit
 docs/ADR-001.md
 docs/architecture.md
-docs/ai-work-log.md
 ```
 
 Before sending a zip: check there are no API keys and no real data in it.

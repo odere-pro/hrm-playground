@@ -8,7 +8,6 @@ Everything here is **[Brief]**.
 - Show **how** you did it. The way you worked is as important as the result.
 - Use only **synthetic or public** data. Making realistic test data is part of the task (with or without AI).
 - Build anything that runs: small service, script, notebook or agent. **A UI is optional.**
-- Stay within about 3 hours and report the time.
 
 ## Never
 

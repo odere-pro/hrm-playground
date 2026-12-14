@@ -41,7 +41,7 @@ Limit: this finds hidden content in the file. It cannot rule out every technique
 | # | Problem | Fix here |
 |---|---|---|
 | 1 | Left out "what we look for", idea 5, deadline, team names | Restored |
-| 2 | Planned all 180 min with no slides, recording or buffer | [New plan](../01-shared/1-three-hour-plan.md) |
+| 2 | Planned no slides or recording | Each app delivery plan has them |
 | 3 | Uses CDS Hooks, SMART on FHIR, MedicationStatement and more. The brief names only patients, referrals, observations, notes | Marked **[Assumption]** |
 | 4 | Case 2: says ~90 calls per ward per day. 30 patients × 2 calls × 3 shifts = **180** | Corrected |
 | 5 | Case 3: says 25 pairs. The table has **20 pairs + 5 single tickets** | Corrected |

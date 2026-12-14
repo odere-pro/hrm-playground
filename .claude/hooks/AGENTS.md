@@ -1,6 +1,6 @@
 # AGENTS.md: hooks
 
-Two local hooks stay here: the format hook and the stop gate. The PII guards, the gateway and command guards, the approval guard, the house rules and the work-log activity hook come from the `agentic-dev-kit` plugins. Wiring: `.claude/settings.json` (owner-only). Decision: `docs/adr/0004`.
+Two local hooks stay here: the format hook and the stop gate. The PII guards, the gateway and command guards and the house rules come from the `agentic-dev-kit` plugins. Wiring: `.claude/settings.json` (owner-only). Decision: `docs/adr/0004`.
 
 Public names: `read_event`, `block`, `decide`, `changed`.
 
@@ -32,8 +32,6 @@ Public names: `read_event`, `block`, `decide`, `changed`.
 | `pii-guard` | PreToolUse Read/Bash | Blocks a read of a file with PII |
 | `pii-guard` | PostToolUse | Warns when tool output held PII |
 | `house-rules` | SessionStart | Adds `working.md` and `writing.md` to the context |
-| `work-log` | Stop | Logs a time stamp for the work log |
-| `work-log` | PreToolUse Write/Edit/MultiEdit | Blocks an agent edit of `approved_by` or `approved_on` |
 | `gateway-guard` | PreToolUse Write/Edit/MultiEdit | Blocks a provider import, a host off `allowed_hosts` and an HTTP client outside the gateway |
 | `gateway-guard` | PreToolUse Bash | Blocks a command that names a host off `allowed_hosts` or sets a provider key variable |
 | `reg-check` | – | Gives the regulation skills; no hook |

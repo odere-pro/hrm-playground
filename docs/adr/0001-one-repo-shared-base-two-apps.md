@@ -1,6 +1,6 @@
 # ADR 0001: One repo with a shared base and two candidate apps
 
-**Status:** Accepted, 2026-12-02.
+**Status:** Accepted, 2026-12-02. Changed, 2026-12-14: the referral check moved to its own repo, `acme-reference-check`. This repo now holds one app, `ticket-radar/`.
 
 ## Context
 

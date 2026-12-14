@@ -21,7 +21,7 @@ All **[Design]**. Run:
 | C4-M10 | Say "not found" for things that do not exist. |
 | C4-M11 | One command runs the eval. |
 
-Minimum for tables and config keys in 3 h: say "not analysed" if not done. Reflection, Spring wiring and dynamic calls can be missing from the graph. **Say so in the output.**
+Minimum for tables and config keys in the prototype: say "not analysed" if not done. Reflection, Spring wiring and dynamic calls can be missing from the graph. **Say so in the output.**
 
 A source that exists does not prove the claim. The eval grades correctness too.
 
@@ -47,8 +47,6 @@ Own chat product, writing production changes, whole repository, employer code.
 - A question about a fake method gives "not found".
 - `impact` matches a hand-checked list.
 
-## 180 min
+## Cut order
 
-Frame 10 · repo + questions 35 · prototype 45 · run + fix 25 · architecture 20 · Part 5 10 · slides + backup 25 · log 5 · buffer 5
-
-**Cut first:** docs, embeddings, MCP packaging (CLI only). **Stop rule:** if the repo does not build in 15 min, run mutation on one isolated class, and report that.
+**Cut first:** docs, embeddings, MCP packaging (CLI only). **Stop rule:** if the repo does not build, run mutation on one isolated class, and report that.

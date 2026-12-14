@@ -1,6 +1,6 @@
 # Blueprint: build it the way `ocr-reader` and `budget-buddy` are built
 
-**[Design]** Read 2026-12-02. Both are your best-kept projects. This file copies their **conventions**, scaled down to a 3 h prototype. Code reuse is in [05-reuse-map](05-reuse-map.md).
+**[Design]** Read 2026-12-02. Both are your best-kept projects. This file copies their **conventions**, scaled down to a small prototype. Code reuse is in [05-reuse-map](05-reuse-map.md).
 
 ## The two projects in one view
 
@@ -16,13 +16,13 @@
 | Claude layer | Python hooks with their own tests; 10 skills with scripts; `architecture-reviewer` agent; deny `.env` and raw output | 9 skills incl. `check-privacy` (counts only); long deny list for every private file |
 | Evals | Fixture QA against a baseline; real model opt-in (`make test-model`) | Case YAML with schema version; split by sha256 of a family id; **frozen test split digest**; `RESULTS.md` with date, model, command |
 
-## What we take (scaled to 3 h)
+## What we take (scaled to a prototype)
 
 | # | Convention | From | In our repo |
 |---|---|---|---|
 | 1 | Deterministic first; model output is checked by code | both | Rules decide; model extracts or labels; validator + merge in code |
 | 2 | One model client folder; loopback only; `think: false`; refuse cloud model names; never log output | bb `ollama/AGENTS.md`, ocr `models/http.py` | `shared/gateway/` |
-| 3 | Feature folders, tests beside the code | bb | `src/refcheck/<feature>/test_*.py` |
+| 3 | Feature folders, tests beside the code | bb | `src/radar/<feature>/test_*.py` |
 | 4 | One composition root | ocr `wiring.py` | `<app>/wiring.py` builds the service with real or fake gateway |
 | 5 | Root `AGENTS.md` + folder `AGENTS.md` ≤ 60 lines with rules, not history | both | Root, `shared/`, each app, `tests/` |
 | 6 | `CLAUDE.md` = `@AGENTS.md` | bb warning: Claude skips `AGENTS.md` under `~/Git/CLAUDE.md` | Avoids that trap without a settings change |

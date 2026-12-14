@@ -2,7 +2,7 @@
 
 Behaviour evals for the project skills and agents. Decision: `docs/adr/0008`.
 
-The eval cases for the plugin skills (`reg-check:*`, `pii-guard:check-privacy`, `work-log:work-log`, the `house-rules` code-over-model case) live in each plugin's `evals/` folder in `agentic-dev-kit`.
+The eval cases for the plugin skills (`reg-check:*`, `pii-guard:check-privacy`, the `house-rules` code-over-model case) live in each plugin's `evals/` folder in `agentic-dev-kit`.
 
 ## Rules
 

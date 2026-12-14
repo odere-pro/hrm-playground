@@ -59,7 +59,7 @@ def test_subtly_wrong_rule_declares_exactly_the_two_globs() -> None:
 @pytest.mark.parametrize(
     "path",
     [
-        "referral-check/src/refcheck/fhir/bundle.py",
+        "ticket-radar/src/radar/fhir/bundle.py",
         "ticket-radar/src/radar/fhir/mapper.py",
         "shared/src/caseshared/gateway/config.py",
     ],
@@ -71,9 +71,9 @@ def test_subtly_wrong_rule_loads_for_a_path_inside_the_globs(path: str) -> None:
 @pytest.mark.parametrize(
     "path",
     [
-        "referral-check/src/refcheck/merge/merge.py",
+        "ticket-radar/src/radar/group/group.py",
         "shared/src/caseshared/audit/audit.py",
-        "referral-check/docs/fhir/notes.md",
+        "ticket-radar/docs/notes.md",
         "shared/gateway/config.py",
     ],
 )

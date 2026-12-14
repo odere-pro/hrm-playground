@@ -13,4 +13,4 @@ One file per decision. Each ADR names the check that holds it, so a person or `m
 | [0007](0007-simplified-technical-english.md) | Docs follow Simplified Technical English | `make lint-style` |
 | [0008](0008-skills-and-agents-are-evaluated.md) | Skills and agents have evals | `make skills-lint`, `make eval-skills` |
 
-App decisions: [referral-check](../../referral-check/docs/adr/0001-rules-decide-model-extracts.md) · [ticket-radar](../../ticket-radar/docs/adr/0001-signatures-decide-grouping.md).
+App decisions: [ticket-radar](../../ticket-radar/docs/adr/0001-signatures-decide-grouping.md).

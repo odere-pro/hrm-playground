@@ -22,11 +22,11 @@
 
 ## Verdict
 
-| Aspect group | Shows best in | Why |
-|---|---|---|
-| UX, compliance, PII in clinical text, prompts + guardrails | **Referral** | A clinician, evidence quotes, the decision stays human, most regulations apply |
-| Observability, fallbacks, model per use case, cost | **Radar** | Volume, statistics, a cheap classifier, the product is an operational signal |
-| Evals | Both | Referral: per element. Radar: pairs and time-to-detect |
-| Agents | Neither | By design: bounded calls. Say so in Part 3 |
+| Aspect group | Why ticket radar shows it |
+|---|---|
+| Observability, fallbacks, model per use case, cost | Volume, statistics, a cheap classifier, the product is an operational signal |
+| Evals | Pairs and time-to-detect |
+| Prompts + guardrails | Closed signature lists; code groups and decides |
+| Agents | None, by design: bounded calls. Say so in Part 3 |
 
-Referral covers 10 of 13 aspects strongly and radar 9. Recommendation stays **referral check**, with the radar's "embeddings failed, signatures worked" finding as a backup story.
+The "embeddings failed, signatures worked" finding is the main story.

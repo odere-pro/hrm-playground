@@ -66,13 +66,13 @@ def test_notes_say_when_a_watched_file_changed_during_the_run(tmp_path: Path) ->
 
 
 def test_results_give_dev_and_test_apart(tmp_path: Path) -> None:
-    eval_dir = _write_app(tmp_path, {"pass_rate": {"min": 0.5, "req": "R-M5"}})
+    eval_dir = _write_app(tmp_path, {"pass_rate": {"min": 0.5, "req": "T-M5"}})
     _run(tmp_path, "--runs", "2", "--baseline", "caseshared.evals.test_runner:always_right")
     text = _results(eval_dir)
     assert "## Split: dev (2 cases)" in text and "## Split: test (1 cases)" in text
     dev, test = text.split("## Split: dev")[1].split("## Split: test")
-    assert "| pass_rate | R-M5 | >= 0.5 | 0.000 = 0 of 4" in dev
-    assert "| pass_rate | R-M5 | >= 0.5 | 1.000 = 2 of 2" in test
+    assert "| pass_rate | T-M5 | >= 0.5 | 0.000 = 0 of 4" in dev
+    assert "| pass_rate | T-M5 | >= 0.5 | 1.000 = 2 of 2" in test
     assert "| pass_rate | 1.000 = 4 of 4" in dev
 
 
@@ -85,7 +85,7 @@ def test_split_without_cases_for_a_metric_leaves_that_row_out(tmp_path: Path) ->
         return CaseScore(True, (), counts)
 
     model = asyncio.run(run_task("model", always_right, scorer, case_file.cases, 1))
-    found = split_results(model, None, case_file.cases, {"only_test": Threshold(req="R-M5", min=1.0)})
+    found = split_results(model, None, case_file.cases, {"only_test": Threshold(req="T-M5", min=1.0)})
     assert [v.metric for v in found["test"].verdicts] == ["only_test"]
     assert found["test"].verdicts[0].status == "PASS"
     assert found["dev"].verdicts == ()

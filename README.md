@@ -1,6 +1,6 @@
 # CGM case study: ticket radar
 
-Prep for a tech-lead case study. Synthetic data only. The referral check is done and lives in `odere-pro/acme-reference-check` on GitHub.
+Prep for a tech-lead case study. Synthetic data only.
 
 ## Start
 

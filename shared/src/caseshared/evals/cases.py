@@ -78,7 +78,7 @@ class Threshold(_Strict):
         ids = (req,) if isinstance(req, str) else req
         bad = [i for i in ids if not re.match(REQ_ID, i)]
         if not ids or bad:
-            raise DetailedValueError("req must be requirement ids like R-M5", got=bad or "empty")
+            raise DetailedValueError("req must be requirement ids like T-M5", got=bad or "empty")
         return req
 
     @model_validator(mode="after")

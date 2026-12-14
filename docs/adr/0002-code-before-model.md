@@ -4,7 +4,7 @@
 
 ## Context
 
-- Model output changes between runs and models. Text in a referral or ticket can steer a model.
+- Model output changes between runs and models. Text in a ticket can steer a model.
 - Regulators and QA/RA need results that a person can repeat and trace.
 - The `budget-buddy` and `ocr-reader` projects use the same rule: the model suggests, code decides.
 

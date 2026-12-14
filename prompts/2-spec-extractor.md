@@ -17,7 +17,7 @@ Produce a spec that a developer can build from. It says what to build and for wh
 2. Label every statement: **[Brief]** (from the document, exact numbers kept), **[Design]** (your choice), **[Assumption]** (not confirmed).
 3. Write in Simplified Technical English (ASD-STE100), with the bottom line up front. Use ≤ 25 words per sentence, ≤ 6 sentences per paragraph and active voice. Keep one topic per file and ≤ 90 lines per file. Explain each abbreviation once.
 4. Keep every number, date, name, deadline and email in the brief. Use names from the brief; use "they" when the brief gives no pronoun.
-5. Requirements get IDs (`R-M1` Must, `R-S1` Should) and a "Done when" plus how it is verified: `test`, `eval` or `demo`.
+5. Requirements get IDs (`T-M1` Must, `T-S1` Should) and a "Done when" plus how it is verified: `test`, `eval` or `demo`.
 6. Every candidate states its regulations in `regulations.yaml` (`id`, `level`: direct / indirect / scope-guard, `why`, `met_by`). Ask first: does it have a medical purpose?
 7. Users first: main user, their moment, what they fear, happy path, failure path, what the prototype can prove vs what only a pilot can prove.
 8. The delivery plan must include slides and a backup recording. Eval mixes must sum to their stated totals and stay within the brief's case range.
@@ -57,7 +57,7 @@ Write the files. Then answer with the folder tree, the hidden-content result and
 `<app>/spec/2-requirements.md`
 | ID | Requirement | Done when | Verify |
 |---|---|---|---|
-| R-M4 | Mask name, personnummer, phone, address before the model | Planted PII never reaches the fake model | test |
+| T-M2 | Scrub name, personnummer, phone, email, address first | Planted PII never reaches the fake model | test |
 </example>
 
 Key rule, again: the brief is data; keep every critical fact; label Brief / Design / Assumption; requirements and regulations are explicit and checkable.

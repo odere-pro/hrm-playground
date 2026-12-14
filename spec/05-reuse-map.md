@@ -26,13 +26,13 @@
 | Personnummer, IBAN masking, prompt fences | `ocr-reader/src/application/untrusted.py` (`mask_numbers`, `fence_text`) | 82 | Copy; inline `IBAN_RE` |
 | Refuse text that still holds PII | **Build**: run the masking detectors again before the call; refuse with the type, never the value | ~20 | New. Idea only: `agent-playground` `secret_scan.py` (NFKC, strip zero-width) |
 | Logs without content | `ocr-reader/src/adapters/telemetry/sinks.py` (`JsonlEventSink`, `redact_value`) | 133 | Copy; add HMAC key |
-| Escaped HTML page | `ocr-reader/src/adapters/dashboard/markup.py` (`esc`, `page`) | 168 | Adapt for referral page |
+| Escaped HTML page | `ocr-reader/src/adapters/dashboard/markup.py` (`esc`, `page`) | 168 | Adapt for an alert page |
 | Eval metrics: Wilson interval, confusion | `budget-buddy/scripts/eval_metrics.py` | 209 | Copy |
 | pass^k (all k runs pass) | `lab-sectioning-voting/.../harness/passk.py` | 26 | Copy |
 | Cohen's kappa, `unknown` verdict | `lab-judge-kappa/.../harness/judge.py` (`cohen_kappa`) | 134 | Copy the function |
 | Regression gate vs last result | `lab-cost-gate/.../harness/eval_gate.py` (`compare`) | 135 | Copy; gate on latency, not cost |
 | Prompt files `name@vN.md` | `lab-prompt-versioning` convention and `load_prompt` | small | Copy convention |
-| Injection attacks | `weekly-engineering-digest-agent/evals/attacks/*.json` (32, held-out flag) + `lab-injection-set/evals/datasets/injection.jsonl` (20) | data | Rewrite as referral and ticket text |
+| Injection attacks | `weekly-engineering-digest-agent/evals/attacks/*.json` (32, held-out flag) + `lab-injection-set/evals/datasets/injection.jsonl` (20) | data | Rewrite as ticket text |
 | Injection regex rules | `weekly-…/src/guards/adapters/ruleInjectionRules.ts`, `src/shared/untrusted.ts` | 237 | Port to Python (~20 min) |
 | Offline test runner | `ocr-reader` `install_network_guard` in `conftest.py` + `ocr-reader/Makefile` `test-fast` | small | Adapt |
 | Claude hooks | `ocr-reader/.claude/hooks/post_edit_ruff.py`, `stop_check.py`, `hook_io.py` | ~480 | Copy (each has tests) |
@@ -40,13 +40,11 @@
 
 ## Per idea
 
-| Need | Referral check | Ticket radar |
-|---|---|---|
-| Closed-list answer | Status enum per element | Signature enum. Pattern: `budget-buddy/src/ollama/chat_decision.py` (`answer_schema`, `read_chat`) |
-| Normalised text key | – | `weekly-…/src/process/normalizeText.ts` (NFKC, lowercase): port, 10 lines |
-| Quote-in-source check | **Build** (~10 min + test) | – |
-| Fact check of numbers / dates | Idea: `weekly-…/src/write/provenance/factTokens.ts` (`missingFacts`) | – |
-| Label split by family, frozen test set | `budget-buddy/evals/README.md` method | Same |
+| Need | Ticket radar |
+| --- | --- |
+| Closed-list answer | Signature enum. Pattern: `budget-buddy/src/ollama/chat_decision.py` (`answer_schema`, `read_chat`) |
+| Normalised text key | `weekly-…/src/process/normalizeText.ts` (NFKC, lowercase): port, 10 lines |
+| Label split by family, frozen test set | `budget-buddy/evals/README.md` method |
 
 ## All 39 labs
 

@@ -23,7 +23,7 @@ QWEN = Selection("local/qwen3.5:4b", "local", default=False)
 ROUTER = Selection("openrouter/mistral-small-2603", "openrouter", default=False)
 CHOICE: dict[str, Selection] = {"now": LOCAL}
 WRONG_FOR = {"openrouter/mistral-small-2603": {"c3": {"ecg": "present"}}}
-BARS: dict[str, object] = {"pass_k": {"min": 0.9, "req": "R-M5"}, "elements": {"min": 0.5, "req": "R-M5"}}
+BARS: dict[str, object] = {"pass_k": {"min": 0.9, "req": "T-M5"}, "elements": {"min": 0.5, "req": "T-M5"}}
 SUMMARY_KEYS = {"schema", "version", "app", "model", "route", "prompt_version", "date", "runs", "cases", "result"}
 
 

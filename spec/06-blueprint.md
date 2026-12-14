@@ -48,7 +48,7 @@ Docker, Svelte, MCP server, SQLite store, Vale and LikeC4 diagrams. The git land
 |---|---|---|
 | **1** | `lab-structured-output` | Our core call: JSON from a model → pydantic → send the validation error back → retry ≤ 2 → fail closed. 92 tests |
 | 2 | `lab-judge-kappa` | Our eval check: `unknown` when runs disagree; kappa between two labellers |
-| 3 | `lab-injection-set` | 20 attacks to rewrite as referral and ticket text |
+| 3 | `lab-injection-set` | 20 attacks to rewrite as ticket text |
 | 4 | `lab-smallest-model` | Model ladder; "first rung that clears the bar" |
 
 All four record results from **scripted fakes**. Take the code and the method. The model numbers come from our own runs (`*/spec/8-evidence.md`).

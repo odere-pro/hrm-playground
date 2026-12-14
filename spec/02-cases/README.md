@@ -2,29 +2,8 @@
 
 **Bottom line:** the case files in this folder are superseded. The app folder [ticket-radar](../../ticket-radar/spec/README.md) holds the current requirements. Keep these files as the record of how we chose. Do not add requirements here.
 
-- Case 1 became the referral check, now in its own repo `acme-reference-check`, with IDs `R-…`.
 - Case 3 became `ticket-radar/` with IDs `T-…`.
 - Case 2 and Case 4 were not picked. Their IDs (`C2-…`, `C4-…`) have no new ID.
-
-## Case 1 to the referral check
-
-| Old ID | New ID | Change |
-|---|---|---|
-| C1-M1 | R-M1 | Adds `error_code=bad_bundle` for a bad bundle |
-| C1-M2 | R-M2 | Schema check; an unknown field fails |
-| C1-M3 | R-M3 | Same |
-| C1-M4 | R-M4 | Adds phone; the gateway refuses unmasked text |
-| C1-M5 | R-M5 | Same, through the gateway |
-| C1-M6 | R-M6 | Same |
-| C1-M7 | R-M7 | Same |
-| C1-M8 | R-M8 | Adds versions and `degraded` |
-| C1-M9 | R-M9 | Adds the 4 s timeout |
-| C1-M10 | R-M10 | Adds traces without content |
-| C1-M11 | R-M11 | 20 cases × 5 runs, 5 held out, rules-only baseline |
-| – | R-M12 | New: injection text cannot mark a referral complete |
-| C1-S1 | R-S3 | One second specialty instead of two |
-| C1-S2 | R-S2 | Model ladder on OpenRouter |
-| C1-S3 | R-S1 | Web page |
 
 ## Case 3 to ticket-radar
 

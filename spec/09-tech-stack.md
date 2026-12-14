@@ -21,7 +21,6 @@
 | Evals | `pydantic-evals` (`Dataset`, `Case`, `repeat`) + our metrics (pass^k, Wilson, kappa) | `pydantic-evals==2.77.0` | Same stack as the app; offline; reports per case |
 | FHIR | `fhir.resources` R4B models | `fhir.resources==8.4.0` | Validates bundles. R4B ≈ R4 for these resources **[Assumption]** |
 | HL7 v2 | `hl7` (Should, radar signal and lab results) | `hl7==0.5.0` | Parses ORU^R01 in 1 line |
-| Web (referral only) | FastAPI + one HTML template (escaped) | `fastapi==0.165.0` | Same as OCR and BB |
 | Stats (radar) | Plain Python Poisson tail | – | No scipy needed |
 | Security | Loopback guard, no proxy, no redirect, refuse cloud model names | – | OCR `security.py`, BB `provider_policy.py` |
 | Simple use | `make setup / doctor / demo / test / eval / check` | – | OCR `doctor` |
@@ -36,7 +35,7 @@
 | Speed, default settings | **10–21 s**, ~750 output tokens: the model "thinks" |
 | Speed with `openai_reasoning_effort="none"` | **1.5 s**, 89 tokens. `extra_body={"think": False}` did **not** help (8.6 s) |
 | Fallback (dead endpoint → good model) | Works, same answer |
-| Traces with default settings | **Referral text inside span attributes**: a leak |
+| Traces with default settings | **Input text inside span attributes**: a leak |
 | Traces with `include_content=False` | No text; model names and token counts kept |
 | pydantic-evals `repeat=3` with `run_sync` | Event-loop error on 1 of 3. **Use an async task** (`await agent.run`) |
 | Accuracy note | Via PydanticAI, "Please assess." came back `present`; the direct Ollama call earlier said `unclear`. **Evaluate the exact stack you ship** |

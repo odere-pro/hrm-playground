@@ -4,7 +4,7 @@ One file per decision. Each ADR names the check that holds it, so a person or `m
 
 | ADR | Decision | Held by |
 |---|---|---|
-| [0001](0001-one-repo-shared-base-two-apps.md) | One repo: a shared base and two candidate apps | `make export` builds one app |
+| [0001](0001-one-repo-shared-base-two-apps.md) | One repo: a shared base and one app | `make export` builds one app |
 | [0002](0002-code-before-model.md) | Code before model; code checks every model answer | `reviewer` agent, `make regcheck` |
 | [0003](0003-pydanticai-behind-one-gateway.md) | PydanticAI and pydantic-evals behind one gateway | gateway tests, `GDPR-06` |
 | [0004](0004-pii-never-reaches-a-model.md) | Personal data never reaches a model | hooks, gateway, `make pii-scan` |

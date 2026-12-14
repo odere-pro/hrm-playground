@@ -24,15 +24,15 @@ START = "<!-- benchmark:start -->"
 END = "<!-- benchmark:end -->"
 LIMIT_MS = 10_000
 FAILED_SHARE = 0.5
-REFERRALS = 1000
+CALLS = 1000
 VERDICTS = ("Pass", "Pass, too slow", "Fail", "Could not run")
 NO_VALUE = "-"
 HEAD = ["Rank", "Model", "Maker", "Weights", "Runs on", "Verdict", "Stable cases", "False alarms", "Call p95"]
-HEAD += ["Cost per 1,000 referrals", "Run date"]
+HEAD += ["Cost per 1,000 calls", "Run date"]
 Summary = Mapping[str, Any]
 CSV_FIELDS = ["rank", "model", "maker", "weights", "runs_on", "verdict", "result", "stable_cases", "cases", "pass_k"]
 CSV_FIELDS += ["false_alarms", "complete_elements", "recall_missing", "quotes_valid", "calls", "degraded"]
-CSV_FIELDS += ["p50_ms", "p95_ms", "usd_per_call", "usd_per_1000_referrals", "prompt_version", "runs", "run_date"]
+CSV_FIELDS += ["p50_ms", "p95_ms", "usd_per_call", "usd_per_1000_calls", "prompt_version", "runs", "run_date"]
 
 
 def verdict(row: Summary) -> str:
@@ -91,7 +91,7 @@ def _cells(rank: int, row: Summary, heritage: Mapping[str, Mapping[str, object]]
         NO_VALUE if stable is None else f"{round(stable * cases)} of {cases}",
         f"{alarms['hits']} of {alarms['total']}" if alarms.get("total") else NO_VALUE,
         f"{p95 / 1000:.1f} s" if isinstance(p95, int | float) else NO_VALUE,
-        f"${usd * REFERRALS:.2f}" if isinstance(usd, int | float) else NO_VALUE,
+        f"${usd * CALLS:.2f}" if isinstance(usd, int | float) else NO_VALUE,
         str(row.get("date", ""))[:10],
     ]
 
@@ -125,7 +125,7 @@ def _record(rank: int, row: Summary, heritage: Mapping[str, Mapping[str, object]
         "p50_ms": calls.get("p50_ms"),
         "p95_ms": calls.get("p95_ms"),
         "usd_per_call": usd,
-        "usd_per_1000_referrals": round(usd * REFERRALS, 4) if isinstance(usd, int | float) else None,
+        "usd_per_1000_calls": round(usd * CALLS, 4) if isinstance(usd, int | float) else None,
         "prompt_version": row.get("prompt_version"),
         "runs": row.get("runs"),
         "run_date": cells["Run date"],

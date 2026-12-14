@@ -25,7 +25,7 @@ The first candidate, the referral check, is done and lives in its own repo, `ode
 3. **Code before model.** If code can compute or check it, code does it: numbers, dates, decisions, grouping, masking. The model only reads language, returns a closed schema, has no tools, and code verifies every answer. How: the `house-rules` plugin rule `working.md`.
 4. **No content in logs or traces:** audit lines hold ids, codes, counts, hashes, versions and timings. Traces use `include_content=False`.
 5. **Regulations are declared:** each app lists them in `<app>/spec/regulations.yaml`. A `reg-check:<id>` skill exists for each one (plugin `reg-check`). `make regcheck` must pass.
-6. **Requirements are traced:** each Must has an ID (`R-M1`, `T-M1`) and a test marked `@pytest.mark.req("…")` or an eval threshold.
+6. **Requirements are traced:** each Must has an ID (`T-M1`) and a test marked `@pytest.mark.req("…")` or an eval threshold.
 7. **Test outcomes, deterministically:** each Must has an outcome test through the entry point with a fake model; also test the failure paths. No network, sleep or unseeded randomness in tests (`make lint-tests`). Paste the command and its tail; never say "passed" without the run.
 8. **Small:** module ≤ 300 lines, function complexity ≤ 10, `make test` ≤ 30 s.
 9. **Git:** do not push or add a remote. The one remote, GitHub `hrm-playground`, gets only the `publish` branch (one commit, no `.docx`), and only the owner pushes it. Commit only when the owner asks, after `make check` is green. No AI attribution lines.

@@ -45,7 +45,7 @@ def _write_app(
             case["second"] = second[str(case["id"])]
     doc = {"schema": "demo-cases", "version": 1, "cases": cases}
     (eval_dir / "cases.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
-    metrics = thresholds or {"pass_k": {"min": 0.3, "req": "R-M5"}, "elements": {"min": 0.5, "req": "R-M5"}}
+    metrics = thresholds or {"pass_k": {"min": 0.3, "req": "T-M5"}, "elements": {"min": 0.5, "req": "T-M5"}}
     bars = {"schema": "demo-thresholds", "version": 1, "metrics": metrics}
     (eval_dir / "thresholds.yaml").write_text(yaml.safe_dump(bars), encoding="utf-8")
     assert labels_main(["freeze", "--app", APP, "--root", str(root)]) == 0
@@ -105,7 +105,7 @@ def test_run_writes_results_with_counts_facts_and_every_miss(tmp_path: Path) -> 
     assert "- Model: local/fake" in text and "- Route: local" in text and "- Prompt version: extract@v1" in text
     assert "--runs 2" in text
     assert "Cases that pass in all 2 runs: 1 of 3 (95% CI" in text
-    assert "| elements | R-M5 | >= 0.5 | 0.500 = 6 of 12" in text
+    assert "| elements | T-M5 | >= 0.5 | 0.500 = 6 of 12" in text
     miss_rows = [line for line in text.splitlines() if line.startswith(("| c2 |", "| c3 |"))]
     assert len(miss_rows) == 6
     assert "| c3 | dev | 2 | labs: expected 'present', got 'missing' |" in text
@@ -114,20 +114,20 @@ def test_run_writes_results_with_counts_facts_and_every_miss(tmp_path: Path) -> 
 
 def test_threshold_failure_shows_fail_and_exits_one(tmp_path: Path) -> None:
     eval_dir = _write_app(
-        tmp_path, {"pass_rate": {"min": 0.9, "req": "R-M5"}, "p95_latency_s": {"report": True, "req": "R-M9"}}
+        tmp_path, {"pass_rate": {"min": 0.9, "req": "T-M5"}, "p95_latency_s": {"report": True, "req": "T-M9"}}
     )
     code = _run(tmp_path, "--runs", "1")
     text = _results(eval_dir)
     assert code == 1
-    assert "| pass_rate | R-M5 | >= 0.9 | 0.333 = 1 of 3" in text and "| FAIL |" in text
-    assert "| p95_latency_s | R-M9 | report |" in text
+    assert "| pass_rate | T-M5 | >= 0.9 | 0.333 = 1 of 3" in text and "| FAIL |" in text
+    assert "| p95_latency_s | T-M9 | report |" in text
     assert "- Overall: FAIL" in text
 
 
 def test_metric_without_data_counts_as_failure(tmp_path: Path) -> None:
-    eval_dir = _write_app(tmp_path, {"recall_missing": {"min": 0.9, "req": "R-M5"}})
+    eval_dir = _write_app(tmp_path, {"recall_missing": {"min": 0.9, "req": "T-M5"}})
     assert _run(tmp_path, "--runs", "1", task="always_right") == 1
-    assert "| recall_missing | R-M5 | >= 0.9 | no data | NO DATA |" in _results(eval_dir)
+    assert "| recall_missing | T-M5 | >= 0.9 | no data | NO DATA |" in _results(eval_dir)
 
 
 def test_changed_held_out_case_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -198,7 +198,7 @@ def test_bad_task_ref_and_bad_runs_stop_before_running(tmp_path: Path, capsys: p
 
 
 def test_threshold_needs_exactly_one_bound(tmp_path: Path) -> None:
-    eval_dir = _write_app(tmp_path, {"x": {"min": 0.1, "max": 0.9, "req": "R-M5"}})
+    eval_dir = _write_app(tmp_path, {"x": {"min": 0.1, "max": 0.9, "req": "T-M5"}})
     with pytest.raises(EvalError, match="exactly one of min or max"):
         load_thresholds(eval_dir)
 

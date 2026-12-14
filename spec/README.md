@@ -33,7 +33,7 @@ Brief: [task](00-brief/1-task.md) · [rules](00-brief/2-rules.md) · [company an
 
 Shared: [users](01-shared/2-users.md) · [architecture](01-shared/3-architecture.md) · [regulation](01-shared/4-regulation.md) · [test and release](01-shared/5-test-release-monitor.md) · [guardrails](01-shared/6-guardrails.md) · [team situations](01-shared/7-team-situations.md)
 
-Cases: [1 referral check](02-cases/case-1-referral-check/README.md) · [2 shift handover](02-cases/case-2-shift-handover/README.md) · [3 ticket radar](02-cases/case-3-ticket-radar/README.md) · [4 legacy companion](02-cases/case-4-legacy-companion/README.md)
+Cases: [2 shift handover](02-cases/case-2-shift-handover/README.md) · [3 ticket radar](02-cases/case-3-ticket-radar/README.md) · [4 legacy companion](02-cases/case-4-legacy-companion/README.md)
 
 ## Labels
 
@@ -41,7 +41,7 @@ Cases: [1 referral check](02-cases/case-1-referral-check/README.md) · [2 shift 
 - **[Design]** our choice. Can change.
 - **[Assumption]** not confirmed. Say it aloud in the interview.
 
-IDs such as `R-M3` (referral check) and `T-M3` (ticket radar): Must requirement 3. `S` = Should. Old `C1-M3` style IDs map to these in [02-cases](02-cases/README.md).
+IDs such as `T-M3` (ticket radar): Must requirement 3. `S` = Should. Old `C3-M3` style IDs map to these in [02-cases](02-cases/README.md).
 
 ## Four things never to forget
 

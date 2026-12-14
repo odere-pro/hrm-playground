@@ -38,6 +38,7 @@ Deliver ticket-radar on synthetic data:
 - [ ] Apply the settings change in `out/settings-proposal.md`. `.claude/settings.json` is owner-only.
 - [ ] Add `ticket-radar/spec/red-lines.yaml`. The compliance officer reads `<app>/spec/red-lines.yaml`, and ticket-radar has none yet.
 - [ ] Choose a new guard for `approved_by` and `approved_on` in the acceptance file. The `work-log` plugin had this guard, and the kit no longer ships that plugin.
+- [ ] Decide the `extract` role in `models.yaml`. Only the referral check used it. The shared gateway tests and the 2 fallback chains still use it. Remove it or move the chains to `classify`.
 - [ ] Add the interview date in `spec/04-open-questions.md`.
 
 ## Team tasks

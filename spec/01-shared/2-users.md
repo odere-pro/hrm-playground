@@ -7,7 +7,6 @@
 
 | Case | User | Moment | Wants | Fears |
 |---|---|---|---|---|
-| 1 | GP | Just before sending a referral | Send once, get it right | More clicks, nagging |
 | 2 | Nurse | Just before shift change | Less reading, nothing lost | Wrong or missing facts |
 | 3 | Support triage lead | Hours after a release | See the real problem early | Alert noise |
 | 4 | New developer | Before changing old code | Understand it, break nothing | Confident wrong answers |

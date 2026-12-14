@@ -59,7 +59,7 @@ def test_a_run_whose_calls_mostly_failed_could_not_run(tmp_path: Path, monkeypat
     assert "| Could not run |" in _rows(doc)[0]
 
 
-def test_cost_is_shown_per_1000_referrals(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cost_is_shown_per_1000_calls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     eval_dir = _write_app(tmp_path, BARS, sample=False)
     _eval(tmp_path, monkeypatch, LOCAL)
     path = eval_dir / "metrics.json"

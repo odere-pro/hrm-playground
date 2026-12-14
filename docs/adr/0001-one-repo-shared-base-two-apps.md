@@ -4,12 +4,12 @@
 
 ## Context
 
-- The brief asks for one idea. Two candidates, referral check and ticket radar, are still open.
+- The brief asks for one idea. On 2026-12-02 two candidates were open: referral check and ticket radar.
 - Both need the same base: model gateway, PII masking, audit, evals and regulation checks.
 
 ## Decision
 
-- Keep one repo. `shared/` holds the base; `referral-check/` and `ticket-radar/` hold the apps.
+- Keep one repo. `shared/` holds the base; `ticket-radar/` holds the app. The referral check moved to its own repo.
 - `make export APP=<app>` builds the submission zip with one app, the base and the root config.
 
 ## Consequences

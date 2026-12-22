@@ -37,4 +37,4 @@ Embeddings **could not** separate "same bug" from "same module, different bug" (
 
 ## Files
 
-[1 Users](1-users.md) · [2 Requirements](2-requirements.md) · [3 Design](3-design.md) · [4 Data and eval](4-data-and-eval.md) · [5 Delivery plan](5-delivery-plan.md) · [6 Product](6-product.md) · [7 Presentation](7-presentation.md) · [8 Evidence](8-evidence.md) · [9 Brief check](9-brief-check.md) · [9 Decide before build](10-decide-before-build.md)
+[1 Users](1-users.md) · [2 Requirements](2-requirements.md) · [3 Design](3-design.md) · [4 Data and eval](4-data-and-eval.md) · [5 Delivery plan](5-delivery-plan.md) · [6 Product](6-product.md) · [7 Presentation](7-presentation.md) · [8 Evidence](8-evidence.md) · [9 Brief check](9-brief-check.md) · [10 Decisions](10-decide-before-build.md)

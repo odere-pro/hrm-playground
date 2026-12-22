@@ -28,7 +28,7 @@ If yes, MDR probably applies, and AI Act high-risk duties may follow. Cost, time
 | MDR 2017/745, Annex VIII Rule 11 (usually class IIa or higher) | Intended purpose first |
 | EU AI Act (high-risk if part of a regulated medical device) | Eval, logs, AI label, human oversight, monitoring |
 | IEC 62304 (software lifecycle) | LLM is SOUP (third-party software). Version prompts and models. |
-| ISO 14971 (risk) | Hazard + control + test per case |
+| ISO 14971 (risk) | Hazard + control + test |
 | IEC 62366-1 (usability) | Automation bias is a use error. Design for checking. |
 | ISO 13485 (quality system) | QA/RA gate |
 | ISO/IEC 42001 (AI management) | AI inventory, roles, reviews |

@@ -38,7 +38,7 @@
 | Claude hooks | `ocr-reader/.claude/hooks/post_edit_ruff.py`, `stop_check.py`, `hook_io.py` | ~480 | Copy (each has tests) |
 | Claude skill / hook | `budget-buddy/.claude/skills/check-privacy`, `brf-copilot/.claude/hooks/secret-guard.sh` | small | Copy and adapt |
 
-## Per idea
+## For ticket radar
 
 | Need | Ticket radar |
 | --- | --- |
@@ -52,22 +52,22 @@ The 2 non-experiment labs (`lab-langgraph`, `lab-marketplace`) are not counted. 
 
 | Use | Lab | Asset | Port effort | For |
 |---|---|---|---|---|
-| **Take** | `sectioning-voting` | `passk.py` pass^k, no LangChain | copy | Both: consistency over 5 runs |
-| **Take** | `judge-kappa` | `cohen_kappa`, `majority` (`unknown` unless all agree) | copy function | Both: your labels vs a 2nd labeller or judge |
-| **Take** | `cost-gate` | `eval_gate.compare(prev, cur, limit)` | copy | Both: CI regression gate |
-| **Take** | `difficulty-router` | `route_gate.gate`: keep the cheaper path only if the score drop ≤ `max_drop` | copy | Both: "AI vs rules-only" and "small vs big model" decisions |
-| **Take** | `ollama-fallback` | `health.probe_ollama`; `degrade.py` fail-closed choice | copy probe, port 20 lines | Both: AI-off fallback |
-| **Take** | `prompt-versioning` | `name@vN.md` + `load_prompt` check | copy | Both: prompt version in audit line |
-| **Take** | `injection-set` | `injection.jsonl` (20 attacks) | rewrite text | Both: adversarial cases |
-| **Port** | `structured-output` | `structured.py`: send the validation error back, retry ≤ 2, then fail closed | ~15 min | Both: JSON output |
-| **Port** | `rate-limit` | `batch.py`: semaphore + bounded retry, never raises per item | ~15 min | Radar: 300 tickets |
-| **Port** | `typed-handoffs` | `_Strict` pydantic base: frozen, `extra="forbid"` | 5 lines | Both: output schema |
+| **Take** | `sectioning-voting` | `passk.py` pass^k, no LangChain | copy | Consistency over 5 runs |
+| **Take** | `judge-kappa` | `cohen_kappa`, `majority` (`unknown` unless all agree) | copy function | Your labels vs a 2nd labeller or judge |
+| **Take** | `cost-gate` | `eval_gate.compare(prev, cur, limit)` | copy | CI regression gate |
+| **Take** | `difficulty-router` | `route_gate.gate`: keep the cheaper path only if the score drop ≤ `max_drop` | copy | "AI vs rules-only" and "small vs big model" decisions |
+| **Take** | `ollama-fallback` | `health.probe_ollama`; `degrade.py` fail-closed choice | copy probe, port 20 lines | AI-off fallback |
+| **Take** | `prompt-versioning` | `name@vN.md` + `load_prompt` check | copy | Prompt version in audit line |
+| **Take** | `injection-set` | `injection.jsonl` (20 attacks) | rewrite text | Adversarial cases |
+| **Port** | `structured-output` | `structured.py`: send the validation error back, retry ≤ 2, then fail closed | ~15 min | JSON output |
+| **Port** | `rate-limit` | `batch.py`: semaphore + bounded retry, never raises per item | ~15 min | 300 tickets |
+| **Port** | `typed-handoffs` | `_Strict` pydantic base: frozen, `extra="forbid"` | 5 lines | Output schema |
 | **Port** | `smallest-model` | `model_ladder` (`smallest_passing`) | ~20 min | Optional model contrast |
 | **Idea** | `shadow-run` | "ships only if no case breaks"; `first_wrong_step` | – | Part 3: release plan |
 | **Idea** | `grounding-eval`, `agentic-rag` | word-overlap claim check | – | Weaker than the exact quote check |
 | **Idea** | `trace-fixture` | saved run → offline test | – | Replay for the demo |
 | **Idea** | `budgets`, `token-budget`, `tool-guard` | budget and guard gates | – | Part 5 talking points |
-| Skip | `a2a-handoff`, `mcp-auth`, `mcp-tools`, `tool-registry`, `supervisor`, `orchestrator-workers`, `plan-execute`, `evaluator-optimizer`, `state-machine`, `checkpointing`, `conversation-memory`, `streaming`, `docker-sandbox` | Agent and graph patterns | – | Neither app is an agent; the model has no tools |
+| Skip | `a2a-handoff`, `mcp-auth`, `mcp-tools`, `tool-registry`, `supervisor`, `orchestrator-workers`, `plan-execute`, `evaluator-optimizer`, `state-machine`, `checkpointing`, `conversation-memory`, `streaming`, `docker-sandbox` | Agent and graph patterns | – | The app is not an agent; the model has no tools |
 | Skip | `chunking-sweep`, `reranking`, `qdrant-adapter`, `embedding-guard`, `cache-order`, `fallback-chain`, `langsmith-roundtrip`, `eval-scorers` | RAG, cloud or covered above | – | No retrieval; local only. `eval-scorers` is replaced by the per-element scoring |
 
 Lab results come mostly from **scripted fakes** (injection 1.00 → 0.00, kappa 0.615, pass^k 0.92/0.79/0.70). They prove the code, not model quality. Do not quote them as model results.
@@ -81,7 +81,7 @@ Lab results come mostly from **scripted fakes** (injection 1.00 → 0.00, kappa 
 
 ## Cautions
 
-- Lab model results used gemma3, which is **no longer installed**. Use today's measured numbers (`gemma4:e4b-mlx`, `qwen3.5:4b`), which go into each app's `spec/8-evidence.md`.
+- Lab model results used gemma3, which is **no longer installed**. Use today's measured numbers (`gemma4:e4b-mlx`, `qwen3.5:4b`), which go into `ticket-radar/spec/8-evidence.md`.
 - `budget-buddy` holds real encrypted finance data. Copy only `scripts/eval_metrics.py` and docs; never its `inbox/`, `out/`, `.enc` files. Separately: 2 files under its git-ignored `inbox/` or `out/` are tracked. Check them.
 - Trust order: `ocr-reader` and `budget-buddy` (well tested, your call) → labs (small, mostly tested with fakes) → `agent-playground` (wild card, ideas only).
 - `agent-playground` and `budget-buddy` have no licence file. Fine for your own use; say "own earlier work" in the presentation.

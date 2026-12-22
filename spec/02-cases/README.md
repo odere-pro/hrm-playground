@@ -1,9 +1,8 @@
 # Case files: superseded
 
-**Bottom line:** the case files in this folder are superseded. The app folder [ticket-radar](../../ticket-radar/spec/README.md) holds the current requirements. Keep these files as the record of how we chose. Do not add requirements here.
+**Bottom line:** the case files in this folder are superseded. The app folder [ticket-radar](../../ticket-radar/spec/README.md) holds the current requirements. Keep these files as the record of the first design. Do not add requirements here.
 
 - Case 3 became `ticket-radar/` with IDs `T-…`.
-- Case 2 and Case 4 were not picked. Their IDs (`C2-…`, `C4-…`) have no new ID.
 
 ## Case 3 to ticket-radar
 

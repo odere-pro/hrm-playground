@@ -32,13 +32,9 @@ flowchart LR
 
 Hashes of patient data are still personal data when they can be linked back. Use a keyed hash and protect the log. The Gateway also logs every call: ask what it stores and for how long.
 
-## Differences per case
+## Ticket radar in this picture
 
-| Case | Source | AI route |
-|---|---|---|
-| 1, 2 | EHR | AI Gateway |
-| 3 | Ticket system (tickets can hold patient data) | AI Gateway |
-| 4 | Code repository | Approved coding assistant or Gateway |
+The source is the ticket system, not the EHR. Tickets can hold patient data, so the AI route is the AI Gateway. The app design is in [3-design](../../ticket-radar/spec/3-design.md).
 
 ## Assumptions to confirm with Anna or the EHR team
 

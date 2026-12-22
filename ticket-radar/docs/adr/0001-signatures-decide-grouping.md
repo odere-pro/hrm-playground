@@ -19,7 +19,7 @@ C. Embeddings only suggest merges to a person.
 
 ## Consequences
 
-- Alerts explain themselves: "5 in 92 min vs 0.5/h".
+- Alerts explain themselves: "5 in 92 min vs 0.25/h".
 - The enum lists need versions; unknown tickets land in `other`.
 
 **Held by:** T-M4 to T-M6 tests, pair F1 and time-to-detect in the eval.

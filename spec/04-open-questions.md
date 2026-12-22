@@ -6,7 +6,6 @@ Use the **default** if there is no answer. None of these stops you.
 
 | # | Question | Default |
 |---|---|---|
-| 1 | Which case? | Case 3, ticket radar |
 | 2 | Interview date? Open. Rule: send by 12:00 on the interview day. | Send the evening before |
 | 3 | Which model for the prototype? | Any model, **synthetic data only**, behind `GatewayClient` |
 | 4 | Demo language? | English slides; add at least one Swedish case |
@@ -15,13 +14,10 @@ Use the **default** if there is no answer. None of these stops you.
 
 ## Product decisions (each with a default)
 
-| # | Case | Question | Default |
-|---|---|---|---|
-| 11 | 2 | Who is the user when a job runs before the shift? | Nurse starts it. No job until access is solved. |
-| 12 | 2 | Are out-of-range flags a medical function? | Keep them minimal, ask QA/RA |
-| 13 | 3 | Push unconfirmed safety clusters to QA/RA? | Visible to QA/RA at once; team paging needs confirm |
-| 14 | 3 | Is the "≥ 3 customers" rule too strict? | Use 3 for alerts; list smaller clusters for triage |
-| 15 | 4 | Does the approved assistant support MCP? | Assume no: CLI first |
+| # | Question | Default |
+|---|---|---|
+| 13 | Push unconfirmed safety clusters to QA/RA? | Visible to QA/RA at once; team paging needs confirm |
+| 14 | Is the "≥ 3 customers" rule too strict? | Use 3 for alerts; list smaller clusters for triage |
 
 ## For Acme experts (say as assumptions in the interview)
 

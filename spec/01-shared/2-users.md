@@ -3,15 +3,13 @@
 **[Brief]** Customers struggle with administration. Many staff are sceptical of digital change.
 **[Design]** Everything below follows from that.
 
-## Main user per case
+## Main user
 
-| Case | User | Moment | Wants | Fears |
-|---|---|---|---|---|
-| 2 | Nurse | Just before shift change | Less reading, nothing lost | Wrong or missing facts |
-| 3 | Support triage lead | Hours after a release | See the real problem early | Alert noise |
-| 4 | New developer | Before changing old code | Understand it, break nothing | Confident wrong answers |
+| User | Moment | Wants | Fears |
+|---|---|---|---|
+| Support triage lead | Hours after a release | See the real problem early | Alert noise |
 
-## Seven user rules for all cases
+## Seven user rules
 
 1. **Help inside the existing work.** No new place to log in, if possible.
 2. **The human decides.** AI suggests. It never sends, signs, rejects or pages on its own.

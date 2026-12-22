@@ -2,14 +2,14 @@
 
 **Task in one line:** build **one** small AI prototype for healthcare. **Prove how well it works**, and present it as Lead Developer.
 
-**Next candidate:** [ticket-radar](../ticket-radar/spec/README.md). [Why](03-recommendation.md).
+**The case:** [ticket-radar](../ticket-radar/spec/README.md). [Why](03-recommendation.md).
 
 ## Read in this order (about 15 min)
 
 1. [The task](00-brief/1-task.md) and [rules](00-brief/2-rules.md)
 2. [Five parts](00-brief/5-five-parts.md) and [what to deliver](00-brief/6-deliverables.md)
-3. [Recommendation](03-recommendation.md) → choose
-4. Your case: README → users → build → eval
+3. [Why ticket radar](03-recommendation.md)
+4. The [app spec](../ticket-radar/spec/README.md): README → users → requirements → design → eval
 5. The [delivery plan](../ticket-radar/spec/5-delivery-plan.md), then start
 6. [Open questions](04-open-questions.md): use the defaults
 
@@ -18,22 +18,22 @@
 | Folder | What | When |
 |---|---|---|
 | [00-brief](00-brief/1-task.md) | Official facts | First |
-| [01-shared](01-shared/2-users.md) | Same for all cases | While building and for slides |
-| 02-cases | One folder per idea, six small files each | After choosing |
-| [03-recommendation](03-recommendation.md) | Which one and why | To choose |
+| [01-shared](01-shared/2-users.md) | Users, architecture, regulation, guardrails | While building and for slides |
+| [02-cases](02-cases/README.md) | First notes on ticket radar, superseded by the app spec | To trace an old ID |
+| [03-recommendation](03-recommendation.md) | Why ticket radar, its weak sides, the demo | For slides |
 | [04-open-questions](04-open-questions.md) | Decisions with defaults | Before start |
 | [05-reuse-map](05-reuse-map.md) | What code to take from `~/Git` | Before setup |
 | [06-blueprint](06-blueprint.md) | How to build it: conventions from `ocr-reader` and `budget-buddy` | Before setup |
-| [07-aspects](07-aspects.md) | 13 key aspects: need, reuse, new work; model per use case | Before setup |
-| [10-aspect-case-alignment](10-aspect-case-alignment.md) | How the 13 aspects show up in the picked case | Before building |
-| [08-regulation-map](08-regulation-map.md) | Which rules hit which use case, with dates | Before design |
+| [07-aspects](07-aspects.md) | 13 key aspects: need, reuse, new work; model per role | Before setup |
+| [10-aspect-case-alignment](10-aspect-case-alignment.md) | How the 13 aspects show up in ticket radar | Before building |
+| [08-regulation-map](08-regulation-map.md) | Which rules hit ticket radar, with dates | Before design |
 | [09-tech-stack](09-tech-stack.md) | Chosen stack, spike results, rejected options | Before setup |
 
 Brief: [task](00-brief/1-task.md) · [rules](00-brief/2-rules.md) · [company and tech](00-brief/3-company-and-tech.md) · [team](00-brief/4-team.md) · [five parts](00-brief/5-five-parts.md) · [deliverables](00-brief/6-deliverables.md) · [source check](00-brief/7-source-check.md)
 
 Shared: [users](01-shared/2-users.md) · [architecture](01-shared/3-architecture.md) · [regulation](01-shared/4-regulation.md) · [test and release](01-shared/5-test-release-monitor.md) · [guardrails](01-shared/6-guardrails.md) · [team situations](01-shared/7-team-situations.md)
 
-Cases: [2 shift handover](02-cases/case-2-shift-handover/README.md) · [3 ticket radar](02-cases/case-3-ticket-radar/README.md) · [4 legacy companion](02-cases/case-4-legacy-companion/README.md)
+First notes: [ticket radar](02-cases/case-3-ticket-radar/README.md)
 
 ## Labels
 

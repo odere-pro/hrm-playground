@@ -8,14 +8,14 @@
 | 2 Prototype + eval | 10 | 3 + demo | Replay demo; embeddings failure → signature design; results |
 | 3 Architecture | 7 | 3 | Flow, ADR-001, NFRs with measured cost and latency, NIS2 + vigilance hand-off |
 | 4 How I built it | 4 | 1 | AI for noise and harness; never labels or thresholds. Where AI was wrong, what I did not delegate |
-| 5 Practices | 6 | 2 | Guardrails with measured baselines (mutation 94%); Li's gateway bypass is exactly this risk; the public `regkit-claude-marketplace` plugins as a team tool |
+| 5 Practices | 6 | 2 | Guardrails with measured baselines (mutation score of slice D5); Li's gateway bypass is exactly this risk; the `agentic-dev-kit` plugins as a team tool |
 
 ## Demo script
 
-1. Replay 72 h fast: first alert after ticket 5 (2 min).
+1. Replay `stream-01` (72 h) from the cache: first alert after ticket 5 (2 min).
 2. Show why: counts, baseline, examples (1 min).
-3. "Receptutskrift" trap and fix (2 min).
-4. AI off → keyword mode still alerts (1 min).
+3. The worst miss of the first run, and its fix (2 min). Say what the second run did not fix.
+4. `RADAR_MODEL_OFF=1` → keyword mode still alerts (1 min).
 5. Results table (4 min).
 
 ## Changed-assumption answers

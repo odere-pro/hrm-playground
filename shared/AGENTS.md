@@ -1,6 +1,6 @@
 # AGENTS.md: shared (`caseshared`)
 
-The base both apps use. Each feature folder has its own `AGENTS.md`; read the one you work in.
+The base that the app uses. Each feature folder has its own `AGENTS.md`; read the one you work in.
 
 | Folder | Holds | Decision |
 |---|---|---|

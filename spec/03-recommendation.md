@@ -1,18 +1,10 @@
-# Recommendation
+# Why ticket radar
 
-**Bottom line:** build **Case 3, ticket radar**, next. Its spec and scaffold are ready in [ticket-radar](../ticket-radar/spec/README.md).
+**Bottom line:** build **ticket radar (case 3)**. It is the only case in this repo. Its spec, its scaffold and its [delivery plan](../ticket-radar/spec/5-delivery-plan.md) are ready. The owner still confirms the [decisions](../ticket-radar/spec/10-decide-before-build.md). See [ticket-radar](../ticket-radar/spec/README.md).
 
-Opinion, **[Design]**. The scores are judgement, not measurement.
+Opinion, **[Design]**.
 
-## Priority list
-
-| Priority | Candidate | Score of 25 | State |
-|---:|---|:-:|---|
-| 1 | Ticket radar (case 3) | 18 | Spec and scaffold ready; 9 values to decide |
-| 2 | Shift handover (case 2) | 19 | Spec only |
-| 3 | Legacy code companion (case 4) | 15 | Spec only |
-
-## Why Case 3: ticket radar
+## Reasons
 
 | Why | Detail |
 |---|---|
@@ -28,42 +20,18 @@ Opinion, **[Design]**. The scores are judgement, not measurement.
 
 - The EHR link is weak: tickets, not FHIR data.
 - Patient data arrives by accident, pasted into tickets. The scrubber must catch it first.
-- Time-based evaluation needs a 72 h synthetic stream. It does not exist yet.
+- Time-based evaluation needs 20 synthetic streams of 72 h. They do not exist yet.
 - The 25 labelled cases do not exist yet. Only 3 sample cases are in `eval/cases.yaml`.
 - Noise can kill trust. A person confirms each alert before a team is paged.
 
-## Compare (5 = best for you)
+## If no model runs
 
-| | 2 Handover | 3 Radar | 4 Legacy |
-|---|:-:|:-:|:-:|
-| Objective eval | 3 | 4 | 3 |
-| EHR integration | 5 | 2 | 1 |
-| User value easy to show | 5 | 4 | 3 |
-| Low regulatory risk | 2 | 4 | 4 |
-| Safe fallback | 4 | 4 | 4 |
-| **Sum of 25** | **19** | **18** | **15** |
-
-| Fact | 2 | 3 | 4 |
-|---|---|---|---|
-| Patient data | Yes | Sometimes, pasted | No (code) |
-| AI route | Gateway | Gateway | Approved assistant / Gateway |
-| MDR risk | Medium | None for tool; feeds vigilance | None for tool; IEC 62304 |
-| Main danger | Omission, invention | Missed incident, noise | Confident wrong answer |
-| Team link | Fatima | Li | Jesper, Anna, Fatima |
-
-## Why not the others first
-
-- **Case 2, priority 2.** Strongest patient-safety story. But meaning is hard to grade, 100% recall is the target, and it drifts easily into a medical device. Choose it to show **evaluation depth**.
-- **Case 4, priority 3.** Best for developer practices. Setup and mutation testing take most of the time, and there is almost no FHIR/HL7. Choose it only with a repository that **already builds**.
-
-## Change the choice if
-
-- If no model runs, Case 3 still works in keyword mode. Say that AI is **not proven**, and fix the model first.
+- Ticket radar still works in keyword mode. Say that AI is **not proven**, and fix the model first.
 
 ## Demo (inside the 10 min of Part 2)
 
 1. Replay 72 h fast: first alert after ticket 5 (2 min).
 2. Show why: counts, baseline, examples (1 min).
-3. "Receptutskrift" trap and fix (2 min).
+3. The worst miss of the first run, and its fix (2 min).
 4. AI off → keyword mode still alerts (1 min).
 5. Results table (4 min).

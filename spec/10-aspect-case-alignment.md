@@ -1,6 +1,6 @@
-# Aspect × case alignment
+# The 13 aspects in ticket radar
 
-**[Design]** How each of the 13 aspects ([07-aspects](07-aspects.md)) shows up in the picked case. IDs point to each app's `spec/2-requirements.md`. "Proof" is how the prototype shows it. "Gap" is what stays a claim.
+**[Design]** How each of the 13 aspects ([07-aspects](07-aspects.md)) shows up in ticket radar. IDs point to `ticket-radar/spec/2-requirements.md`. "Proof" is how the prototype shows it. "Gap" is what stays a claim.
 
 ## Ticket radar
 
@@ -12,13 +12,13 @@
 | 4 | Frictionless | Triage lead reads one digest | Cached replay | Demo | `make demo` is planned, not built |
 | 5 | Great UX | One alert per incident, with numbers | Alert shows count, baseline, examples, release, team | T-M9; demo | CLI only |
 | 6 | Simple use | Confirm or dismiss | One command per action | T-M8 | – |
-| 7 | Evals | Labelled pairs + injected incidents | 25 cases + 72 h stream; keyword baseline | T-M12; `eval/RESULTS.md` | 3 incidents is few |
+| 7 | Evals | Labelled pairs + injected incidents | 25 cases + 20 streams of 72 h; keyword baseline | T-M12; `eval/RESULTS.md` | The streams share one pool of texts |
 | 8 | Observability | The product *is* observability for releases | Detection time, precision; audit per alert | T-M10 | – |
-| 9 | Fallbacks | Model down: still detect | Keyword + product-area counts, same burst test | T-M11; AI-off test | Lower precision |
+| 9 | Fallbacks | Model down: still detect | Keyword + product-area counts, same burst test, also when some calls fail | T-M11; AI-off test | Lower precision |
 | 10 | Model switch | Classifier is cheap and replaceable | `models.yaml` route switch | Eval on 2 routes | – |
 | 11 | Model per use case | Classification (small), titles (small), merge hints (embeddings) | Granite / Nemotron / local e4b compared | Eval per model, cost per 300 tickets | – |
 | 12 | Agents | None in the app | One call per ticket, one per new cluster | ADR-001 | – |
-| 13 | Prompts + guardrails | Closed signature lists; "Receptutskrift" trap | `signature@v1.md`; enum schema; code groups | Pair F1 before/after prompt fix | – |
+| 13 | Prompts + guardrails | Closed signature lists; "Receptutskrift" trap | `signature@v2.md`; enum schema; code groups | Pair F1 before/after prompt fix | – |
 
 ## Verdict
 

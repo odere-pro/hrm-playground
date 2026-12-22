@@ -42,8 +42,7 @@ Limit: this finds hidden content in the file. It cannot rule out every technique
 |---|---|---|
 | 1 | Left out "what we look for", deadline, team names | Restored |
 | 2 | Planned no slides or recording | Each app delivery plan has them |
-| 4 | Case 2: says ~90 calls per ward per day. 30 patients × 2 calls × 3 shifts = **180** | Corrected |
-| 5 | Case 3: says 25 pairs. The table has **20 pairs + 5 single tickets** | Corrected |
+| 5 | Ticket radar: says 25 pairs. The table has **20 pairs + 5 single tickets** | Corrected |
 | 6 | "100% valid" is true by design after the validator removes bad output | Report **before and after** |
 | 8 | Same small set used to tune and to score | Keep held-out cases |
 | 9 | Gave genders to people | Names or "they" |

@@ -49,9 +49,9 @@ The radar does not read the FHIR API and does not write to the EHR audit log. It
 ## Data flow
 
 1. The ticket system sends a webhook per new ticket **[Assumption]**. The ingest step puts it on a queue with replay, so no ticket is lost.
-2. The scrubber masks personnummer, phone, email, names and address first. The gateway refuses text that is not masked.
-3. The normaliser applies NFKC, lowercase, and removes signatures.
-4. The AI Gateway returns `object`, `action` and `symptom` from closed enums. The validator maps any other value to `other`.
+2. The scrubber first cleans the Unicode forms, then masks personnummer, phone, email, names and address. The gateway refuses text that is not masked.
+3. The normaliser applies lowercase and removes greeting lines and e-mail sign-offs.
+4. The AI Gateway returns `object`, `action` and `symptom` from closed enums. The schema refuses any other value, and that ticket takes the keyword path.
 5. The group step groups by signature inside a release window. The store holds ids, signatures and counts, not raw text.
 6. The burst test compares a 2 h window with the baseline (Poisson tail) and requires ≥ 3 distinct customers.
 7. The alert builder adds counts, baseline, examples, release, suggested team and a safety flag.
@@ -84,7 +84,7 @@ These answers moved here from [presentation](../spec/7-presentation.md).
 
 | Change | Answer |
 |---|---|
-| 10 times the volume | Batch the signature calls. Cache by ticket hash. One call per ticket stays the rule. |
+| 10 times the volume | Batch the signature calls. Cache by ticket hash. The burst rule needs new values first: a [simulation](../spec/8-evidence.md#burst-settings-simulation) found 37% of incidents by ticket 5, not 100%. |
 | Auto-create bugs | Create internal bugs above a high confidence only. Customer messages stay with a person. |
 | No model allowed | Keyword mode exists. Precision drops; show the keyword baseline. |
 | Norwegian and Danish tickets | Add eval cases first. The enums do not depend on the language. |

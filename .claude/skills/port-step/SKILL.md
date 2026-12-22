@@ -7,16 +7,16 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(make gates*), Bash(make test-
 
 # port-step
 
-One requirement per run. The rehearsal backup is in `~/Git/cgm-rehearsal-backup/radar/`. The port map is `out/team/port-map.md`.
+One requirement per run. The rehearsal backup is in `~/Git/cgm-rehearsal-backup/radar/`. The port map is the table "Code lane" in `ticket-radar/spec/5-delivery-plan.md`.
 
 ## Steps
 
 | Step | Do | Done when |
 |---|---|---|
-| 1 Find | Read the port-map rows for the ID: copy, merge or skip for each file | You can name each file and its test |
+| 1 Find | Read the slice row of the ID: "Port" and "Fix or add" | You can name each file, its test and each fault to fix |
 | 2 Red | Copy the test file first. Run `make test-fast ARGS="-k <name>"` | The test fails because the module is missing |
 | 3 Copy | Copy the module. For a `merge` row, keep the current `HEAD` code and add only the rehearsal part for this ID | The file is in place |
-| 4 Reconcile | Fit the module to the current `testkit.py`, `contracts.py`, `wiring.py` and `devkit_privacy` | `make test-fast ARGS="-k <name>"` passes |
+| 4 Reconcile | Fit the module to the current `testkit.py`, `contracts.py`, `wiring.py` and `devkit_privacy`. Fix each fault of the slice row, with a test first | `make test-fast ARGS="-k <name>"` passes |
 | 5 Gates | `make gates APP=<app>`. Break the code once, see the test fail, then restore it | Each gate is `ok` |
 | 6 Trace | `make verify APP=<app>` | The ID shows `traced` |
 

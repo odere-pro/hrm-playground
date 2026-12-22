@@ -21,16 +21,16 @@ Needs are **[Assumption]** from the brief.
 ## Happy path
 
 1. Five lab tickets from 3 customers within 2 h.
-2. Alert: "Lab results: view: missing", 5 tickets, normal 0.5/h, release 24.2, team Lab, safety flag.
+2. Alert: "Lab results: view: missing", 5 tickets, normal 0.25/h, release 24.2, team Lab, safety flag.
 3. Triage lead confirms → team "paged" (printed).
 
 ## Alert view (CLI sketch)
 
 ```text
 ALERT a-003  lab_result · view · missing_or_empty      possible safety impact
-  5 tickets in 92 min (normal 0.5/h)  3 customers  since 07:40  release 24.2
+  5 tickets in 92 min (normal 0.25/h)  3 customers  since 07:40  release 24.2
   suggested team: Lab     examples: T-101, T-107, T-112
-  [c]onfirm  [d]ismiss  [s]plit
+  confirm or dismiss: --user <id> --decide a-003=confirm
 ```
 
 ## UX rules

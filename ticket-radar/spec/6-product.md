@@ -14,7 +14,7 @@
 - **Context:** hundreds of tickets, near real time, explainable alerts. Spike: embeddings scored different bugs as similar as same bugs.
 - **Options:** (A) embeddings + clustering; (B) keyword rules; (C) small model gives a closed-list signature, code groups and tests bursts.
 - **Decision:** C.
-- **Consequences:** explainable ("5 in 92 min vs 0.5/h"), cheap, testable. Enums need care and versions; unknowns land in `other`.
+- **Consequences:** explainable ("5 in 92 min vs 0.25/h"), cheap, testable. Enums need care and versions; unknowns land in `other`.
 
 ## NFRs
 

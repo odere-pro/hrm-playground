@@ -1,4 +1,4 @@
-# Regulation map per use case
+# Regulation map for ticket radar
 
 **[Design]** Not legal advice. Dates checked 2026-12-02 from secondary sources (law firms, agencies). **Confirm with QA/RA and the Official Journal before a pilot.** The general list is in [01-shared/4-regulation](01-shared/4-regulation.md).
 
